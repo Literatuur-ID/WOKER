@@ -11,7 +11,7 @@
 
     <!-- 2. Pengaturan Icon dan iOS Web App (PWA) -->
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Woker">
     <link rel="icon" type="image/png" href="favicon.png?v=3">
     <link rel="apple-touch-icon" href="favicon.png?v=3">
@@ -1523,26 +1523,39 @@
                 .map(function (s) { return s.trim(); })
                 .filter(function (s) { return s && s !== '-'; });
         };
-        var rosterKey = function() { return 'woker_roster_' + safeCollectionKey(state.accessKey || 'anon'); };
-        var savedNames = function() {
-            try { return JSON.parse(lsGet(rosterKey()) || '[]'); } catch (e) { return []; }
+        /* Saved and removed names live in the account's profile document, so they match on every device */
+        var LIST_FIELDS = { saved: 'savedAssoc', assoc: 'hiddenAssoc', client: 'hiddenClient', job: 'hiddenJob' };
+        var legacyKey = function(kind) {
+            var k = safeCollectionKey(state.accessKey || 'anon');
+            return kind === 'saved' ? 'woker_roster_' + k : kind === 'assoc' ? 'woker_hidden_' + k : 'woker_hidden_' + kind + '_' + k;
         };
-        var hiddenKey = function() { return 'woker_hidden_' + safeCollectionKey(state.accessKey || 'anon'); };
-        var hiddenNames = function() {
-            try { return JSON.parse(lsGet(hiddenKey()) || '[]'); } catch (e) { return []; }
+        var readList = function(kind) {
+            var v = state.profile && state.profile[LIST_FIELDS[kind]];
+            return Array.isArray(v) ? v.slice() : [];
         };
-        var setHidden = function(name, hide) {
-            var low = name.toLowerCase();
-            var list = hiddenNames().filter(function (n) { return n.toLowerCase() !== low; });
-            if (hide) list.push(name);
-            lsSet(hiddenKey(), JSON.stringify(list));
+        var writeList = function(kind, list) {
+            state.profile = state.profile || {};
+            state.profile[LIST_FIELDS[kind]] = list;
+            var fs = window.FirebaseServices;
+            if (!fs || !state.user) return;
+            var patch = {};
+            patch[LIST_FIELDS[kind]] = list;
+            fs.setDoc(profileRef(), patch, { merge: true }).catch(function (err) { console.error('Profile save error:', err); });
         };
+        var toggleInList = function(kind, value, present) {
+            var low = String(value || '').trim().toLowerCase();
+            if (!low) return;
+            var list = readList(kind).filter(function (n) { return String(n).toLowerCase() !== low; });
+            if (present) list.push(String(value).trim());
+            writeList(kind, list);
+        };
+        var savedNames = function() { return readList('saved'); };
+        var hiddenNames = function() { return readList('assoc'); };
+        var setHidden = function(name, hide) { toggleInList('assoc', name, hide); };
         var rememberName = function(name) {
-            setHidden(name, false);
-            var list = savedNames();
-            if (list.some(function (n) { return n.toLowerCase() === name.toLowerCase(); })) return;
-            list.push(name);
-            lsSet(rosterKey(), JSON.stringify(list));
+            if (hiddenNames().some(function (n) { return n.toLowerCase() === name.toLowerCase(); })) setHidden(name, false);
+            if (savedNames().some(function (n) { return n.toLowerCase() === name.toLowerCase(); })) return;
+            toggleInList('saved', name, true);
         };
         // Names used before come first (most used on top), then the team list
         var getRoster = function() {
@@ -1735,6 +1748,8 @@
 
         var resetSession = function() {
             if (state.unsubscribe) { state.unsubscribe(); state.unsubscribe = null; }
+            if (state.unsubProfile) { state.unsubProfile(); state.unsubProfile = null; }
+            state.profile = {};
             state.subscribedKey = null;
             state.accessKey = '';
             state.userName = '';
@@ -1743,6 +1758,29 @@
             state.activeTab = 'input';
             state.query = '';
             state.reportClient = '';
+        };
+
+        var profileRef = function() {
+            var fs = window.FirebaseServices;
+            return fs.doc(fs.db, 'artifacts', fs.appId, 'users', state.user.uid);
+        };
+        // First load on a device: fold lists saved only in this browser into the account, once
+        var mergeLegacyLists = function() {
+            var flag = 'woker_lists_moved_' + state.user.uid;
+            if (lsGet(flag)) return;
+            var patch = {}, changed = false;
+            Object.keys(LIST_FIELDS).forEach(function (kind) {
+                var local;
+                try { local = JSON.parse(lsGet(legacyKey(kind)) || '[]'); } catch (e) { local = []; }
+                if (!local.length) return;
+                var list = readList(kind), seen = {};
+                list.forEach(function (n) { seen[String(n).toLowerCase()] = true; });
+                local.forEach(function (n) { if (!seen[String(n).toLowerCase()]) { list.push(n); seen[String(n).toLowerCase()] = true; changed = true; } });
+                patch[LIST_FIELDS[kind]] = list;
+                state.profile[LIST_FIELDS[kind]] = list;
+            });
+            lsSet(flag, '1');
+            if (changed) window.FirebaseServices.setDoc(profileRef(), patch, { merge: true }).catch(function () {});
         };
 
         var entriesCol = function() {
@@ -1762,6 +1800,12 @@
             state.isCloudSyncing = true;
 
             var fs = window.FirebaseServices;
+            if (state.unsubProfile) { state.unsubProfile(); state.unsubProfile = null; }
+            state.profile = {};
+            state.unsubProfile = fs.onSnapshot(profileRef(), function (snap) {
+                state.profile = (snap && snap.exists && snap.exists()) ? (snap.data() || {}) : {};
+                mergeLegacyLists();
+            }, function (err) { console.error('Profile read error:', err); });
             state.unsubscribe = fs.onSnapshot(entriesCol(), function (snapshot) {
                 state.entries = snapshot.docs.map(function (d) {
                     return Object.assign({ id: d.id }, d.data());
@@ -1967,16 +2011,12 @@
            Screen: Main app
            ===================================================== */
         /* ---------- Saved lists for Client and Job title ---------- */
-        var kindKey = function(kind) { return 'woker_hidden_' + kind + '_' + safeCollectionKey(state.accessKey || 'anon'); };
-        var hiddenOf = function(kind) {
-            try { return JSON.parse(lsGet(kindKey(kind)) || '[]'); } catch (e) { return []; }
-        };
+        var hiddenOf = function(kind) { return readList(kind); };
         var setHiddenOf = function(kind, value, hide) {
-            var low = String(value || '').toLowerCase();
+            var low = String(value || '').trim().toLowerCase();
             if (!low) return;
-            var list = hiddenOf(kind).filter(function (n) { return n.toLowerCase() !== low; });
-            if (hide) list.push(value);
-            lsSet(kindKey(kind), JSON.stringify(list));
+            var isHidden = hiddenOf(kind).some(function (n) { return String(n).toLowerCase() === low; });
+            if (isHidden !== !!hide) toggleInList(kind, value, hide);
         };
         // Values used before, most used first, minus the ones removed from the list
         var valueRoster = function(kind) {
