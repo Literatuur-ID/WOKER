@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#ffffff">
+    <meta name="google-site-verification" content="AURdLwtHyM67vnndG5pGS2kBvPocEwL0oBbycVhtMk4" />
     
     <!-- 1. Judul Website -->
     <title>Woker</title>
@@ -963,11 +964,47 @@
         .empty-action { margin-top: var(--sp-4); }
         #open-migrate { margin-top: var(--sp-4); font-size: 13px; }
 
+        /* ---------- Associates: keep browser contact suggestions out of the picker ---------- */
+        .assoc-input::-webkit-contacts-auto-fill-button,
+        .assoc-input::-webkit-credentials-auto-fill-button { visibility: hidden; display: none !important; pointer-events: none; }
+
+        /* ---------- Desktop: the work tab fits the window, each column scrolls on its own ---------- */
+        @media (min-width: 1024px) {
+            .app.is-work { height: 100vh; height: 100dvh; min-height: 0; padding-bottom: 0; overflow: hidden; }
+            .app.is-work .app-main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: var(--sp-6); }
+            .app.is-work #tab-input { flex: 1; min-height: 0; }
+            .app.is-work .work-grid { height: 100%; align-items: stretch; }
+            .app.is-work .form-col { min-height: 0; overflow-y: auto; }
+            .app.is-work .entry-form { min-height: 100%; padding: var(--sp-5) var(--sp-6); gap: var(--sp-3); }
+            .app.is-work .entry-form .field-task { flex: 1; min-height: 0; }
+            .app.is-work .entry-form .field-task textarea { flex: 1; min-height: 56px; resize: none; }
+            .app.is-work .form-title { line-height: 20px; }
+            .app.is-work .app-footer { display: none; }
+        }
+        @media (min-width: 1024px) and (max-height: 720px) {
+            .app.is-work .app-main { padding-top: var(--sp-5); padding-bottom: var(--sp-4); }
+            .app.is-work .entry-form { gap: 10px; padding-top: var(--sp-4); padding-bottom: var(--sp-4); }
+            .app.is-work .hint-optional { display: none; }
+        }
+
+        /* ---------- Static privacy footer: shown on the login screens, hidden inside the app ---------- */
+        .site-foot { padding: var(--sp-4) max(16px, env(safe-area-inset-left, 0px)) calc(var(--sp-4) + env(safe-area-inset-bottom, 0px)); text-align: center; font-size: 12px; line-height: 16px; color: var(--text-3); }
+        .site-foot p { margin: 0 0 4px; }
+        .site-foot a { color: var(--text-2); }
+        body.in-app .site-foot { display: none; }
+        .settings-privacy { display: inline-block; margin: var(--sp-4) 0 0 var(--sp-4); font-size: 13px; }
+
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     </style>
 </head>
 <body>
     <div id="root"></div>
+
+    <!-- Plain link to the privacy policy, readable without JavaScript (required for Google sign-in branding) -->
+    <footer class="site-foot">
+        <p>Woker: a timesheet app for logging work by client and downloading monthly Excel timesheets.</p>
+        <p><a href="privacy.html">Privacy Policy</a> · <a href="privacy.html#id">Kebijakan Privasi</a></p>
+    </footer>
 
     <!-- Firebase bootstrap -->
     <script type="module">
@@ -1116,7 +1153,8 @@
                 importDone: "{count} entri berhasil diimpor",
                 importDup: "Kemungkinan duplikat",
                 importInvalid: "Entri yang ditandai merah belum lengkap (Klien, Tanggal, dan Pekerjaan/Detail wajib diisi). Perbaiki atau hapus centangnya.",
-                assocPh: "Ketik nama",
+                assocPh: "Pilih associates",
+                privacyLink: "Kebijakan privasi",
                 createTitle: "Buat akun",
                 emailPh: "nama@kantor.com",
                 ssoGoogle: "Lanjutkan dengan Google",
@@ -1279,7 +1317,8 @@
                 importDone: "{count} entries imported",
                 importDup: "Possible duplicate",
                 importInvalid: "Entries marked red are incomplete (Client, Date, and Job/Task are required). Fix or untick them.",
-                assocPh: "Type a name",
+                assocPh: "Search associates",
+                privacyLink: "Privacy policy",
                 createTitle: "Create account",
                 emailPh: "name@company.com",
                 ssoGoogle: "Continue with Google",
@@ -2034,7 +2073,7 @@
         var pickers = {};
         var pickerHTML = function(id) {
             return '<div class="assoc-picker" data-picker="' + id + '">' +
-                '<div class="assoc-box"><input id="' + id + '" class="assoc-input" type="text" autocomplete="off" placeholder="' + t('assocPh') + '"' +
+                '<div class="assoc-box"><input id="' + id + '" name="woker-assoc-q" class="assoc-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" placeholder="' + t('assocPh') + '"' +
                 ' role="combobox" aria-expanded="false" aria-autocomplete="list"></div>' +
                 '<ul class="assoc-menu" role="listbox" hidden></ul></div>';
         };
@@ -2307,7 +2346,7 @@
                                  comboHTML('f-job', t('fJobPh')) +
                 '              </div>' +
                 '            </div>' +
-                '            <div class="field">' +
+                '            <div class="field field-task">' +
                 '              <label class="label" for="f-task">' + t('fTask') + '</label>' +
                 '              <textarea id="f-task" required placeholder="' + t('fTaskPh') + '"></textarea>' +
                 '            </div>' +
@@ -2326,7 +2365,6 @@
                 '          <datalist id="dl-client"></datalist>' +
                 '          <datalist id="dl-assoc"></datalist>' +
                 '          <datalist id="dl-job"></datalist>' +
-                '          <div class="card month-glance" id="month-glance"></div>' +
                 '        </div>' +
                 '        <div class="list-col">' +
                 '          <div class="list-head">' +
@@ -2473,6 +2511,8 @@
 
         var setActiveTab = function(tab) {
             state.activeTab = tab;
+            var appEl = document.querySelector('.app');
+            if (appEl) appEl.classList.toggle('is-work', tab === 'input');
             $('#tab-input').hidden = tab !== 'input';
             $('#tab-rekap').hidden = tab !== 'rekap';
             $('#tab-btn-input').classList.toggle('active', tab === 'input');
@@ -3035,6 +3075,7 @@
                 '  <p class="modal-hint">' + t('setNote') + '</p>' +
                 '</div>' +
                 '<button type="button" class="btn-link" id="open-migrate">' + t('migrateLink') + '</button>' +
+                '<a class="btn-link settings-privacy" href="privacy.html' + (state.lang === 'id' ? '#id' : '') + '" target="_blank" rel="noopener">' + t('privacyLink') + '</a>' +
                 '<p class="label shortcut-title">' + t('shortcuts') + '</p>' +
                 '<ul class="shortcut-list">' +
                      sc(['N'], t('scNew')) + sc(['/'], t('scSearch')) + sc(['←', '→'], t('scMonth')) +
@@ -3709,6 +3750,7 @@
            Router + init
            ===================================================== */
         var render = function() {
+            document.body.classList.toggle('in-app', !!(state.authResolved && state.isLoggedIn));
             if (!state.authResolved) { renderSplash(); return; }
             if (!state.isLoggedIn) { renderLogin(); return; }
             if (!state.userName) { renderName(); return; }
