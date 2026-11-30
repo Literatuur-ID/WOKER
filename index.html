@@ -29,10 +29,12 @@
     <!-- Apply the saved theme (or the system theme on first visit) before paint -->
     <script>
         (function () {
-            var saved = localStorage.getItem('woker_dark');
-            var dark = saved === null
-                ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
-                : saved === 'true';
+            var mode = null;
+            try {
+                mode = localStorage.getItem('woker_theme');
+                if (!mode) { var old = localStorage.getItem('woker_dark'); mode = old === null ? 'system' : (old === 'true' ? 'dark' : 'light'); }
+            } catch (e) { mode = 'system'; }
+            var dark = mode === 'dark' || (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
             if (dark) document.documentElement.setAttribute('data-theme', 'dark');
         })();
     </script>
@@ -59,7 +61,7 @@
             --line-strong: rgba(23, 23, 28, 0.14);
             --text: #17171c;
             --text-2: #52525b;
-            --text-3: #71717a;
+            --text-3: #67676e;
 
             /* Accent (navy ink) */
             --accent: #3a4791;
@@ -110,7 +112,7 @@
             --line-strong: rgba(237, 237, 237, 0.14);
             --text: #ededed;
             --text-2: #a1a1a6;
-            --text-3: #85858b;
+            --text-3: #939399;
 
             --accent: #a5b0ef;
             --accent-soft: rgba(165, 176, 239, 0.12);
@@ -994,6 +996,102 @@
         body.in-app .site-foot { display: none; }
         .settings-privacy { display: inline-block; margin: var(--sp-4) 0 0 var(--sp-4); font-size: 13px; }
 
+        /* ---------- Settings controls ---------- */
+        .segmented { display: flex; padding: 2px; gap: 2px; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-sm); }
+        .segmented button {
+            flex: 1; min-height: 36px; padding: 0 var(--sp-2);
+            background: none; border: none; border-radius: 6px; cursor: pointer;
+            font-size: 14px; font-weight: 500; color: var(--text-2);
+            transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+        }
+        .segmented button[aria-checked="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), inset 0 0 0 1px var(--line); }
+        .settings-logout { margin-top: var(--sp-5); justify-content: flex-start; color: var(--negative); }
+        .settings-account { margin-left: auto; font-size: 13px; color: var(--text-3); font-weight: 400; overflow: hidden; text-overflow: ellipsis; }
+
+        /* ---------- Row actions: icons on desktop, one More button on phones ---------- */
+        .row-more { display: none; }
+        @media (hover: none) and (pointer: coarse) { .shortcut-title, .shortcut-list { display: none; } }
+        .sheet-title { margin: 0 0 var(--sp-3); font-size: 13px; line-height: 18px; color: var(--text-3); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sheet-actions { display: flex; flex-direction: column; margin-bottom: var(--sp-3); background: var(--raised); border-radius: var(--r-md); overflow: hidden; }
+        .sheet-actions button {
+            display: flex; align-items: center; gap: var(--sp-3); min-height: 52px; padding: 0 var(--sp-4);
+            background: none; border: none; border-bottom: 1px solid var(--line); cursor: pointer;
+            font-size: 17px; color: var(--text); text-align: left;
+        }
+        .sheet-actions button:last-child { border-bottom: none; }
+        .sheet-actions button:active { background: var(--line); }
+        .sheet-actions .is-destructive { color: var(--negative); }
+        .sheet-actions .lucide { width: 20px; height: 20px; color: var(--text-3); }
+        .sheet-actions .is-destructive .lucide { color: var(--negative); }
+
+        /* ---------- iPhone and other touch screens ---------- */
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        @media (pointer: coarse) {
+            /* 16px or more stops iOS from zooming into a field when it is tapped */
+            .field input, .field textarea, .field select, .search-box input, .code-input.is-name { font-size: 17px; }
+            .field input[type="date"], .field input[type="time"], .import-grid input, .import-grid textarea { font-size: 16px; }
+            .field input, .field select, .search-box { height: 44px; }
+            .field .assoc-box { min-height: 44px; }
+            /* Apple's minimum hit region is 44 by 44 points */
+            .icon-btn, .month-btn { width: 44px; height: 44px; }
+            button.month-label { height: 44px; }
+            .btn, .btn-sm { min-height: 44px; }
+            .track-toggle { min-height: 44px; }
+            .track-toggle input, .remember input { width: 20px; height: 20px; }
+            .assoc-chip { height: 30px; }
+            .assoc-chip button { width: 28px; height: 28px; }
+            .assoc-opt { min-height: 44px; font-size: 16px; }
+            .assoc-del { width: 44px; height: 44px; }
+            .mp-month { height: 44px; }
+            .entry-card:active { background: var(--raised); }
+        }
+
+        /* ---------- Phones: bottom tab bar, sheets from the bottom ---------- */
+        @media (max-width: 767px) {
+            .header-inner {
+                padding-left: max(var(--sp-4), env(safe-area-inset-left, 0px));
+                padding-right: max(var(--sp-2), env(safe-area-inset-right, 0px));
+                grid-template-areas: "brand . actions" "month month month";
+            }
+            .month-nav { justify-self: stretch; justify-content: space-between; }
+            .logout-top { display: none; }
+            .app-main { padding-left: max(var(--sp-4), env(safe-area-inset-left, 0px)); padding-right: max(var(--sp-4), env(safe-area-inset-right, 0px)); }
+            .app { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+
+            .tabs {
+                position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+                display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+                padding: 4px max(var(--sp-4), env(safe-area-inset-left, 0px)) calc(4px + env(safe-area-inset-bottom, 0px));
+                background: var(--card); border-top: 1px solid var(--line);
+            }
+            .tab-btn {
+                flex-direction: column; justify-content: center; gap: 2px;
+                height: 52px; padding: 0; border-radius: var(--r-sm);
+                font-size: 11px; line-height: 13px; color: var(--text-3);
+            }
+            .tab-btn .lucide { display: block !important; width: 24px; height: 24px; }
+            .tab-btn.active, .tab-btn:hover { background: none; box-shadow: none; color: var(--accent); }
+            .tab-btn.active .lucide { color: var(--accent); }
+
+            .entry-actions { display: none; }
+            .row-more { display: inline-flex; align-self: flex-start; margin: -10px -12px 0 0; }
+            .entry-card { grid-template-columns: 52px 1fr auto; padding-right: var(--sp-4); }
+
+            #toast-root { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+
+            .modal-overlay { align-items: flex-end; padding: 0; }
+            .modal-panel {
+                max-width: none; max-height: 92vh; max-height: 92dvh;
+                border-radius: 16px 16px 0 0; border-bottom: none;
+                padding: var(--sp-5) max(var(--sp-5), env(safe-area-inset-left, 0px)) calc(var(--sp-5) + env(safe-area-inset-bottom, 0px));
+                transform: translateY(100%);
+                transition: transform 280ms var(--ease);
+            }
+            .modal-overlay.open .modal-panel { transform: translateY(0); }
+            .modal-panel.modal-wide { max-width: none; }
+            .modal-actions { position: sticky; bottom: calc(-1 * (var(--sp-5) + env(safe-area-inset-bottom, 0px))); background: var(--card); padding-top: var(--sp-3); margin-top: var(--sp-4); }
+        }
+
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     </style>
 </head>
@@ -1155,6 +1253,12 @@
                 importInvalid: "Entri yang ditandai merah belum lengkap (Klien, Tanggal, dan Pekerjaan/Detail wajib diisi). Perbaiki atau hapus centangnya.",
                 assocPh: "Pilih associates",
                 privacyLink: "Kebijakan privasi",
+                appearance: "Tampilan",
+                theme_system: "Sistem",
+                theme_light: "Terang",
+                theme_dark: "Gelap",
+                language: "Bahasa",
+                moreActions: "Tindakan lainnya",
                 createTitle: "Buat akun",
                 emailPh: "nama@kantor.com",
                 ssoGoogle: "Lanjutkan dengan Google",
@@ -1320,6 +1424,12 @@
                 importInvalid: "Entries marked red are incomplete (Client, Date, and Job/Task are required). Fix or untick them.",
                 assocPh: "Search associates",
                 privacyLink: "Privacy policy",
+                appearance: "Appearance",
+                theme_system: "System",
+                theme_light: "Light",
+                theme_dark: "Dark",
+                language: "Language",
+                moreActions: "More actions",
                 createTitle: "Create account",
                 emailPh: "name@company.com",
                 ssoGoogle: "Continue with Google",
@@ -1588,23 +1698,27 @@
             if (meta) meta.setAttribute('content', state.dark ? '#19191b' : '#ffffff');
         };
 
-        var toggleTheme = function() {
-            state.dark = !state.dark;
-            localStorage.setItem('woker_dark', state.dark);
-            if (state.dark) {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            } else {
-                document.documentElement.removeAttribute('data-theme');
-            }
-            applyThemeChrome();
-            document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
-                btn.innerHTML = '<i data-lucide="' + themeIcon() + '"></i>';
-            });
-            refreshIcons();
+        // Appearance follows the system unless someone picks Light or Dark in Settings
+        var themeMode = function() {
+            var m = lsGet('woker_theme');
+            if (m) return m;
+            var old = lsGet('woker_dark');
+            return old === null ? 'system' : (old === 'true' ? 'dark' : 'light');
         };
+        var systemDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        var applyTheme = function() {
+            var mode = themeMode();
+            state.dark = mode === 'dark' || (mode === 'system' && !!(systemDark && systemDark.matches));
+            if (state.dark) document.documentElement.setAttribute('data-theme', 'dark');
+            else document.documentElement.removeAttribute('data-theme');
+            applyThemeChrome();
+        };
+        var setThemeMode = function(mode) { lsSet('woker_theme', mode); applyTheme(); };
+        if (systemDark && systemDark.addEventListener) systemDark.addEventListener('change', applyTheme);
 
         var toggleLang = function() {
             state.lang = state.lang === 'id' ? 'en' : 'id';
+            lsSet('woker_lang', state.lang);
             localStorage.setItem('woker_lang', state.lang);
             render(); 
         };
@@ -1657,7 +1771,9 @@
             refreshIcons();
             requestAnimationFrame(function () {
                 overlay.classList.add('open');
-                var first = overlay.querySelector('input:not([type="checkbox"]), textarea, .modal-actions .btn:last-child, [data-modal-close]');
+                // On touch screens, focusing a field would pop up the keyboard straight away
+                var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+                var first = overlay.querySelector(touch ? '.modal-actions .btn:last-child, [data-modal-close], [data-modal-cancel]' : 'input:not([type="checkbox"]), textarea, .modal-actions .btn:last-child, [data-modal-close]');
                 if (first) first.focus();
             });
             return overlay;
@@ -1897,7 +2013,6 @@
                 '  <div class="auth-form-wrap">' +
                 '    <div class="auth-top-bar">' +
                 '      <button type="button" class="lang-toggle-btn" id="lang-toggle-login" aria-label="Language"><i data-lucide="globe"></i> ' + (state.lang === 'id' ? 'EN' : 'ID') + '</button>' +
-                '      <button type="button" class="icon-btn" id="theme-toggle-login" data-theme-toggle aria-label="Theme"><i data-lucide="' + themeIcon() + '"></i></button>' +
                 '    </div>' +
                 '    <div class="auth-body">' +
                 '      <div class="mobile-brand">' + brandHTML() + '</div>' +
@@ -1925,7 +2040,6 @@
                 '</div>';
 
             $('#lang-toggle-login').addEventListener('click', toggleLang);
-            $('#theme-toggle-login').addEventListener('click', toggleTheme);
             $('#sso-google').addEventListener('click', function () { signInWith('google'); });
             $('#mode-btn').addEventListener('click', function () {
                 state.authMode = creating ? 'login' : 'create';
@@ -2338,8 +2452,6 @@
                 '        <button type="button" class="month-btn" id="next-month" aria-label="Next month"><i data-lucide="chevron-right"></i></button>' +
                 '      </nav>' +
                 '      <div class="header-actions">' +
-                '        <button type="button" class="icon-btn" id="app-lang-toggle" aria-label="Language">' + state.lang.toUpperCase() + '</button>' +
-                '        <button type="button" class="icon-btn" id="app-theme-toggle" data-theme-toggle aria-label="Theme"><i data-lucide="' + themeIcon() + '"></i></button>' +
                 '        <button type="button" class="icon-btn" id="settings-btn" aria-label="' + t('settings') + '" title="' + t('settings') + ' (?)"><i data-lucide="settings-2"></i></button>' +
                 '        <button type="button" class="icon-btn logout-top" id="logout-btn-top" aria-label="' + (state.lang==='id'?'Keluar':'Log out') + '" title="' + (state.lang==='id'?'Keluar':'Log out') + ' (' + esc(state.userName) + ' · ' + esc(state.accessKey) + ')"><i data-lucide="log-out"></i></button>' +
                 '      </div>' +
@@ -2420,7 +2532,7 @@
                 '          </div>' +
                 '          <div class="search-box">' +
                 '            <i data-lucide="search"></i>' +
-                '            <input id="history-search" type="search" placeholder="' + t('searchPh') + '" aria-label="' + t('searchPh') + '" autocomplete="off">' +
+                '            <input id="history-search" type="search" enterkeyhint="search" placeholder="' + t('searchPh') + '" aria-label="' + t('searchPh') + '" autocomplete="off">' +
                 '            <kbd>/</kbd>' +
                 '          </div>' +
                 '          <div id="entry-list" class="entry-list"></div>' +
@@ -2449,8 +2561,6 @@
         };
 
         var bindAppEvents = function() {
-            $('#app-theme-toggle').addEventListener('click', toggleTheme);
-            $('#app-lang-toggle').addEventListener('click', toggleLang);
 
             $('#prev-month').addEventListener('click', function () {
                 if (state.currentMonth === 0) { state.currentMonth = 11; state.currentYear--; }
@@ -2521,6 +2631,12 @@
                 var delBtn = e.target.closest('[data-action="delete"]');
                 var dupBtn = e.target.closest('[data-action="duplicate"]');
                 if (e.target.closest('[data-action="migrate"]')) { openMigrateModal(); return; }
+                var moreBtn = e.target.closest('[data-action="more"]');
+                if (moreBtn) {
+                    var entryMore = state.entries.find(function (x) { return x.id === moreBtn.dataset.id; });
+                    if (entryMore) openRowActions(entryMore);
+                    return;
+                }
 
                 if (finishBtn) {
                     var entry = state.entries.find(function (x) { return x.id === finishBtn.dataset.id; });
@@ -2626,6 +2742,7 @@
                      (hasAssoc ? '<p class="entry-assoc"><i data-lucide="users"></i>' + esc(entry.associates) + '</p>' : '') +
                      (running ? '<div class="entry-running-row"><button type="button" class="btn btn-ghost btn-sm" data-action="finish" data-id="' + esc(entry.id) + '"><i data-lucide="square"></i>' + t('btnFinish') + '</button></div>' : '') +
                 '  </div>' +
+                '  <button type="button" class="icon-btn row-more" data-action="more" data-id="' + esc(entry.id) + '" aria-label="' + t('moreActions') + '"><i data-lucide="ellipsis"></i></button>' +
                 '  <div class="entry-actions">' +
                 '    <button type="button" class="icon-btn" data-action="duplicate" data-id="' + esc(entry.id) + '" aria-label="' + t('btnDuplicate') + '" title="' + t('btnDuplicate') + '">' +
                 '      <i data-lucide="copy"></i>' +
@@ -3097,6 +3214,30 @@
             });
         };
 
+        // Action sheet for an entry on phones: Duplicate, Edit, Delete
+        var openRowActions = function(entry) {
+            var overlay = openModal(
+                '<p class="sheet-title">' + esc(entry.client) + (entry.jobTitle ? ' · ' + esc(entry.jobTitle) : '') + '</p>' +
+                '<div class="sheet-actions">' +
+                '  <button type="button" data-sheet="duplicate"><i data-lucide="copy"></i>' + t('btnDuplicate') + '</button>' +
+                '  <button type="button" data-sheet="edit"><i data-lucide="pencil-line"></i>' + t('modalEdit') + '</button>' +
+                '  <button type="button" data-sheet="delete" class="is-destructive"><i data-lucide="trash-2"></i>' + t('modalDeleteBtn') + '</button>' +
+                '</div>' +
+                '<button type="button" class="btn btn-ghost btn-block" data-modal-cancel>' + t('modalCancel') + '</button>',
+                true
+            );
+            overlay.querySelector('.modal-panel').classList.add('is-action-sheet');
+            overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
+            overlay.querySelector('.sheet-actions').addEventListener('click', function (e) {
+                var b = e.target.closest('[data-sheet]');
+                if (!b) return;
+                closeModal(overlay);
+                if (b.dataset.sheet === 'duplicate') duplicateEntry(entry);
+                else if (b.dataset.sheet === 'edit') openEditModal(entry);
+                else handleDelete(entry.id);
+            });
+        };
+
         var openSettings = function() {
             var sc = function (keys, label) {
                 return '<li><span>' + label + '</span><span>' + keys.map(function (k) { return '<kbd>' + k + '</kbd>'; }).join('') + '</span></li>';
@@ -3104,6 +3245,17 @@
             var overlay = openModal(
                 '<h4 class="modal-title">' + t('settings') + '</h4>' +
                 '<div class="modal-fields">' +
+                '  <div class="field"><span class="label">' + t('appearance') + '</span>' +
+                '    <div class="segmented" role="radiogroup" aria-label="' + t('appearance') + '">' +
+                       ['system', 'light', 'dark'].map(function (m) {
+                           return '<button type="button" role="radio" aria-checked="' + (themeMode() === m) + '" data-theme-mode="' + m + '">' + t('theme_' + m) + '</button>';
+                       }).join('') +
+                '    </div></div>' +
+                '  <div class="field"><span class="label">' + t('language') + '</span>' +
+                '    <div class="segmented" role="radiogroup" aria-label="' + t('language') + '">' +
+                '      <button type="button" role="radio" aria-checked="' + (state.lang === 'en') + '" data-lang="en">English</button>' +
+                '      <button type="button" role="radio" aria-checked="' + (state.lang === 'id') + '" data-lang="id">Bahasa Indonesia</button>' +
+                '    </div></div>' +
                 '  <div class="field-row">' +
                 '    <div class="field"><label class="label" for="set-target">' + t('setTarget') + '</label>' +
                 '      <input id="set-target" type="number" min="0.5" max="24" step="0.5" value="' + settings.target + '"></div>' +
@@ -3123,6 +3275,8 @@
                      sc(['N'], t('scNew')) + sc(['/'], t('scSearch')) + sc(['←', '→'], t('scMonth')) +
                      sc([modKey, 'Enter'], t('scSave')) + sc(['?'], t('scHelp')) +
                 '</ul>' +
+                '<button type="button" class="btn btn-ghost btn-block settings-logout" id="settings-logout"><i data-lucide="log-out"></i>' + (state.lang === 'id' ? 'Keluar' : 'Log out') +
+                '  <span class="settings-account">' + esc(state.accessKey) + '</span></button>' +
                 '<div class="modal-actions">' +
                 '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
                 '  <button type="button" class="btn btn-primary" data-modal-save>' + t('btnSave') + '</button>' +
@@ -3130,6 +3284,19 @@
                 true
             );
             overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
+            // Appearance and language apply straight away
+            overlay.addEventListener('click', function (e) {
+                var tm = e.target.closest('[data-theme-mode]');
+                var lg = e.target.closest('[data-lang]');
+                if (tm) {
+                    setThemeMode(tm.dataset.themeMode);
+                    overlay.querySelectorAll('[data-theme-mode]').forEach(function (b) { b.setAttribute('aria-checked', String(b === tm)); });
+                } else if (lg && lg.dataset.lang !== state.lang) {
+                    closeModal(overlay);
+                    toggleLang();
+                }
+            });
+            overlay.querySelector('#settings-logout').addEventListener('click', function () { closeModal(overlay); handleLogout(); });
             overlay.querySelector('#open-migrate').addEventListener('click', function () { closeModal(overlay); openMigrateModal(); });
             overlay.querySelector('[data-modal-save]').addEventListener('click', function () {
                 var target = parseFloat(overlay.querySelector('#set-target').value);
