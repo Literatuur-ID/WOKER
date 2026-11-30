@@ -949,6 +949,20 @@
         .mp-month.is-selected .mp-dot { background: var(--on-brand); }
         .mp-today { width: 100%; margin-top: var(--sp-3); }
 
+        /* ---------- Sign-in ---------- */
+        .sso-buttons { display: flex; flex-direction: column; gap: var(--sp-3); }
+        .btn-sso { gap: var(--sp-3); font-weight: 500; }
+        .btn-sso svg { flex-shrink: 0; }
+        .auth-divider { display: flex; align-items: center; gap: var(--sp-3); margin: var(--sp-6) 0; font-size: 13px; color: var(--text-3); }
+        .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--line-strong); }
+        .label-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
+        .btn-link.small { font-size: 13px; }
+        .auth-error { margin: 0; font-size: 13px; line-height: 20px; color: var(--negative); }
+        .auth-form .btn-block { margin-top: var(--sp-1); }
+        .splash { display: flex; flex-direction: column; align-items: center; gap: var(--sp-6); color: var(--text-3); }
+        .empty-action { margin-top: var(--sp-4); }
+        #open-migrate { margin-top: var(--sp-4); font-size: 13px; }
+
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     </style>
 </head>
@@ -958,8 +972,9 @@
     <!-- Firebase bootstrap -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, addDoc, deleteDoc, updateDoc, onSnapshot, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, onAuthStateChanged, GoogleAuthProvider, OAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
+                 signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, addDoc, deleteDoc, updateDoc, onSnapshot, query, getDocs, getDoc, setDoc, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         try {
             let firebaseConfig;
@@ -983,8 +998,10 @@
             const appId = typeof __app_id !== 'undefined' ? __app_id : 'woker-custom-app';
 
             window.FirebaseServices = {
-                db, auth, appId, collection, doc, addDoc, deleteDoc, updateDoc, onSnapshot,
-                query, signInAnonymously, signInWithCustomToken, onAuthStateChanged
+                db, auth, appId, collection, doc, addDoc, deleteDoc, updateDoc, onSnapshot, query,
+                getDocs, getDoc, setDoc, writeBatch,
+                onAuthStateChanged, GoogleAuthProvider, OAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
+                signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut
             };
             window.dispatchEvent(new Event('firebase-ready'));
         } catch (e) {
@@ -1005,9 +1022,9 @@
                 appTag: "Timesheet kerja",
                 loginPitch: "Catat pekerjaan per klien. Unduh timesheet bulanan dalam Excel.",
                 previewTotal: "Total jam, November",
-                loginFoot: "Satu kode unik, semua perangkat Anda",
-                loginTitle: "Masuk",
-                loginSub: "Masukkan kode unik Anda.",
+                loginFoot: "Satu akun, semua perangkat Anda",
+                loginTitle: "Masuk ke Woker",
+                loginSub: "Gunakan akun Google atau Microsoft kantor Anda, atau email.",
                 loginPh: "ABC-1234",
                 codeHint: "3 huruf dan 4 angka",
                 loginRemember: "Ingat saya di perangkat ini",
@@ -1084,7 +1101,7 @@
                 modalConfirm: "Konfirmasi",
                 modalDeleteTxt: "Hapus catatan pekerjaan ini secara permanen?",
                 modalDeleteBtn: "Hapus",
-                modalLogoutTxt: "Keluar dari akun ini? Kode unik Anda tetap bisa dipakai untuk masuk lagi.",
+                modalLogoutTxt: "Keluar dari akun ini? Catatan Anda tetap tersimpan dan muncul lagi saat Anda masuk.",
                 modalLogoutBtn: "Keluar",
                 errLength: "Nama minimal 2 karakter.",
                 errConnect: "Gagal menyimpan. Aplikasi belum terhubung ke database Cloud.",
@@ -1100,6 +1117,40 @@
                 importDup: "Kemungkinan duplikat",
                 importInvalid: "Entri yang ditandai merah belum lengkap (Klien, Tanggal, dan Pekerjaan/Detail wajib diisi). Perbaiki atau hapus centangnya.",
                 assocPh: "Ketik nama",
+                createTitle: "Buat akun",
+                emailPh: "nama@kantor.com",
+                ssoGoogle: "Lanjutkan dengan Google",
+                ssoMicrosoft: "Lanjutkan dengan Microsoft",
+                orEmail: "atau dengan email",
+                fullName: "Nama lengkap",
+                emailLabel: "Email",
+                passLabel: "Kata sandi",
+                passHint: "Minimal 6 karakter",
+                forgot: "Lupa kata sandi?",
+                forgotNeedEmail: "Isi email Anda dulu, lalu klik Lupa kata sandi lagi.",
+                resetSent: "Tautan atur ulang dikirim ke {email}",
+                createBtn: "Buat akun",
+                createLink: "Buat akun",
+                newHere: "Belum punya akun?",
+                haveAccount: "Sudah punya akun?",
+                errCredential: "Email atau kata sandi salah.",
+                errEmailUsed: "Email ini sudah terdaftar. Silakan masuk.",
+                errWeak: "Gunakan kata sandi minimal 6 karakter.",
+                errEmail: "Masukkan alamat email yang valid.",
+                errOtherMethod: "Email ini sudah terhubung dengan cara masuk lain. Gunakan cara tersebut.",
+                errDomain: "Situs ini belum diizinkan untuk masuk. Tambahkan domainnya di Firebase (Authentication, Settings, Authorized domains).",
+                errMethodOff: "Cara masuk ini belum diaktifkan di Firebase.",
+                errNetwork: "Tidak ada koneksi. Periksa internet Anda lalu coba lagi.",
+                errTooMany: "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
+                errAuth: "Gagal masuk. Coba lagi.",
+                migrateLink: "Pindahkan catatan dari kode lama",
+                migrateTitle: "Pindahkan catatan dari kode lama",
+                migrateSub: "Masukkan kode unik yang dulu Anda pakai. Semua catatannya akan disalin ke akun ini. Ini cukup dilakukan sekali.",
+                migrateBtn: "Pindahkan",
+                migrateDone: "{count} catatan dipindahkan ke akun Anda",
+                migrateNothing: "Semua catatan dari kode ini sudah ada di akun Anda",
+                migrateNone: "Tidak ada catatan untuk kode ini. Periksa kembali kodenya.",
+                migrateDenied: "Database belum mengizinkan pemindahan. Admin perlu memperbarui aturan Firestore.",
                 thisMonth: "Bulan ini",
                 assocRemove: "Hapus “{name}” dari daftar",
                 assocRemoved: "“{name}” dihapus dari daftar",
@@ -1135,9 +1186,9 @@
                 appTag: "Work timesheet",
                 loginPitch: "Log your work by client. Download the month as an Excel timesheet.",
                 previewTotal: "Total hours, November",
-                loginFoot: "One unique code, all your devices",
-                loginTitle: "Log in",
-                loginSub: "Enter your unique code.",
+                loginFoot: "One account, all your devices",
+                loginTitle: "Log in to Woker",
+                loginSub: "Use your work Google or Microsoft account, or your email.",
                 loginPh: "ABC-1234",
                 codeHint: "3 letters and 4 numbers",
                 loginRemember: "Remember me on this device",
@@ -1214,7 +1265,7 @@
                 modalConfirm: "Confirm",
                 modalDeleteTxt: "Permanently delete this work record?",
                 modalDeleteBtn: "Delete",
-                modalLogoutTxt: "Log out of this account? Your unique code still works to log back in.",
+                modalLogoutTxt: "Log out of this account? Your entries stay saved and come back when you log in.",
                 modalLogoutBtn: "Log out",
                 errLength: "Name must be at least 2 characters.",
                 errConnect: "Failed to save. Application is not connected to Cloud database.",
@@ -1230,6 +1281,40 @@
                 importDup: "Possible duplicate",
                 importInvalid: "Entries marked red are incomplete (Client, Date, and Job/Task are required). Fix or untick them.",
                 assocPh: "Type a name",
+                createTitle: "Create account",
+                emailPh: "name@company.com",
+                ssoGoogle: "Continue with Google",
+                ssoMicrosoft: "Continue with Microsoft",
+                orEmail: "or with email",
+                fullName: "Full name",
+                emailLabel: "Email",
+                passLabel: "Password",
+                passHint: "At least 6 characters",
+                forgot: "Forgot password?",
+                forgotNeedEmail: "Enter your email first, then click Forgot password again.",
+                resetSent: "Reset link sent to {email}",
+                createBtn: "Create account",
+                createLink: "Create an account",
+                newHere: "New here?",
+                haveAccount: "Already have an account?",
+                errCredential: "Email or password is incorrect.",
+                errEmailUsed: "An account with this email already exists. Log in instead.",
+                errWeak: "Use a password with at least 6 characters.",
+                errEmail: "Enter a valid email address.",
+                errOtherMethod: "This email is already linked to another sign-in method. Use that one.",
+                errDomain: "This website isn't approved for sign-in yet. Add its domain in Firebase (Authentication, Settings, Authorized domains).",
+                errMethodOff: "This sign-in method isn't turned on in Firebase yet.",
+                errNetwork: "No connection. Check your internet and try again.",
+                errTooMany: "Too many attempts. Wait a moment and try again.",
+                errAuth: "Couldn't log in. Try again.",
+                migrateLink: "Bring over entries from an old code",
+                migrateTitle: "Bring over entries from an old code",
+                migrateSub: "Enter the unique code you used before. All its entries will be copied to this account. You only need to do this once.",
+                migrateBtn: "Bring over",
+                migrateDone: "{count} entries moved to your account",
+                migrateNothing: "Every entry from this code is already in your account",
+                migrateNone: "No entries found for this code. Check the code and try again.",
+                migrateDenied: "The database doesn't allow this move yet. The admin needs to update the Firestore rules.",
                 thisMonth: "This month",
                 assocRemove: "Remove “{name}” from the list",
                 assocRemoved: "Removed “{name}” from the list",
@@ -1313,9 +1398,11 @@
             unsubscribe: null,
             subscribedKey: null,
 
-            isLoggedIn: !!localStorage.getItem('woker_access_key'),
-            accessKey: localStorage.getItem('woker_access_key') || '',
-            userName: localStorage.getItem('woker_user_name') || '',
+            authResolved: false,
+            isLoggedIn: false,
+            accessKey: '',
+            userName: '',
+            authMode: 'login',
             lang: localStorage.getItem('woker_lang') || 'en',
             dark: document.documentElement.getAttribute('data-theme') === 'dark',
 
@@ -1574,41 +1661,61 @@
                     clearInterval(interval);
                     window.removeEventListener('firebase-ready', onReady);
                     state.cloudError = true;
+                    state.authResolved = true;
+                    render();
                     showInfoModal(window.FirebaseSetupError);
                     updateConnectionUI();
                 }
             }, 200);
         };
 
-        var setupAuth = async function() {
+        // Each person signs in with Google, Microsoft or email; their entries live under their own account
+        var setupAuth = function() {
             if (state.authStarted) return;
             state.authStarted = true;
             var fs = window.FirebaseServices;
-            try {
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await fs.signInWithCustomToken(fs.auth, __initial_auth_token);
+            fs.getRedirectResult(fs.auth).catch(function (err) { showAuthError(err); });
+            fs.onAuthStateChanged(fs.auth, function (u) {
+                var wasLoggedIn = state.isLoggedIn;
+                var real = u && !u.isAnonymous ? u : null;
+                state.user = real;
+                state.firebaseReady = true;
+                state.authResolved = true;
+                state.isLoggedIn = !!real;
+                if (real) {
+                    state.accessKey = real.email || real.uid;
+                    state.userName = real.displayName || lsGet('woker_name_' + real.uid) || state.pendingName || '';
                 } else {
-                    await fs.signInAnonymously(fs.auth);
+                    resetSession();
                 }
-                fs.onAuthStateChanged(fs.auth, function (u) {
-                    state.user = u;
-                    state.firebaseReady = true;
-                    updateConnectionUI();
-                    ensureSubscription();
-                });
-            } catch (error) {
-                console.error('Auth Error:', error);
-                state.cloudError = true;
-                showInfoModal(state.lang === 'id' ? 'Gagal masuk ke layanan Cloud.' : 'Failed to sign in to Cloud services.');
+                if (state.isLoggedIn !== wasLoggedIn || !$('#entry-form')) render();
                 updateConnectionUI();
-            }
+                ensureSubscription();
+            });
+        };
+
+        var resetSession = function() {
+            if (state.unsubscribe) { state.unsubscribe(); state.unsubscribe = null; }
+            state.subscribedKey = null;
+            state.accessKey = '';
+            state.userName = '';
+            state.entries = [];
+            state.hasLoadedOnce = false;
+            state.activeTab = 'input';
+            state.query = '';
+            state.reportClient = '';
+        };
+
+        var entriesCol = function() {
+            var fs = window.FirebaseServices;
+            return fs.collection(fs.db, 'artifacts', fs.appId, 'users', state.user.uid, 'entries');
         };
 
         var ensureSubscription = function() {
             if (!state.firebaseReady || !state.user || !state.isLoggedIn ||
-                !state.accessKey || !state.userName || !window.FirebaseServices) return;
+                !state.userName || !window.FirebaseServices) return;
 
-            var key = safeCollectionKey(state.accessKey);
+            var key = state.user.uid;
             if (state.subscribedKey === key) return;
             if (state.unsubscribe) { state.unsubscribe(); state.unsubscribe = null; }
 
@@ -1616,8 +1723,7 @@
             state.isCloudSyncing = true;
 
             var fs = window.FirebaseServices;
-            var colRef = fs.collection(fs.db, 'artifacts', fs.appId, 'public', 'data', key);
-            state.unsubscribe = fs.onSnapshot(colRef, function (snapshot) {
+            state.unsubscribe = fs.onSnapshot(entriesCol(), function (snapshot) {
                 state.entries = snapshot.docs.map(function (d) {
                     return Object.assign({ id: d.id }, d.data());
                 });
@@ -1644,8 +1750,58 @@
             return '<div class="brand"><img src="./logo.png" alt="" class="brand-icon"><span class="brand-text">Woker</span></div>';
         };
 
+        var GOOGLE_SVG = '<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>';
+        var MICROSOFT_SVG = '<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#F25022" d="M0 0h8.5v8.5H0z"/><path fill="#7FBA00" d="M9.5 0H18v8.5H9.5z"/><path fill="#00A4EF" d="M0 9.5h8.5V18H0z"/><path fill="#FFB900" d="M9.5 9.5H18V18H9.5z"/></svg>';
+
+        var authErrorText = function(err) {
+            var code = (err && err.code) || '';
+            var map = {
+                'auth/invalid-credential': 'errCredential', 'auth/wrong-password': 'errCredential', 'auth/user-not-found': 'errCredential',
+                'auth/invalid-login-credentials': 'errCredential',
+                'auth/email-already-in-use': 'errEmailUsed', 'auth/weak-password': 'errWeak', 'auth/invalid-email': 'errEmail',
+                'auth/missing-password': 'errWeak',
+                'auth/account-exists-with-different-credential': 'errOtherMethod',
+                'auth/unauthorized-domain': 'errDomain', 'auth/operation-not-allowed': 'errMethodOff',
+                'auth/network-request-failed': 'errNetwork', 'auth/too-many-requests': 'errTooMany'
+            };
+            return t(map[code] || 'errAuth');
+        };
+        var showAuthError = function(err) {
+            var code = (err && err.code) || '';
+            if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || code === 'auth/user-cancelled') return;
+            console.error('Auth error:', err);
+            var el = $('#auth-error');
+            if (el) { el.textContent = authErrorText(err); el.hidden = false; }
+            else showInfoModal(authErrorText(err));
+        };
+        var isStandalone = function() {
+            return window.navigator.standalone === true ||
+                (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+        };
+        var signInWith = function(kind) {
+            var fs = window.FirebaseServices;
+            if (!fs) { showInfoModal(t('errConnect')); return; }
+            var provider;
+            if (kind === 'google') {
+                provider = new fs.GoogleAuthProvider();
+            } else {
+                provider = new fs.OAuthProvider('microsoft.com');
+            }
+            provider.setCustomParameters({ prompt: 'select_account' });
+            // Home-screen apps on phones handle popups poorly, so they use a full-page redirect
+            if (isStandalone()) { fs.signInWithRedirect(fs.auth, provider).catch(showAuthError); return; }
+            fs.signInWithPopup(fs.auth, provider).catch(function (err) {
+                if (err && err.code === 'auth/popup-blocked') fs.signInWithRedirect(fs.auth, provider).catch(showAuthError);
+                else showAuthError(err);
+            });
+        };
+
+        var renderSplash = function() {
+            root.innerHTML = '<div class="auth-split name-screen"><div class="splash">' + brandHTML() + '<span class="spinner" aria-label="Loading"></span></div></div>';
+        };
+
         var renderLogin = function() {
-            var m = i18n[state.lang].months;
+            var creating = state.authMode === 'create';
             root.innerHTML =
                 '<div class="auth-split">' +
                 '  <aside class="auth-brand">' +
@@ -1668,61 +1824,81 @@
                 '    </div>' +
                 '    <div class="auth-body">' +
                 '      <div class="mobile-brand">' + brandHTML() + '</div>' +
-                '      <h2 class="auth-title">' + t('loginTitle') + '</h2>' +
+                '      <h2 class="auth-title">' + (creating ? t('createTitle') : t('loginTitle')) + '</h2>' +
                 '      <p class="auth-sub">' + t('loginSub') + '</p>' +
-                '      <form id="login-form" class="auth-form" novalidate>' +
-                '        <input id="login-code" class="code-input" type="text" required maxlength="8" aria-label="' + t('loginSub') + '"' +
-                '               placeholder="' + t('loginPh') + '" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
-                '        <p class="code-hint">' + t('codeHint') + '</p>' +
-                '        <label class="remember">' +
-                '          <input type="checkbox" id="login-remember" checked>' +
-                '          <span>' + t('loginRemember') + '</span>' +
-                '        </label>' +
-                '        <button type="submit" id="login-btn" class="btn btn-primary btn-block" disabled>' + t('loginBtn') + '</button>' +
+                '      <div class="sso-buttons">' +
+                '        <button type="button" class="btn btn-ghost btn-block btn-sso" id="sso-google">' + GOOGLE_SVG + t('ssoGoogle') + '</button>' +
+                '        <button type="button" class="btn btn-ghost btn-block btn-sso" id="sso-microsoft">' + MICROSOFT_SVG + t('ssoMicrosoft') + '</button>' +
+                '      </div>' +
+                '      <div class="auth-divider"><span>' + t('orEmail') + '</span></div>' +
+                '      <form id="email-form" class="auth-form" novalidate>' +
+                     (creating ?
+                '        <div class="field"><label class="label" for="auth-name">' + t('fullName') + '</label>' +
+                '          <input id="auth-name" type="text" autocomplete="name" placeholder="' + t('namePh') + '"></div>' : '') +
+                '        <div class="field"><label class="label" for="auth-email">' + t('emailLabel') + '</label>' +
+                '          <input id="auth-email" type="email" autocomplete="email" inputmode="email" placeholder="' + t('emailPh') + '"></div>' +
+                '        <div class="field"><div class="label-row"><label class="label" for="auth-pass">' + t('passLabel') + '</label>' +
+                     (creating ? '' : '<button type="button" class="btn-link small" id="forgot-btn">' + t('forgot') + '</button>') + '</div>' +
+                '          <input id="auth-pass" type="password" autocomplete="' + (creating ? 'new-password' : 'current-password') + '"' + (creating ? ' placeholder="' + t('passHint') + '"' : '') + '></div>' +
+                '        <p id="auth-error" class="auth-error" role="alert" hidden></p>' +
+                '        <button type="submit" id="email-btn" class="btn btn-primary btn-block">' + (creating ? t('createBtn') : t('loginBtn')) + '</button>' +
                 '      </form>' +
-                '      <p class="auth-alt">' + t('signUpAsk') + ' <button type="button" id="signup-btn" class="btn-link">' + t('btnSignUp') + '</button></p>' +
-                '      <p class="auth-note">' + t('loginNote') + '</p>' +
+                '      <p class="auth-alt">' + (creating ? t('haveAccount') : t('newHere')) + ' <button type="button" id="mode-btn" class="btn-link">' + (creating ? t('loginBtn') : t('createLink')) + '</button></p>' +
                 '    </div>' +
                 '  </div>' +
                 '</div>';
 
             $('#lang-toggle-login').addEventListener('click', toggleLang);
             $('#theme-toggle-login').addEventListener('click', toggleTheme);
-
-            $('#signup-btn').addEventListener('click', function() {
-                showInfoModal(t('signUpDesc'), t('signUpTitle'));
+            $('#sso-google').addEventListener('click', function () { signInWith('google'); });
+            $('#sso-microsoft').addEventListener('click', function () { signInWith('microsoft'); });
+            $('#mode-btn').addEventListener('click', function () {
+                state.authMode = creating ? 'login' : 'create';
+                renderLogin();
+            });
+            var forgot = $('#forgot-btn');
+            if (forgot) forgot.addEventListener('click', function () {
+                var email = $('#auth-email').value.trim();
+                var errEl = $('#auth-error');
+                if (!email) { errEl.textContent = t('forgotNeedEmail'); errEl.hidden = false; $('#auth-email').focus(); return; }
+                var fs = window.FirebaseServices;
+                fs.sendPasswordResetEmail(fs.auth, email).then(function () {
+                    errEl.hidden = true;
+                    showToast(t('resetSent', { email: email }), 'mail');
+                }).catch(showAuthError);
             });
 
-            var input = $('#login-code');
-            var button = $('#login-btn');
-            var isValid = function (v) { return /^[A-Z]{3}-[0-9]{4}$/.test(v); };
-
-            input.addEventListener('input', function () {
-                var val = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-                input.value = val.length > 3 ? val.slice(0, 3) + '-' + val.slice(3, 7) : val;
-                var valid = isValid(input.value);
-                button.disabled = !valid;
-                input.classList.toggle('invalid', input.value.length > 0 && !valid);
-            });
-
-            $('#login-form').addEventListener('submit', function (e) {
+            $('#email-form').addEventListener('submit', function (e) {
                 e.preventDefault();
-                if (!isValid(input.value)) return;
-                var key = input.value.trim().toUpperCase();
-                state.accessKey = key;
-                state.isLoggedIn = true;
-                if ($('#login-remember').checked) localStorage.setItem('woker_access_key', key);
-                render();
-                ensureSubscription();
+                var fs = window.FirebaseServices;
+                if (!fs) { showInfoModal(t('errConnect')); return; }
+                var email = $('#auth-email').value.trim();
+                var pass = $('#auth-pass').value;
+                var nameEl = $('#auth-name');
+                var name = nameEl ? nameEl.value.trim() : '';
+                var errEl = $('#auth-error');
+                errEl.hidden = true;
+                if (creating && name.length < 2) { errEl.textContent = t('errLength'); errEl.hidden = false; nameEl.focus(); return; }
+                if (creating) state.pendingName = name;
+                var btn = $('#email-btn');
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner"></span>' + (creating ? t('createBtn') : t('loginBtn'));
+                var done = function () { btn.disabled = false; btn.textContent = creating ? t('createBtn') : t('loginBtn'); };
+                var p = creating
+                    ? fs.createUserWithEmailAndPassword(fs.auth, email, pass).then(function (cred) {
+                        lsSet('woker_name_' + cred.user.uid, name);
+                        state.userName = name;
+                        return fs.updateProfile(cred.user, { displayName: name }).then(function () {
+                            if (state.isLoggedIn) render();
+                        });
+                      })
+                    : fs.signInWithEmailAndPassword(fs.auth, email, pass);
+                p.catch(function (err) { done(); showAuthError(err); });
             });
 
             refreshIcons();
-            input.focus();
         };
 
-        /* =====================================================
-           Screen: Name setup
-           ===================================================== */
         var renderName = function() {
             root.innerHTML =
                 '<div class="auth-split name-screen">' +
@@ -1743,7 +1919,11 @@
                 var name = $('#name-input').value.trim();
                 if (name.length < 2) { showInfoModal(t('errLength')); return; }
                 state.userName = name;
-                localStorage.setItem('woker_user_name', name);
+                if (state.user) {
+                    lsSet('woker_name_' + state.user.uid, name);
+                    var fsn = window.FirebaseServices;
+                    if (fsn && fsn.updateProfile) fsn.updateProfile(state.user, { displayName: name }).catch(function () {});
+                }
                 render();
                 ensureSubscription();
             });
@@ -2270,6 +2450,7 @@
                 var editBtn = e.target.closest('[data-action="edit"]');
                 var delBtn = e.target.closest('[data-action="delete"]');
                 var dupBtn = e.target.closest('[data-action="duplicate"]');
+                if (e.target.closest('[data-action="migrate"]')) { openMigrateModal(); return; }
 
                 if (finishBtn) {
                     var entry = state.entries.find(function (x) { return x.id === finishBtn.dataset.id; });
@@ -2449,6 +2630,7 @@
                     '  <i data-lucide="inbox"></i>' +
                     '  <p class="empty-title">' + t('emptyData') + '</p>' +
                     '  <p class="empty-sub">' + t('emptyDataSub', { month: i18n[state.lang].months[state.currentMonth], year: state.currentYear }) + '</p>' +
+                       (state.entries.length === 0 ? '  <button type="button" class="btn btn-ghost btn-sm empty-action" data-action="migrate"><i data-lucide="folder-input"></i>' + t('migrateLink') + '</button>' : '') +
                     '</div>';
                 refreshIcons();
                 return;
@@ -2690,7 +2872,7 @@
             setSubmitting(true);
             var fs = window.FirebaseServices;
             try {
-                await fs.addDoc(fs.collection(fs.db, 'artifacts', fs.appId, 'public', 'data', safeCollectionKey(state.accessKey)), newEntry);
+                await fs.addDoc(entriesCol(), newEntry);
                 $('#f-client').value = '';
                 $('#f-job').value = '';
                 $('#f-task').value = '';
@@ -2710,7 +2892,7 @@
 
         var entryRef = function(id) {
             var fs = window.FirebaseServices;
-            return fs.doc(fs.db, 'artifacts', fs.appId, 'public', 'data', safeCollectionKey(state.accessKey), id);
+            return fs.doc(fs.db, 'artifacts', fs.appId, 'users', state.user.uid, 'entries', id);
         };
 
         // One click: stamp the current time. Very long timers open the dialog instead,
@@ -2770,6 +2952,79 @@
         window.addEventListener('pagehide', flushDeletes);
         document.addEventListener('visibilitychange', function () { if (document.hidden) flushDeletes(); });
 
+        /* ---------- One-time move of entries saved under an old unique code ---------- */
+        var openMigrateModal = function() {
+            var overlay = openModal(
+                '<div class="modal-icon"><i data-lucide="folder-input"></i></div>' +
+                '<h4 class="modal-title">' + t('migrateTitle') + '</h4>' +
+                '<p class="modal-sub">' + t('migrateSub') + '</p>' +
+                '<div class="modal-fields">' +
+                '  <input id="mig-code" class="code-input" type="text" maxlength="8" placeholder="ABC-1234" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="' + t('migrateTitle') + '">' +
+                '  <p id="mig-error" class="auth-error" role="alert" hidden></p>' +
+                '</div>' +
+                '<div class="modal-actions">' +
+                '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
+                '  <button type="button" class="btn btn-primary" data-modal-ok disabled>' + t('migrateBtn') + '</button>' +
+                '</div>',
+                true
+            );
+            var input = overlay.querySelector('#mig-code');
+            var ok = overlay.querySelector('[data-modal-ok]');
+            var errEl = overlay.querySelector('#mig-error');
+            var valid = function (v) { return /^[A-Z]{3}-[0-9]{4}$/.test(v); };
+            input.addEventListener('input', function () {
+                var val = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+                input.value = val.length > 3 ? val.slice(0, 3) + '-' + val.slice(3, 7) : val;
+                ok.disabled = !valid(input.value);
+                errEl.hidden = true;
+            });
+            input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !ok.disabled) ok.click(); });
+            overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
+            ok.addEventListener('click', async function () {
+                var code = input.value;
+                var fs = window.FirebaseServices;
+                ok.disabled = true;
+                overlay.dataset.busy = '1';
+                ok.innerHTML = '<span class="spinner"></span>' + t('migrateBtn');
+                try {
+                    var oldCol = fs.collection(fs.db, 'artifacts', fs.appId, 'public', 'data', safeCollectionKey(code));
+                    var snap = await fs.getDocs(oldCol);
+                    if (snap.empty) throw { code: 'woker/none' };
+                    var have = {};
+                    state.entries.forEach(function (e) {
+                        have[(e.date || '') + '|' + String(e.client || '').toUpperCase() + '|' + String(e.task || '').trim().toLowerCase()] = true;
+                    });
+                    var toCopy = [];
+                    snap.docs.forEach(function (d) {
+                        var e = d.data();
+                        var k = (e.date || '') + '|' + String(e.client || '').toUpperCase() + '|' + String(e.task || '').trim().toLowerCase();
+                        if (have[k]) return;
+                        have[k] = true;
+                        toCopy.push(Object.assign({}, e, { userId: state.user.uid, movedFromCode: code }));
+                    });
+                    for (var i = 0; i < toCopy.length; i += 400) {
+                        var batch = fs.writeBatch(fs.db);
+                        toCopy.slice(i, i + 400).forEach(function (e) { batch.set(fs.doc(entriesCol()), e); });
+                        await batch.commit();
+                    }
+                    await fs.setDoc(fs.doc(fs.db, 'artifacts', fs.appId, 'users', state.user.uid), {
+                        name: state.userName, email: state.user.email || '', lastMovedCode: code, movedAt: new Date().toISOString()
+                    }, { merge: true });
+                    delete overlay.dataset.busy;
+                    closeModal(overlay);
+                    showToast(toCopy.length ? t('migrateDone', { count: toCopy.length }) : t('migrateNothing'));
+                } catch (err) {
+                    console.error('Move error:', err);
+                    delete overlay.dataset.busy;
+                    errEl.textContent = err && err.code === 'woker/none' ? t('migrateNone')
+                        : (err && err.code === 'permission-denied' ? t('migrateDenied') : t('syncErr'));
+                    errEl.hidden = false;
+                    ok.disabled = false;
+                    ok.textContent = t('migrateBtn');
+                }
+            });
+        };
+
         var openSettings = function() {
             var sc = function (keys, label) {
                 return '<li><span>' + label + '</span><span>' + keys.map(function (k) { return '<kbd>' + k + '</kbd>'; }).join('') + '</span></li>';
@@ -2789,6 +3044,7 @@
                 '  </div>' +
                 '  <p class="modal-hint">' + t('setNote') + '</p>' +
                 '</div>' +
+                '<button type="button" class="btn-link" id="open-migrate">' + t('migrateLink') + '</button>' +
                 '<p class="label shortcut-title">' + t('shortcuts') + '</p>' +
                 '<ul class="shortcut-list">' +
                      sc(['N'], t('scNew')) + sc(['/'], t('scSearch')) + sc(['←', '→'], t('scMonth')) +
@@ -2801,6 +3057,7 @@
                 true
             );
             overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
+            overlay.querySelector('#open-migrate').addEventListener('click', function () { closeModal(overlay); openMigrateModal(); });
             overlay.querySelector('[data-modal-save]').addEventListener('click', function () {
                 var target = parseFloat(overlay.querySelector('#set-target').value);
                 settings.target = target > 0 && target <= 24 ? target : 8;
@@ -2881,7 +3138,7 @@
 
                 var fs = window.FirebaseServices;
                 try {
-                    var docRef = fs.doc(fs.db, 'artifacts', fs.appId, 'public', 'data', safeCollectionKey(state.accessKey), entry.id);
+                    var docRef = entryRef(entry.id);
                     await fs.updateDoc(docRef, {
                         date: date,
                         startTime: startTime,
@@ -2942,7 +3199,7 @@
                 var fs = window.FirebaseServices;
                 try {
                     await Promise.all(running.map(function (entry) {
-                        var docRef = fs.doc(fs.db, 'artifacts', fs.appId, 'public', 'data', safeCollectionKey(state.accessKey), entry.id);
+                        var docRef = entryRef(entry.id);
                         return fs.updateDoc(docRef, track
                             ? { endTime: endTime, hours: calcHours(entry.startTime, endTime) }
                             : { noTime: true, startTime: '', endTime: '', hours: 0 });
@@ -3029,7 +3286,7 @@
 
                 var fs = window.FirebaseServices;
                 try {
-                    var docRef = fs.doc(fs.db, 'artifacts', fs.appId, 'public', 'data', safeCollectionKey(state.accessKey), entry.id);
+                    var docRef = entryRef(entry.id);
                     await fs.updateDoc(docRef, {
                         client: client.toUpperCase(),
                         date: date,
@@ -3068,17 +3325,9 @@
         var handleLogout = function() {
             showConfirm(t('modalLogoutTxt'), t('modalLogoutBtn'), function () {
                 flushDeletes();
-                localStorage.removeItem('woker_access_key');
-                localStorage.removeItem('woker_user_name');
-                if (state.unsubscribe) { state.unsubscribe(); state.unsubscribe = null; }
-                state.subscribedKey = null;
-                state.isLoggedIn = false;
-                state.accessKey = '';
-                state.userName = '';
-                state.entries = [];
-                state.hasLoadedOnce = false;
-                state.activeTab = 'input';
-                render();
+                var fs = window.FirebaseServices;
+                state.authMode = 'login';
+                fs.signOut(fs.auth).catch(function (err) { console.error(err); });
             });
         };
 
@@ -3289,7 +3538,7 @@
                 importBtn.innerHTML = '<span class="spinner"></span>' + t('importing');
 
                 var fs = window.FirebaseServices;
-                var colRef = fs.collection(fs.db, 'artifacts', fs.appId, 'public', 'data', safeCollectionKey(state.accessKey));
+                var colRef = entriesCol();
                 try {
                     await Promise.all(selected.map(function (it) {
                         return fs.addDoc(colRef, {
@@ -3366,7 +3615,7 @@
                     ["TIMESHEET REPORT"],
                     ["NAMA", ":", safeUserName],
                     ["BULAN", ":", sheetName],
-                    ["KODE ID", ":", state.accessKey],
+                    ["EMAIL", ":", state.accessKey],
                     [],
                     ["TANGGAL", "KLIEN", "PEKERJAAN", "DETAIL PEKERJAAN", "ASSOCIATES", "WAKTU MULAI", "WAKTU SELESAI", "DURASI (JAM)"]
                 ];
@@ -3431,7 +3680,7 @@
 
                 var recapData = [
                     ["WORK RECAP BY CLIENT"],
-                    [(state.userName || 'User') + '  |  ID Code: ' + state.accessKey + '  |  Period: ' + period],
+                    [(state.userName || 'User') + '  |  ' + state.accessKey + '  |  Period: ' + period],
                     [],
                     ["NO", "CLIENT NAME / CODE", "BRIEF WORK DESCRIPTION", "TOTAL HOURS"]
                 ];
@@ -3470,6 +3719,7 @@
            Router + init
            ===================================================== */
         var render = function() {
+            if (!state.authResolved) { renderSplash(); return; }
             if (!state.isLoggedIn) { renderLogin(); return; }
             if (!state.userName) { renderName(); return; }
             renderApp();
