@@ -54,18 +54,19 @@
             --on-brand: #ffffff;
 
             /* Graphite ramp, light */
-            --bg: #f7f7f8;
+            --bg: #f0f0f2;
             --card: #ffffff;
-            --raised: #f1f1f3;
-            --line: rgba(23, 23, 28, 0.08);
-            --line-strong: rgba(23, 23, 28, 0.14);
-            --text: #17171c;
-            --text-2: #52525b;
-            --text-3: #67676e;
+            --raised: #ebebee;
+            --line: rgba(15, 15, 18, 0.13);
+            --line-strong: rgba(15, 15, 18, 0.30);
+            --text: #0f0f12;
+            --text-2: #3f3f46;
+            --text-3: #56565e;
 
             /* Accent (navy ink) */
             --accent: #3a4791;
             --accent-soft: rgba(58, 71, 145, 0.08);
+            --tint: #e6e9f5;
             --focus: 0 0 0 3px rgba(58, 71, 145, 0.22);
 
             /* Semantic, toned to sit inside the ramp */
@@ -84,7 +85,7 @@
             --r-xs: 6px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px;
 
             /* Depth */
-            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06), 0 1px 1px rgba(0, 0, 0, 0.03);
             --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.08);
 
             /* Type */
@@ -105,17 +106,18 @@
             --brand-hover: #ffffff;
             --on-brand: #141415;
 
-            --bg: #141415;
-            --card: #19191b;
-            --raised: #232325;
-            --line: rgba(237, 237, 237, 0.08);
-            --line-strong: rgba(237, 237, 237, 0.14);
-            --text: #ededed;
-            --text-2: #a1a1a6;
-            --text-3: #939399;
+            --bg: #0f0f11;
+            --card: #1c1c1f;
+            --raised: #2a2a2e;
+            --line: rgba(245, 245, 247, 0.14);
+            --line-strong: rgba(245, 245, 247, 0.30);
+            --text: #f5f5f7;
+            --text-2: #c7c7cc;
+            --text-3: #a8a8af;
 
             --accent: #a5b0ef;
             --accent-soft: rgba(165, 176, 239, 0.12);
+            --tint: #262a42;
             --focus: 0 0 0 3px rgba(165, 176, 239, 0.3);
 
             --live: #f0a35e;
@@ -640,7 +642,7 @@
         .client-bar-name { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .client-bar-hours { font-family: var(--mono); color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
         .client-bar-track { height: 6px; margin-top: 6px; border-radius: 3px; background: var(--raised); overflow: hidden; }
-        .client-bar-fill { height: 100%; border-radius: 3px; background: var(--text-3); opacity: 0.55; }
+        .client-bar-fill { height: 100%; border-radius: 3px; background: var(--text-3); opacity: 0.75; }
         .client-bars li:first-child .client-bar-fill { background: var(--accent); opacity: 1; }
         .client-bars-more { margin: var(--sp-3) 0 0; font-size: 12px; color: var(--text-3); }
 
@@ -747,7 +749,7 @@
             opacity: 0; transform: translateY(8px);
             transition: opacity var(--t-menu) var(--ease), transform var(--t-menu) var(--ease);
         }
-        [data-theme="dark"] .toast { background: #2a2a2d; border: 1px solid var(--line); }
+        [data-theme="dark"] .toast { background: #2a2a2e; border: 1px solid var(--line); }
         .toast.show { opacity: 1; transform: translateY(0); }
         .toast .lucide { color: #4cc38a; }
 
@@ -856,7 +858,7 @@
         .summary-actions { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
         .summary-actions .btn { margin-top: 0; }
         .summary-note { font-size: 12px; line-height: 16px; color: var(--text-3); }
-        .client-bars.has-selection li:first-child .client-bar-fill { background: var(--text-3); opacity: 0.55; }
+        .client-bars.has-selection li:first-child .client-bar-fill { background: var(--text-3); opacity: 0.75; }
         .client-bars li.is-selected .client-bar-fill { background: var(--accent); opacity: 1; }
         .client-bars li.is-selected .client-bar-name { font-weight: 600; }
         .shortcut-title { margin: var(--sp-5) 0 var(--sp-2); }
@@ -1112,10 +1114,15 @@
         .week-day { display: flex; flex-direction: column; align-items: center; min-width: 0; }
         .week-hours { flex: none; height: 16px; margin-bottom: 4px; font-size: 11px; line-height: 16px; color: var(--text-2); white-space: nowrap; }
         .week-bar-wrap { flex: 1; width: 100%; max-width: 40px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-top: 20px; }
-        .week-bar { width: 100%; background: var(--text-3); opacity: 0.45; border-radius: 4px 4px 2px 2px; }
+        .week-bar { width: 100%; background: var(--text-3); opacity: 0.7; border-radius: 4px 4px 2px 2px; }
         .week-day.is-today .week-bar { background: var(--accent); opacity: 1; }
         .week-label { display: flex; flex-direction: column; align-items: center; height: 36px; padding-top: 4px; font-size: 11px; line-height: 15px; color: var(--text-3); }
         .week-day.is-today .week-label { color: var(--text); font-weight: 500; }
+
+        /* ---------- Colour cue: day headings stand apart from their entries ---------- */
+        /* Day headings in the history: soft navy band */
+        .day-head { background: var(--tint); border-bottom-color: var(--line); }
+        .day-name { color: var(--text); }
 
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     </style>
@@ -1742,7 +1749,7 @@
 
         var applyThemeChrome = function() {
             var meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', state.dark ? '#19191b' : '#ffffff');
+            if (meta) meta.setAttribute('content', state.dark ? '#1c1c1f' : '#ffffff');
         };
 
         // Appearance follows the system unless someone picks Light or Dark in Settings
