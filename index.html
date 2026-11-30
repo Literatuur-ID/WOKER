@@ -13,9 +13,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Woker">
-    <link rel="icon" type="image/png" href="favicon.png?v=3">
-    <link rel="apple-touch-icon" href="favicon.png?v=3">
-    <link rel="shortcut icon" href="favicon.png?v=3">
+    <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
 
     <!-- Type: IBM Plex Sans for the interface, IBM Plex Mono for figures -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,10 +29,12 @@
     <!-- Apply the saved theme (or the system theme on first visit) before paint -->
     <script>
         (function () {
-            var saved = localStorage.getItem('woker_dark');
-            var dark = saved === null
-                ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
-                : saved === 'true';
+            var mode = null;
+            try {
+                mode = localStorage.getItem('woker_theme');
+                if (!mode) { var old = localStorage.getItem('woker_dark'); mode = old === null ? 'system' : (old === 'true' ? 'dark' : 'light'); }
+            } catch (e) { mode = 'system'; }
+            var dark = mode === 'dark' || (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
             if (dark) document.documentElement.setAttribute('data-theme', 'dark');
         })();
     </script>
@@ -59,7 +61,7 @@
             --line-strong: rgba(23, 23, 28, 0.14);
             --text: #17171c;
             --text-2: #52525b;
-            --text-3: #71717a;
+            --text-3: #67676e;
 
             /* Accent (navy ink) */
             --accent: #3a4791;
@@ -110,7 +112,7 @@
             --line-strong: rgba(237, 237, 237, 0.14);
             --text: #ededed;
             --text-2: #a1a1a6;
-            --text-3: #85858b;
+            --text-3: #939399;
 
             --accent: #a5b0ef;
             --accent-soft: rgba(165, 176, 239, 0.12);
@@ -994,6 +996,127 @@
         body.in-app .site-foot { display: none; }
         .settings-privacy { display: inline-block; margin: var(--sp-4) 0 0 var(--sp-4); font-size: 13px; }
 
+        /* ---------- Settings controls ---------- */
+        .segmented { display: flex; padding: 2px; gap: 2px; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-sm); }
+        .segmented button {
+            flex: 1; min-height: 36px; padding: 0 var(--sp-2);
+            background: none; border: none; border-radius: 6px; cursor: pointer;
+            font-size: 14px; font-weight: 500; color: var(--text-2);
+            transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+        }
+        .segmented button[aria-checked="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), inset 0 0 0 1px var(--line); }
+        .settings-logout { margin-top: var(--sp-5); justify-content: flex-start; color: var(--negative); }
+        .settings-account { margin-left: auto; font-size: 13px; color: var(--text-3); font-weight: 400; overflow: hidden; text-overflow: ellipsis; }
+
+        /* ---------- Row actions: icons on desktop, one More button on phones ---------- */
+        .row-more { display: none; }
+        @media (hover: none) and (pointer: coarse) { .shortcut-title, .shortcut-list { display: none; } }
+        .sheet-title { margin: 0 0 var(--sp-3); font-size: 13px; line-height: 18px; color: var(--text-3); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sheet-actions { display: flex; flex-direction: column; margin-bottom: var(--sp-3); background: var(--raised); border-radius: var(--r-md); overflow: hidden; }
+        .sheet-actions button {
+            display: flex; align-items: center; gap: var(--sp-3); min-height: 52px; padding: 0 var(--sp-4);
+            background: none; border: none; border-bottom: 1px solid var(--line); cursor: pointer;
+            font-size: 17px; color: var(--text); text-align: left;
+        }
+        .sheet-actions button:last-child { border-bottom: none; }
+        .sheet-actions button:active { background: var(--line); }
+        .sheet-actions .is-destructive { color: var(--negative); }
+        .sheet-actions .lucide { width: 20px; height: 20px; color: var(--text-3); }
+        .sheet-actions .is-destructive .lucide { color: var(--negative); }
+
+        /* ---------- iPhone and other touch screens ---------- */
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        @media (pointer: coarse) {
+            /* 16px or more stops iOS from zooming into a field when it is tapped */
+            .field input, .field textarea, .field select, .search-box input, .code-input.is-name { font-size: 17px; }
+            .field input[type="date"], .field input[type="time"], .import-grid input, .import-grid textarea { font-size: 16px; }
+            .field input, .field select, .search-box { height: 44px; }
+            .field .assoc-box { min-height: 44px; }
+            /* Apple's minimum hit region is 44 by 44 points */
+            .icon-btn, .month-btn { width: 44px; height: 44px; }
+            button.month-label { height: 44px; }
+            .btn, .btn-sm { min-height: 44px; }
+            .track-toggle { min-height: 44px; }
+            .track-toggle input, .remember input { width: 20px; height: 20px; }
+            .assoc-chip { height: 30px; }
+            .assoc-chip button { width: 28px; height: 28px; }
+            .assoc-opt { min-height: 44px; font-size: 16px; }
+            .assoc-del { width: 44px; height: 44px; }
+            .mp-month { height: 44px; }
+            .entry-card:active { background: var(--raised); }
+        }
+
+        /* ---------- Phones: bottom tab bar, sheets from the bottom ---------- */
+        @media (max-width: 767px) {
+            .header-inner {
+                padding-left: max(var(--sp-4), env(safe-area-inset-left, 0px));
+                padding-right: max(var(--sp-2), env(safe-area-inset-right, 0px));
+                grid-template-areas: "brand . actions" "month month month";
+            }
+            .month-nav { justify-self: stretch; justify-content: space-between; }
+            .logout-top { display: none; }
+            .app-main { padding-left: max(var(--sp-4), env(safe-area-inset-left, 0px)); padding-right: max(var(--sp-4), env(safe-area-inset-right, 0px)); }
+            .app { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+
+            .tabs {
+                position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+                display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+                padding: 4px max(var(--sp-4), env(safe-area-inset-left, 0px)) calc(4px + env(safe-area-inset-bottom, 0px));
+                background: var(--card); border-top: 1px solid var(--line);
+            }
+            .tab-btn {
+                flex-direction: column; justify-content: center; gap: 2px;
+                height: 52px; padding: 0; border-radius: var(--r-sm);
+                font-size: 11px; line-height: 13px; color: var(--text-3);
+            }
+            .tab-btn .lucide { display: block !important; width: 24px; height: 24px; }
+            .tab-btn.active, .tab-btn:hover { background: none; box-shadow: none; color: var(--accent); }
+            .tab-btn.active .lucide { color: var(--accent); }
+
+            .entry-actions { display: none; }
+            .row-more { display: inline-flex; align-self: flex-start; margin: -10px -12px 0 0; }
+            .entry-card { grid-template-columns: 52px 1fr auto; padding-right: var(--sp-4); }
+
+            #toast-root { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+
+            .modal-overlay { align-items: flex-end; padding: 0; }
+            .modal-panel {
+                max-width: none; max-height: 92vh; max-height: 92dvh;
+                border-radius: 16px 16px 0 0; border-bottom: none;
+                padding: var(--sp-5) max(var(--sp-5), env(safe-area-inset-left, 0px)) calc(var(--sp-5) + env(safe-area-inset-bottom, 0px));
+                transform: translateY(100%);
+                transition: transform 280ms var(--ease);
+            }
+            .modal-overlay.open .modal-panel { transform: translateY(0); }
+            .modal-panel.modal-wide { max-width: none; }
+            .modal-actions { position: sticky; bottom: calc(-1 * (var(--sp-5) + env(safe-area-inset-bottom, 0px))); background: var(--card); padding-top: var(--sp-3); margin-top: var(--sp-4); }
+        }
+
+        /* ---------- Offline ---------- */
+        .form-status.is-offline { display: inline-flex; align-items: center; gap: 6px; color: var(--live); }
+        .form-status .lucide { width: 14px; height: 14px; }
+        .entry-meta.is-pending { color: var(--live); }
+
+        /* ---------- This week ---------- */
+        .report-summary + .week-card { margin: calc(var(--sp-2) * -1) 0 var(--sp-6); }
+        .week-card { padding: var(--sp-5) var(--sp-6) var(--sp-4); }
+        .week-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--sp-3); }
+        .week-total { margin: var(--sp-1) 0 0; font-size: 14px; color: var(--text-2); }
+        .week-total .mono { font-size: 20px; font-weight: 500; color: var(--text); }
+        .week-nav { display: flex; gap: var(--sp-1); }
+        .week-nav .month-btn:disabled { opacity: 0.35; cursor: default; }
+        .week-chart { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--sp-2); height: 168px; margin-top: var(--sp-4); }
+        .week-plot { position: absolute; left: 0; right: 0; top: 20px; bottom: 36px; pointer-events: none; }
+        .week-target { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--line-strong); }
+        .week-target span { position: absolute; right: 0; top: -18px; font-family: var(--mono); font-size: 11px; color: var(--text-3); }
+        .week-day { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+        .week-hours { flex: none; height: 16px; margin-bottom: 4px; font-size: 11px; line-height: 16px; color: var(--text-2); white-space: nowrap; }
+        .week-bar-wrap { flex: 1; width: 100%; max-width: 40px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-top: 20px; }
+        .week-bar { width: 100%; background: var(--text-3); opacity: 0.45; border-radius: 4px 4px 2px 2px; }
+        .week-day.is-today .week-bar { background: var(--accent); opacity: 1; }
+        .week-label { display: flex; flex-direction: column; align-items: center; height: 36px; padding-top: 4px; font-size: 11px; line-height: 15px; color: var(--text-3); }
+        .week-day.is-today .week-label { color: var(--text); font-weight: 500; }
+
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     </style>
 </head>
@@ -1011,7 +1134,8 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, onAuthStateChanged, GoogleAuthProvider, OAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
                  signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, addDoc, deleteDoc, updateDoc, onSnapshot, query, getDocs, getDoc, setDoc, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+                 collection, doc, addDoc, deleteDoc, updateDoc, onSnapshot, query, getDocs, getDoc, setDoc, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         try {
             let firebaseConfig;
@@ -1031,7 +1155,14 @@
 
             const app = initializeApp(firebaseConfig);
             const auth = getAuth(app);
-            const db = getFirestore(app);
+            // Keep a copy of the data on the device so the app works without signal and syncs later
+            let db;
+            try {
+                db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+            } catch (e) {
+                console.warn('Offline cache unavailable, using memory only:', e);
+                db = getFirestore(app);
+            }
             const appId = typeof __app_id !== 'undefined' ? __app_id : 'woker-custom-app';
 
             window.FirebaseServices = {
@@ -1155,6 +1286,19 @@
                 importInvalid: "Entri yang ditandai merah belum lengkap (Klien, Tanggal, dan Pekerjaan/Detail wajib diisi). Perbaiki atau hapus centangnya.",
                 assocPh: "Pilih associates",
                 privacyLink: "Kebijakan privasi",
+                notSynced: "Belum tersinkron",
+                offlineNote: "Offline. Catatan disimpan di perangkat ini dan tersinkron saat online lagi.",
+                thisWeek: "Minggu ini",
+                lastWeek: "Minggu lalu",
+                ofTarget: "dari target {target}h",
+                prevWeek: "Minggu sebelumnya",
+                nextWeek: "Minggu berikutnya",
+                appearance: "Tampilan",
+                theme_system: "Sistem",
+                theme_light: "Terang",
+                theme_dark: "Gelap",
+                language: "Bahasa",
+                moreActions: "Tindakan lainnya",
                 createTitle: "Buat akun",
                 emailPh: "nama@kantor.com",
                 ssoGoogle: "Lanjutkan dengan Google",
@@ -1320,6 +1464,19 @@
                 importInvalid: "Entries marked red are incomplete (Client, Date, and Job/Task are required). Fix or untick them.",
                 assocPh: "Search associates",
                 privacyLink: "Privacy policy",
+                notSynced: "Not synced yet",
+                offlineNote: "Offline. Entries are saved on this device and sync when you are back online.",
+                thisWeek: "This week",
+                lastWeek: "Last week",
+                ofTarget: "of {target}h target",
+                prevWeek: "Previous week",
+                nextWeek: "Next week",
+                appearance: "Appearance",
+                theme_system: "System",
+                theme_light: "Light",
+                theme_dark: "Dark",
+                language: "Language",
+                moreActions: "More actions",
                 createTitle: "Create account",
                 emailPh: "name@company.com",
                 ssoGoogle: "Continue with Google",
@@ -1588,23 +1745,27 @@
             if (meta) meta.setAttribute('content', state.dark ? '#19191b' : '#ffffff');
         };
 
-        var toggleTheme = function() {
-            state.dark = !state.dark;
-            localStorage.setItem('woker_dark', state.dark);
-            if (state.dark) {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            } else {
-                document.documentElement.removeAttribute('data-theme');
-            }
-            applyThemeChrome();
-            document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
-                btn.innerHTML = '<i data-lucide="' + themeIcon() + '"></i>';
-            });
-            refreshIcons();
+        // Appearance follows the system unless someone picks Light or Dark in Settings
+        var themeMode = function() {
+            var m = lsGet('woker_theme');
+            if (m) return m;
+            var old = lsGet('woker_dark');
+            return old === null ? 'system' : (old === 'true' ? 'dark' : 'light');
         };
+        var systemDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        var applyTheme = function() {
+            var mode = themeMode();
+            state.dark = mode === 'dark' || (mode === 'system' && !!(systemDark && systemDark.matches));
+            if (state.dark) document.documentElement.setAttribute('data-theme', 'dark');
+            else document.documentElement.removeAttribute('data-theme');
+            applyThemeChrome();
+        };
+        var setThemeMode = function(mode) { lsSet('woker_theme', mode); applyTheme(); };
+        if (systemDark && systemDark.addEventListener) systemDark.addEventListener('change', applyTheme);
 
         var toggleLang = function() {
             state.lang = state.lang === 'id' ? 'en' : 'id';
+            lsSet('woker_lang', state.lang);
             localStorage.setItem('woker_lang', state.lang);
             render(); 
         };
@@ -1657,7 +1818,9 @@
             refreshIcons();
             requestAnimationFrame(function () {
                 overlay.classList.add('open');
-                var first = overlay.querySelector('input:not([type="checkbox"]), textarea, .modal-actions .btn:last-child, [data-modal-close]');
+                // On touch screens, focusing a field would pop up the keyboard straight away
+                var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+                var first = overlay.querySelector(touch ? '.modal-actions .btn:last-child, [data-modal-close], [data-modal-cancel]' : 'input:not([type="checkbox"]), textarea, .modal-actions .btn:last-child, [data-modal-close]');
                 if (first) first.focus();
             });
             return overlay;
@@ -1726,7 +1889,9 @@
             if (state.authStarted) return;
             state.authStarted = true;
             var fs = window.FirebaseServices;
-            fs.getRedirectResult(fs.auth).catch(function (err) { showAuthError(err); });
+            fs.getRedirectResult(fs.auth).catch(function (err) {
+                if (!err || err.code !== 'auth/network-request-failed') showAuthError(err);
+            });
             fs.onAuthStateChanged(fs.auth, function (u) {
                 var wasLoggedIn = state.isLoggedIn;
                 var real = u && !u.isAnonymous ? u : null;
@@ -1745,6 +1910,9 @@
                 ensureSubscription();
             });
         };
+
+        window.addEventListener('online', function () { updateConnectionUI(); });
+        window.addEventListener('offline', function () { updateConnectionUI(); });
 
         var resetSession = function() {
             if (state.unsubscribe) { state.unsubscribe(); state.unsubscribe = null; }
@@ -1806,9 +1974,9 @@
                 state.profile = (snap && snap.exists && snap.exists()) ? (snap.data() || {}) : {};
                 mergeLegacyLists();
             }, function (err) { console.error('Profile read error:', err); });
-            state.unsubscribe = fs.onSnapshot(entriesCol(), function (snapshot) {
+            state.unsubscribe = fs.onSnapshot(entriesCol(), { includeMetadataChanges: true }, function (snapshot) {
                 state.entries = snapshot.docs.map(function (d) {
-                    return Object.assign({ id: d.id }, d.data());
+                    return Object.assign({ id: d.id, _pending: !!(d.metadata && d.metadata.hasPendingWrites) }, d.data());
                 });
                 state.isCloudSyncing = false;
                 state.cloudError = false;
@@ -1897,7 +2065,6 @@
                 '  <div class="auth-form-wrap">' +
                 '    <div class="auth-top-bar">' +
                 '      <button type="button" class="lang-toggle-btn" id="lang-toggle-login" aria-label="Language"><i data-lucide="globe"></i> ' + (state.lang === 'id' ? 'EN' : 'ID') + '</button>' +
-                '      <button type="button" class="icon-btn" id="theme-toggle-login" data-theme-toggle aria-label="Theme"><i data-lucide="' + themeIcon() + '"></i></button>' +
                 '    </div>' +
                 '    <div class="auth-body">' +
                 '      <div class="mobile-brand">' + brandHTML() + '</div>' +
@@ -1925,7 +2092,6 @@
                 '</div>';
 
             $('#lang-toggle-login').addEventListener('click', toggleLang);
-            $('#theme-toggle-login').addEventListener('click', toggleTheme);
             $('#sso-google').addEventListener('click', function () { signInWith('google'); });
             $('#mode-btn').addEventListener('click', function () {
                 state.authMode = creating ? 'login' : 'create';
@@ -2338,8 +2504,6 @@
                 '        <button type="button" class="month-btn" id="next-month" aria-label="Next month"><i data-lucide="chevron-right"></i></button>' +
                 '      </nav>' +
                 '      <div class="header-actions">' +
-                '        <button type="button" class="icon-btn" id="app-lang-toggle" aria-label="Language">' + state.lang.toUpperCase() + '</button>' +
-                '        <button type="button" class="icon-btn" id="app-theme-toggle" data-theme-toggle aria-label="Theme"><i data-lucide="' + themeIcon() + '"></i></button>' +
                 '        <button type="button" class="icon-btn" id="settings-btn" aria-label="' + t('settings') + '" title="' + t('settings') + ' (?)"><i data-lucide="settings-2"></i></button>' +
                 '        <button type="button" class="icon-btn logout-top" id="logout-btn-top" aria-label="' + (state.lang==='id'?'Keluar':'Log out') + '" title="' + (state.lang==='id'?'Keluar':'Log out') + ' (' + esc(state.userName) + ' · ' + esc(state.accessKey) + ')"><i data-lucide="log-out"></i></button>' +
                 '      </div>' +
@@ -2420,7 +2584,7 @@
                 '          </div>' +
                 '          <div class="search-box">' +
                 '            <i data-lucide="search"></i>' +
-                '            <input id="history-search" type="search" placeholder="' + t('searchPh') + '" aria-label="' + t('searchPh') + '" autocomplete="off">' +
+                '            <input id="history-search" type="search" enterkeyhint="search" placeholder="' + t('searchPh') + '" aria-label="' + t('searchPh') + '" autocomplete="off">' +
                 '            <kbd>/</kbd>' +
                 '          </div>' +
                 '          <div id="entry-list" class="entry-list"></div>' +
@@ -2449,8 +2613,6 @@
         };
 
         var bindAppEvents = function() {
-            $('#app-theme-toggle').addEventListener('click', toggleTheme);
-            $('#app-lang-toggle').addEventListener('click', toggleLang);
 
             $('#prev-month').addEventListener('click', function () {
                 if (state.currentMonth === 0) { state.currentMonth = 11; state.currentYear--; }
@@ -2521,6 +2683,12 @@
                 var delBtn = e.target.closest('[data-action="delete"]');
                 var dupBtn = e.target.closest('[data-action="duplicate"]');
                 if (e.target.closest('[data-action="migrate"]')) { openMigrateModal(); return; }
+                var moreBtn = e.target.closest('[data-action="more"]');
+                if (moreBtn) {
+                    var entryMore = state.entries.find(function (x) { return x.id === moreBtn.dataset.id; });
+                    if (entryMore) openRowActions(entryMore);
+                    return;
+                }
 
                 if (finishBtn) {
                     var entry = state.entries.find(function (x) { return x.id === finishBtn.dataset.id; });
@@ -2542,6 +2710,11 @@
 
             $('#tab-rekap').addEventListener('click', function (e) {
                 if (e.target.closest('#export-btn')) exportExcel(state.reportClient);
+                var wk = e.target.closest('[data-week]');
+                if (wk && !wk.disabled) {
+                    state.weekOffset = Math.min(0, (state.weekOffset || 0) + parseInt(wk.dataset.week, 10));
+                    renderReport();
+                }
             });
             $('#tab-rekap').addEventListener('change', function (e) {
                 if (e.target.id === 'report-client') {
@@ -2571,7 +2744,11 @@
         var updateConnectionUI = function() {
             var el = $('#form-status');
             if (el) {
-                if (state.cloudError) {
+                if (navigator.onLine === false) {
+                    el.innerHTML = '<i data-lucide="cloud-off"></i>' + t('offlineNote');
+                    el.className = 'form-status is-offline';
+                    refreshIcons();
+                } else if (state.cloudError) {
                     el.textContent = t('syncErr');
                     el.className = 'form-status is-error';
                 } else if (!state.firebaseReady || (!state.user && state.authStarted)) {
@@ -2613,19 +2790,21 @@
                 metaHTML = '<span class="entry-meta">' + esc(entry.startTime) + ' – ' + esc(entry.endTime) + '</span>';
             }
 
+            var pendingHTML = entry._pending ? '<span class="entry-meta is-pending" title="' + t('notSynced') + '"><i data-lucide="cloud-off"></i>' + t('notSynced') + '</span>' : '';
             return (
                 '<article class="entry-card' + (running ? ' is-running' : '') + '">' +
                 '  <div class="entry-left">' + figureHTML + '</div>' +
                 '  <div class="entry-body">' +
                 '    <div class="entry-top">' +
                 '      <span class="entry-client">' + esc(entry.client) + '</span>' +
-                       metaHTML +
+                       metaHTML + pendingHTML +
                 '    </div>' +
                      (entry.jobTitle ? '<p class="entry-job">' + esc(entry.jobTitle) + '</p>' : '') +
                 '    <p class="entry-task">' + esc(entry.task) + '</p>' +
                      (hasAssoc ? '<p class="entry-assoc"><i data-lucide="users"></i>' + esc(entry.associates) + '</p>' : '') +
                      (running ? '<div class="entry-running-row"><button type="button" class="btn btn-ghost btn-sm" data-action="finish" data-id="' + esc(entry.id) + '"><i data-lucide="square"></i>' + t('btnFinish') + '</button></div>' : '') +
                 '  </div>' +
+                '  <button type="button" class="icon-btn row-more" data-action="more" data-id="' + esc(entry.id) + '" aria-label="' + t('moreActions') + '"><i data-lucide="ellipsis"></i></button>' +
                 '  <div class="entry-actions">' +
                 '    <button type="button" class="icon-btn" data-action="duplicate" data-id="' + esc(entry.id) + '" aria-label="' + t('btnDuplicate') + '" title="' + t('btnDuplicate') + '">' +
                 '      <i data-lucide="copy"></i>' +
@@ -2726,6 +2905,54 @@
         };
 
         /* ---------- Report tab ---------- */
+        /* ---------- This week: hours per day against the daily target ---------- */
+        var isoDate = function(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+        var weekHTML = function() {
+            var today = new Date(); today.setHours(0, 0, 0, 0);
+            var monday = new Date(today);
+            monday.setDate(today.getDate() - ((today.getDay() + 6) % 7) + 7 * (state.weekOffset || 0));
+            var locale = state.lang === 'id' ? 'id-ID' : 'en-US';
+            var days = [], total = 0;
+            for (var i = 0; i < 7; i++) {
+                var d = new Date(monday); d.setDate(monday.getDate() + i);
+                var key = isoDate(d);
+                var items = allEntries().filter(function (e) { return e.date === key; });
+                var h = getTotalHours(items);
+                total += h;
+                days.push({ date: d, key: key, hours: h, running: items.some(function (e) { return !e.endTime && !e.noTime; }) });
+            }
+            var target = settings.target;
+            var scale = Math.max(target * 1.25, Math.max.apply(null, days.map(function (x) { return x.hours; })), 1);
+            var sunday = days[6].date;
+            var off = state.weekOffset || 0;
+            var label = off === 0 ? t('thisWeek') : off === -1 ? t('lastWeek')
+                : monday.toLocaleDateString(locale, { day: 'numeric', month: 'short' }) + ' – ' + sunday.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+            var weekTarget = target * 5;
+            return '<section class="card week-card" aria-label="' + esc(label) + '">' +
+                '<div class="week-head">' +
+                '  <div><p class="summary-label">' + esc(label) + '</p>' +
+                '    <p class="week-total"><span class="mono">' + fmtH(total) + 'h</span> ' + t('ofTarget', { target: weekTarget }) + '</p></div>' +
+                '  <div class="week-nav">' +
+                '    <button type="button" class="month-btn" data-week="-1" aria-label="' + t('prevWeek') + '"><i data-lucide="chevron-left"></i></button>' +
+                '    <button type="button" class="month-btn" data-week="1" aria-label="' + t('nextWeek') + '"' + (off >= 0 ? ' disabled' : '') + '><i data-lucide="chevron-right"></i></button>' +
+                '  </div>' +
+                '</div>' +
+                '<div class="week-chart" role="list">' +
+                '  <div class="week-plot"><div class="week-target" style="bottom:' + (target / scale * 100).toFixed(1) + '%"><span>' + target + 'h</span></div></div>' +
+                   days.map(function (x) {
+                       var isToday = x.key === isoDate(today);
+                       var pct = x.hours > 0 ? Math.max(2, x.hours / scale * 100) : 0;
+                       return '<div class="week-day' + (isToday ? ' is-today' : '') + (x.hours >= target ? ' is-met' : '') + '" role="listitem" aria-label="' +
+                           esc(x.date.toLocaleDateString(locale, { weekday: 'long' })) + ': ' + fmtH(x.hours) + 'h">' +
+                           '<div class="week-bar-wrap"><span class="week-hours mono">' + (x.hours > 0 ? fmtH(x.hours) : '') + '</span>' +
+                           '<div class="week-bar" style="height:' + pct.toFixed(1) + '%"></div></div>' +
+                           '<span class="week-label">' + esc(x.date.toLocaleDateString(locale, { weekday: 'short' })) + '<span class="mono">' + x.date.getDate() + '</span></span>' +
+                           '</div>';
+                   }).join('') +
+                '</div>' +
+                '</section>';
+        };
+
         var renderReport = function() {
             var hero = $('#report-hero');
             var tableCard = $('#report-table');
@@ -2782,6 +3009,8 @@
                      (groups.length > topGroups.length ? '<p class="client-bars-more">' + t('moreClients', { count: groups.length - topGroups.length }) + '</p>' : '') +
                 '  </div>' : '') +
                 '</div>';
+
+            hero.insertAdjacentHTML('beforeend', weekHTML());
 
             if (filtered.length === 0) {
                 tableCard.innerHTML =
@@ -2944,7 +3173,7 @@
             setSubmitting(true);
             var fs = window.FirebaseServices;
             try {
-                await fs.addDoc(entriesCol(), newEntry);
+                await writeLocal(fs.addDoc(entriesCol(), newEntry));
                 $('#f-client').value = '';
                 $('#f-job').value = '';
                 $('#f-task').value = '';
@@ -2962,6 +3191,16 @@
             }
         };
 
+        // With the offline cache, a write is applied on the device at once and synced when online.
+        // Don't wait for the server; only report a write the server later refuses.
+        var writeLocal = function(p) {
+            Promise.resolve(p).catch(function (err) {
+                console.error('Sync error:', err);
+                showInfoModal(t('syncErr'));
+            });
+            return Promise.resolve();
+        };
+
         var entryRef = function(id) {
             var fs = window.FirebaseServices;
             return fs.doc(fs.db, 'artifacts', fs.appId, 'users', state.user.uid, 'entries', id);
@@ -2977,7 +3216,7 @@
             var hours = parseFloat(hrs.toFixed(2));
             var fs = window.FirebaseServices;
             try {
-                await fs.updateDoc(entryRef(entry.id), { endTime: endTime, hours: hours });
+                await writeLocal(fs.updateDoc(entryRef(entry.id), { endTime: endTime, hours: hours }));
                 showToast(t('finishedToast', { hours: fmtH(hours) }), 'check-circle-2', {
                     label: t('undo'),
                     fn: function () { fs.updateDoc(entryRef(entry.id), { endTime: '', hours: 0 }); }
@@ -3012,9 +3251,9 @@
             if (!pendingDeletes[id]) return;
             clearTimeout(pendingDeletes[id]);
             var fs = window.FirebaseServices;
-            fs.deleteDoc(entryRef(id)).then(function () {
-                delete pendingDeletes[id];
-            }).catch(function () {
+            var del = fs.deleteDoc(entryRef(id));
+            delete pendingDeletes[id];
+            del.catch(function () {
                 delete pendingDeletes[id];
                 refreshDynamic();
                 showInfoModal(t('syncErr'));
@@ -3097,6 +3336,30 @@
             });
         };
 
+        // Action sheet for an entry on phones: Duplicate, Edit, Delete
+        var openRowActions = function(entry) {
+            var overlay = openModal(
+                '<p class="sheet-title">' + esc(entry.client) + (entry.jobTitle ? ' · ' + esc(entry.jobTitle) : '') + '</p>' +
+                '<div class="sheet-actions">' +
+                '  <button type="button" data-sheet="duplicate"><i data-lucide="copy"></i>' + t('btnDuplicate') + '</button>' +
+                '  <button type="button" data-sheet="edit"><i data-lucide="pencil-line"></i>' + t('modalEdit') + '</button>' +
+                '  <button type="button" data-sheet="delete" class="is-destructive"><i data-lucide="trash-2"></i>' + t('modalDeleteBtn') + '</button>' +
+                '</div>' +
+                '<button type="button" class="btn btn-ghost btn-block" data-modal-cancel>' + t('modalCancel') + '</button>',
+                true
+            );
+            overlay.querySelector('.modal-panel').classList.add('is-action-sheet');
+            overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
+            overlay.querySelector('.sheet-actions').addEventListener('click', function (e) {
+                var b = e.target.closest('[data-sheet]');
+                if (!b) return;
+                closeModal(overlay);
+                if (b.dataset.sheet === 'duplicate') duplicateEntry(entry);
+                else if (b.dataset.sheet === 'edit') openEditModal(entry);
+                else handleDelete(entry.id);
+            });
+        };
+
         var openSettings = function() {
             var sc = function (keys, label) {
                 return '<li><span>' + label + '</span><span>' + keys.map(function (k) { return '<kbd>' + k + '</kbd>'; }).join('') + '</span></li>';
@@ -3104,6 +3367,17 @@
             var overlay = openModal(
                 '<h4 class="modal-title">' + t('settings') + '</h4>' +
                 '<div class="modal-fields">' +
+                '  <div class="field"><span class="label">' + t('appearance') + '</span>' +
+                '    <div class="segmented" role="radiogroup" aria-label="' + t('appearance') + '">' +
+                       ['system', 'light', 'dark'].map(function (m) {
+                           return '<button type="button" role="radio" aria-checked="' + (themeMode() === m) + '" data-theme-mode="' + m + '">' + t('theme_' + m) + '</button>';
+                       }).join('') +
+                '    </div></div>' +
+                '  <div class="field"><span class="label">' + t('language') + '</span>' +
+                '    <div class="segmented" role="radiogroup" aria-label="' + t('language') + '">' +
+                '      <button type="button" role="radio" aria-checked="' + (state.lang === 'en') + '" data-lang="en">English</button>' +
+                '      <button type="button" role="radio" aria-checked="' + (state.lang === 'id') + '" data-lang="id">Bahasa Indonesia</button>' +
+                '    </div></div>' +
                 '  <div class="field-row">' +
                 '    <div class="field"><label class="label" for="set-target">' + t('setTarget') + '</label>' +
                 '      <input id="set-target" type="number" min="0.5" max="24" step="0.5" value="' + settings.target + '"></div>' +
@@ -3123,6 +3397,8 @@
                      sc(['N'], t('scNew')) + sc(['/'], t('scSearch')) + sc(['←', '→'], t('scMonth')) +
                      sc([modKey, 'Enter'], t('scSave')) + sc(['?'], t('scHelp')) +
                 '</ul>' +
+                '<button type="button" class="btn btn-ghost btn-block settings-logout" id="settings-logout"><i data-lucide="log-out"></i>' + (state.lang === 'id' ? 'Keluar' : 'Log out') +
+                '  <span class="settings-account">' + esc(state.accessKey) + '</span></button>' +
                 '<div class="modal-actions">' +
                 '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
                 '  <button type="button" class="btn btn-primary" data-modal-save>' + t('btnSave') + '</button>' +
@@ -3130,6 +3406,19 @@
                 true
             );
             overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
+            // Appearance and language apply straight away
+            overlay.addEventListener('click', function (e) {
+                var tm = e.target.closest('[data-theme-mode]');
+                var lg = e.target.closest('[data-lang]');
+                if (tm) {
+                    setThemeMode(tm.dataset.themeMode);
+                    overlay.querySelectorAll('[data-theme-mode]').forEach(function (b) { b.setAttribute('aria-checked', String(b === tm)); });
+                } else if (lg && lg.dataset.lang !== state.lang) {
+                    closeModal(overlay);
+                    toggleLang();
+                }
+            });
+            overlay.querySelector('#settings-logout').addEventListener('click', function () { closeModal(overlay); handleLogout(); });
             overlay.querySelector('#open-migrate').addEventListener('click', function () { closeModal(overlay); openMigrateModal(); });
             overlay.querySelector('[data-modal-save]').addEventListener('click', function () {
                 var target = parseFloat(overlay.querySelector('#set-target').value);
@@ -3212,12 +3501,12 @@
                 var fs = window.FirebaseServices;
                 try {
                     var docRef = entryRef(entry.id);
-                    await fs.updateDoc(docRef, {
+                    await writeLocal(fs.updateDoc(docRef, {
                         date: date,
                         startTime: startTime,
                         endTime: endTime,
                         hours: parseFloat(calculatedHours.toFixed(2))
-                    });
+                    }));
                     closeModal(overlay);
                     showToast(t('toastFinished'));
                 } catch (err) {
@@ -3271,12 +3560,12 @@
 
                 var fs = window.FirebaseServices;
                 try {
-                    await Promise.all(running.map(function (entry) {
+                    await writeLocal(Promise.all(running.map(function (entry) {
                         var docRef = entryRef(entry.id);
                         return fs.updateDoc(docRef, track
                             ? { endTime: endTime, hours: calcHours(entry.startTime, endTime) }
                             : { noTime: true, startTime: '', endTime: '', hours: 0 });
-                    }));
+                    })));
                     closeModal(overlay);
                     showToast(t('toastFinishedAll', { count: running.length }));
                 } catch (err) {
@@ -3360,7 +3649,7 @@
                 var fs = window.FirebaseServices;
                 try {
                     var docRef = entryRef(entry.id);
-                    await fs.updateDoc(docRef, {
+                    await writeLocal(fs.updateDoc(docRef, {
                         client: client.toUpperCase(),
                         date: date,
                         associates: associates || '-',
@@ -3370,7 +3659,7 @@
                         task: task,
                         noTime: !track,
                         hours: parseFloat(calculatedHours.toFixed(2))
-                    });
+                    }));
                     closeModal(overlay);
                     showToast(t('toastUpdated'));
                 } catch (err) {
@@ -3613,7 +3902,7 @@
                 var fs = window.FirebaseServices;
                 var colRef = entriesCol();
                 try {
-                    await Promise.all(selected.map(function (it) {
+                    await writeLocal(Promise.all(selected.map(function (it) {
                         return fs.addDoc(colRef, {
                             client: it.client.toUpperCase(),
                             jobTitle: it.jobTitle,
@@ -3628,7 +3917,7 @@
                             userId: state.user.uid,
                             createdAt: new Date().toISOString()
                         });
-                    }));
+                    })));
 
                     // Jump to the month of the newest imported entry so results are visible
                     var newest = selected.map(function (x) { return x.date; }).sort().pop();
@@ -3802,6 +4091,13 @@
         applyThemeChrome();
         render();
         bootFirebase();
+
+        // Cache the app itself so it opens without signal
+        if ('serviceWorker' in navigator && location.protocol === 'https:') {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('sw.js').catch(function (err) { console.warn('Service worker not registered:', err); });
+            });
+        }
     })();
     </script>
 </body>
