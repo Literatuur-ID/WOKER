@@ -963,6 +963,29 @@
         .empty-action { margin-top: var(--sp-4); }
         #open-migrate { margin-top: var(--sp-4); font-size: 13px; }
 
+        /* ---------- Associates: keep browser contact suggestions out of the picker ---------- */
+        .assoc-input::-webkit-contacts-auto-fill-button,
+        .assoc-input::-webkit-credentials-auto-fill-button { visibility: hidden; display: none !important; pointer-events: none; }
+
+        /* ---------- Desktop: the work tab fits the window, each column scrolls on its own ---------- */
+        @media (min-width: 1024px) {
+            .app.is-work { height: 100vh; height: 100dvh; min-height: 0; padding-bottom: 0; overflow: hidden; }
+            .app.is-work .app-main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: var(--sp-6); }
+            .app.is-work #tab-input { flex: 1; min-height: 0; }
+            .app.is-work .work-grid { height: 100%; align-items: stretch; }
+            .app.is-work .form-col { min-height: 0; overflow-y: auto; }
+            .app.is-work .entry-form { min-height: 100%; padding: var(--sp-5) var(--sp-6); gap: var(--sp-3); }
+            .app.is-work .entry-form .field-task { flex: 1; min-height: 0; }
+            .app.is-work .entry-form .field-task textarea { flex: 1; min-height: 56px; resize: none; }
+            .app.is-work .form-title { line-height: 20px; }
+            .app.is-work .app-footer { display: none; }
+        }
+        @media (min-width: 1024px) and (max-height: 720px) {
+            .app.is-work .app-main { padding-top: var(--sp-5); padding-bottom: var(--sp-4); }
+            .app.is-work .entry-form { gap: 10px; padding-top: var(--sp-4); padding-bottom: var(--sp-4); }
+            .app.is-work .hint-optional { display: none; }
+        }
+
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     </style>
 </head>
@@ -1116,7 +1139,7 @@
                 importDone: "{count} entri berhasil diimpor",
                 importDup: "Kemungkinan duplikat",
                 importInvalid: "Entri yang ditandai merah belum lengkap (Klien, Tanggal, dan Pekerjaan/Detail wajib diisi). Perbaiki atau hapus centangnya.",
-                assocPh: "Ketik nama",
+                assocPh: "Pilih associates",
                 createTitle: "Buat akun",
                 emailPh: "nama@kantor.com",
                 ssoGoogle: "Lanjutkan dengan Google",
@@ -1279,7 +1302,7 @@
                 importDone: "{count} entries imported",
                 importDup: "Possible duplicate",
                 importInvalid: "Entries marked red are incomplete (Client, Date, and Job/Task are required). Fix or untick them.",
-                assocPh: "Type a name",
+                assocPh: "Search associates",
                 createTitle: "Create account",
                 emailPh: "name@company.com",
                 ssoGoogle: "Continue with Google",
@@ -2034,7 +2057,7 @@
         var pickers = {};
         var pickerHTML = function(id) {
             return '<div class="assoc-picker" data-picker="' + id + '">' +
-                '<div class="assoc-box"><input id="' + id + '" class="assoc-input" type="text" autocomplete="off" placeholder="' + t('assocPh') + '"' +
+                '<div class="assoc-box"><input id="' + id + '" name="woker-assoc-q" class="assoc-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" data-1p-ignore data-lpignore="true" data-form-type="other" placeholder="' + t('assocPh') + '"' +
                 ' role="combobox" aria-expanded="false" aria-autocomplete="list"></div>' +
                 '<ul class="assoc-menu" role="listbox" hidden></ul></div>';
         };
@@ -2307,7 +2330,7 @@
                                  comboHTML('f-job', t('fJobPh')) +
                 '              </div>' +
                 '            </div>' +
-                '            <div class="field">' +
+                '            <div class="field field-task">' +
                 '              <label class="label" for="f-task">' + t('fTask') + '</label>' +
                 '              <textarea id="f-task" required placeholder="' + t('fTaskPh') + '"></textarea>' +
                 '            </div>' +
@@ -2326,7 +2349,6 @@
                 '          <datalist id="dl-client"></datalist>' +
                 '          <datalist id="dl-assoc"></datalist>' +
                 '          <datalist id="dl-job"></datalist>' +
-                '          <div class="card month-glance" id="month-glance"></div>' +
                 '        </div>' +
                 '        <div class="list-col">' +
                 '          <div class="list-head">' +
@@ -2473,6 +2495,8 @@
 
         var setActiveTab = function(tab) {
             state.activeTab = tab;
+            var appEl = document.querySelector('.app');
+            if (appEl) appEl.classList.toggle('is-work', tab === 'input');
             $('#tab-input').hidden = tab !== 'input';
             $('#tab-rekap').hidden = tab !== 'rekap';
             $('#tab-btn-input').classList.toggle('active', tab === 'input');
