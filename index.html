@@ -67,9 +67,6 @@
             --accent: #3a4791;
             --accent-soft: rgba(58, 71, 145, 0.08);
             --tint: #e6e9f5;
-            --tint-form: #f5f6fc;
-            --status-done: #3a4791;
-            --status-none: #a1a1aa;
             --focus: 0 0 0 3px rgba(58, 71, 145, 0.22);
 
             /* Semantic, toned to sit inside the ramp */
@@ -121,9 +118,6 @@
             --accent: #a5b0ef;
             --accent-soft: rgba(165, 176, 239, 0.12);
             --tint: #262a42;
-            --tint-form: #1f2131;
-            --status-done: #a5b0ef;
-            --status-none: #6b6b73;
             --focus: 0 0 0 3px rgba(165, 176, 239, 0.3);
 
             --live: #f0a35e;
@@ -1125,21 +1119,10 @@
         .week-label { display: flex; flex-direction: column; align-items: center; height: 36px; padding-top: 4px; font-size: 11px; line-height: 15px; color: var(--text-3); }
         .week-day.is-today .week-label { color: var(--text); font-weight: 500; }
 
-        /* ---------- Colour cues that tell parts apart ---------- */
+        /* ---------- Colour cue: day headings stand apart from their entries ---------- */
         /* Day headings in the history: soft navy band */
         .day-head { background: var(--tint); border-bottom-color: var(--line); }
         .day-name { color: var(--text); }
-        /* Client names in navy, apart from job and task */
-        .entry-client, .client-row td.client-name, .auth-preview-client { color: var(--accent); }
-        .auth-preview-client { color: #3a4791; }
-        /* Status stripe on the left of each entry */
-        .entry-card { box-shadow: inset 3px 0 0 transparent; }
-        .entry-card.is-running { box-shadow: inset 3px 0 0 var(--live); }
-        .entry-card.is-done { box-shadow: inset 3px 0 0 var(--status-done); }
-        .entry-card.is-notime { box-shadow: inset 3px 0 0 var(--status-none); }
-        /* New entry form: lightly tinted card so filling in and reading history look different */
-        .entry-form { background: var(--tint-form); }
-        .entry-form .field input, .entry-form .field textarea, .entry-form .assoc-box, .entry-form .field select { background: var(--card); }
 
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     </style>
@@ -2816,7 +2799,7 @@
 
             var pendingHTML = entry._pending ? '<span class="entry-meta is-pending" title="' + t('notSynced') + '"><i data-lucide="cloud-off"></i>' + t('notSynced') + '</span>' : '';
             return (
-                '<article class="entry-card' + (running ? ' is-running' : entry.noTime ? ' is-notime' : ' is-done') + '">' +
+                '<article class="entry-card' + (running ? ' is-running' : '') + '">' +
                 '  <div class="entry-left">' + figureHTML + '</div>' +
                 '  <div class="entry-body">' +
                 '    <div class="entry-top">' +
