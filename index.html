@@ -1180,6 +1180,7 @@
                 errNetwork: "Tidak ada koneksi. Periksa internet Anda lalu coba lagi.",
                 errTooMany: "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
                 errAuth: "Gagal masuk. Coba lagi.",
+                errPopup: "Jendela masuk Google diblokir. Izinkan pop-up untuk situs ini, lalu coba lagi.",
                 migrateLink: "Pindahkan catatan dari kode lama",
                 migrateTitle: "Pindahkan catatan dari kode lama",
                 migrateSub: "Masukkan kode unik yang dulu Anda pakai. Semua catatannya akan disalin ke akun ini. Ini cukup dilakukan sekali.",
@@ -1344,6 +1345,7 @@
                 errNetwork: "No connection. Check your internet and try again.",
                 errTooMany: "Too many attempts. Wait a moment and try again.",
                 errAuth: "Couldn't log in. Try again.",
+                errPopup: "The Google sign-in window was blocked. Allow pop-ups for this site, then try again.",
                 migrateLink: "Bring over entries from an old code",
                 migrateTitle: "Bring over entries from an old code",
                 migrateSub: "Enter the unique code you used before. All its entries will be copied to this account. You only need to do this once.",
@@ -1810,20 +1812,20 @@
             if (el) { el.textContent = authErrorText(err); el.hidden = false; }
             else showInfoModal(authErrorText(err));
         };
-        var isStandalone = function() {
-            return window.navigator.standalone === true ||
-                (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-        };
         var signInWith = function(kind) {
             var fs = window.FirebaseServices;
             if (!fs) { showInfoModal(t('errConnect')); return; }
             var provider = new fs.GoogleAuthProvider();
             provider.setCustomParameters({ prompt: 'select_account' });
-            // Home-screen apps on phones handle popups poorly, so they use a full-page redirect
-            if (isStandalone()) { fs.signInWithRedirect(fs.auth, provider).catch(showAuthError); return; }
+            // Always use the popup. Redirect sign-in fails on iPhone and other browsers that block
+            // cross-site storage when the app isn't hosted on Firebase (Firebase's documented fix).
             fs.signInWithPopup(fs.auth, provider).catch(function (err) {
-                if (err && err.code === 'auth/popup-blocked') fs.signInWithRedirect(fs.auth, provider).catch(showAuthError);
-                else showAuthError(err);
+                if (err && err.code === 'auth/popup-blocked') {
+                    var el = $('#auth-error');
+                    if (el) { el.textContent = t('errPopup'); el.hidden = false; }
+                } else {
+                    showAuthError(err);
+                }
             });
         };
 
