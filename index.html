@@ -748,6 +748,113 @@
         .toast.show { opacity: 1; transform: translateY(0); }
         .toast .lucide { color: #4cc38a; }
 
+        /* ---------- History: search, day groups, entry rows ---------- */
+        .search-box {
+            display: flex; align-items: center; gap: var(--sp-2);
+            height: 40px; margin-bottom: var(--sp-3); padding: 0 var(--sp-3);
+            background: var(--card); border: 1px solid var(--line-strong); border-radius: var(--r-sm);
+            transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+        }
+        .search-box:focus-within { border-color: var(--accent); box-shadow: var(--focus); }
+        .search-box .lucide { color: var(--text-3); }
+        .search-box input { flex: 1; min-width: 0; height: 100%; border: none; outline: none; background: none; font-size: 15px; color: var(--text); }
+        .search-box input::placeholder { color: var(--text-3); }
+        .search-box input:focus-visible { box-shadow: none; }
+        .search-box kbd { display: none; }
+        @media (hover: hover) and (min-width: 1024px) { .search-box kbd { display: inline-block; } }
+
+        .entry-list { overflow: hidden; }
+        .day-head {
+            position: sticky; top: 0; z-index: 1;
+            display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+            padding: var(--sp-2) var(--sp-5);
+            background: var(--raised);
+            border-bottom: 1px solid var(--line);
+            font-size: 13px; line-height: 20px;
+        }
+        .day-name { font-weight: 500; color: var(--text); }
+        .day-total { display: inline-flex; align-items: center; gap: var(--sp-3); color: var(--text); font-size: 13px; }
+        .day-target { color: var(--text-3); }
+        .day-meter { width: 64px; height: 4px; border-radius: 2px; background: var(--line-strong); overflow: hidden; }
+        .day-meter span { display: block; height: 100%; background: var(--text-3); border-radius: 2px; }
+        .day-meter span.is-met { background: var(--accent); }
+
+        .entry-card { grid-template-columns: 56px 1fr auto; border-radius: 0 !important; }
+        .entry-left { display: flex; flex-direction: column; align-items: flex-start; padding-top: 1px; }
+        .entry-figure { font-family: var(--mono); font-size: 15px; line-height: 20px; font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .entry-figure.is-live { color: var(--live); font-size: 13px; }
+        .entry-figure.is-muted { color: var(--text-3); }
+        .entry-sub { font-size: 12px; line-height: 16px; color: var(--text-3); }
+        .entry-sub.is-live { color: var(--live); }
+
+        /* ---------- Associates picker ---------- */
+        .assoc-picker { position: relative; }
+        .assoc-box {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+            min-height: 40px; padding: 4px 8px;
+            background: var(--card); border: 1px solid var(--line-strong); border-radius: var(--r-sm);
+            cursor: text;
+            transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+        }
+        .assoc-box:focus-within { border-color: var(--accent); box-shadow: var(--focus); }
+        .field .assoc-box input.assoc-input {
+            flex: 1; min-width: 96px; height: 30px; padding: 0 4px;
+            border: none; border-radius: 0; background: none; box-shadow: none;
+        }
+        .assoc-chip {
+            display: inline-flex; align-items: center; gap: 2px;
+            height: 26px; padding: 0 2px 0 8px;
+            background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-xs);
+            font-size: 13px; color: var(--text); white-space: nowrap;
+        }
+        .assoc-chip button {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 20px; height: 20px; padding: 0; border: none; background: none; cursor: pointer;
+            color: var(--text-3); border-radius: 4px;
+        }
+        .assoc-chip button:hover { color: var(--text); background: var(--line); }
+        .assoc-chip .lucide { width: 12px; height: 12px; }
+        .assoc-menu {
+            position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20;
+            margin: 0; padding: 4px; list-style: none;
+            max-height: 264px; overflow-y: auto;
+            background: var(--card); border: 1px solid var(--line-strong); border-radius: var(--r-md);
+            box-shadow: var(--shadow-float);
+        }
+        .assoc-menu li { padding: 6px 10px; border-radius: var(--r-xs); font-size: 14px; line-height: 20px; color: var(--text); cursor: pointer; }
+        .assoc-menu li.is-active, .assoc-menu li:hover { background: var(--raised); }
+        .assoc-menu li.is-add { color: var(--accent); }
+
+        /* ---------- Selects, report filter, settings ---------- */
+        .field select, .select-sm {
+            height: 40px; padding: 0 32px 0 12px;
+            background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2371717a' stroke-width='1.5'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E") no-repeat right 12px center;
+            border: 1px solid var(--line-strong); border-radius: var(--r-sm);
+            font-size: 14px; color: var(--text); appearance: none; -webkit-appearance: none; outline: none;
+        }
+        .field select:focus, .select-sm:focus { border-color: var(--accent); box-shadow: var(--focus); }
+        .select-sm { height: 32px; font-size: 13px; max-width: 220px; text-overflow: ellipsis; }
+        .summary-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 32px; }
+        .summary-actions { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+        .summary-actions .btn { margin-top: 0; }
+        .summary-note { font-size: 12px; line-height: 16px; color: var(--text-3); }
+        .client-bars.has-selection li:first-child .client-bar-fill { background: var(--text-3); opacity: 0.55; }
+        .client-bars li.is-selected .client-bar-fill { background: var(--accent); opacity: 1; }
+        .client-bars li.is-selected .client-bar-name { font-weight: 600; }
+        .shortcut-title { margin: var(--sp-5) 0 var(--sp-2); }
+        .shortcut-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+        .shortcut-list li { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); padding: var(--sp-2) 0; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--text-2); }
+        .shortcut-list kbd + kbd { margin-left: 4px; }
+
+        /* ---------- Toast with Undo ---------- */
+        .toast.has-action { pointer-events: auto; padding-right: var(--sp-2); }
+        .toast-action {
+            margin-left: var(--sp-2); height: 28px; padding: 0 var(--sp-3);
+            background: rgba(255, 255, 255, 0.12); color: #ffffff; border: none; border-radius: var(--r-xs);
+            font-size: 13px; font-weight: 500; cursor: pointer;
+        }
+        .toast-action:hover { background: rgba(255, 255, 255, 0.2); }
+
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     </style>
 </head>
@@ -898,6 +1005,33 @@
                 importDone: "{count} entri berhasil diimpor",
                 importDup: "Kemungkinan duplikat",
                 importInvalid: "Entri yang ditandai merah belum lengkap (Klien, Tanggal, dan Pekerjaan/Detail wajib diisi). Perbaiki atau hapus centangnya.",
+                assocPh: "Ketik nama",
+                activityOne: "aktivitas",
+                clientOne: "klien",
+                assocAdd: "Tambah “{name}”",
+                btnStart: "Mulai timer",
+                searchPh: "Cari klien, pekerjaan, atau detail",
+                matches: "{count} hasil",
+                emptySearch: "Tidak ada catatan yang cocok dengan “{q}”.",
+                btnDuplicate: "Duplikat",
+                undo: "Urungkan",
+                finishedToast: "Selesai · {hours}h",
+                settings: "Pengaturan",
+                setTarget: "Target harian (jam)",
+                setRounding: "Bulatkan jam ke atas",
+                roundNone: "Tanpa pembulatan",
+                round01: "0,1 jam (6 menit)",
+                round025: "0,25 jam (15 menit)",
+                setNote: "Pembulatan berlaku untuk total, laporan, dan unduhan Excel. Waktu yang dicatat tidak berubah. Pengaturan ini tersimpan di perangkat ini.",
+                settingsSaved: "Pengaturan disimpan",
+                shortcuts: "Pintasan keyboard",
+                scNew: "Catatan baru",
+                scSearch: "Cari riwayat",
+                scMonth: "Bulan sebelum atau berikutnya",
+                scSave: "Simpan catatan",
+                scHelp: "Tampilkan pengaturan dan pintasan",
+                allClients: "Semua klien",
+                exportClient: "Unduhan memuat semua bulan untuk klien ini",
                 months: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
             },
             en: {
@@ -998,6 +1132,33 @@
                 importDone: "{count} entries imported",
                 importDup: "Possible duplicate",
                 importInvalid: "Entries marked red are incomplete (Client, Date, and Job/Task are required). Fix or untick them.",
+                assocPh: "Type a name",
+                activityOne: "activity",
+                clientOne: "client",
+                assocAdd: "Add “{name}”",
+                btnStart: "Start timer",
+                searchPh: "Search client, job or task",
+                matches: "{count} matches",
+                emptySearch: "No entries match “{q}”.",
+                btnDuplicate: "Duplicate",
+                undo: "Undo",
+                finishedToast: "Finished · {hours}h",
+                settings: "Settings",
+                setTarget: "Daily target (hours)",
+                setRounding: "Round hours up to",
+                roundNone: "No rounding",
+                round01: "0.1h (6 minutes)",
+                round025: "0.25h (15 minutes)",
+                setNote: "Rounding applies to totals, the report and the Excel export. Recorded times stay unchanged. These settings are saved on this device.",
+                settingsSaved: "Settings saved",
+                shortcuts: "Keyboard shortcuts",
+                scNew: "New entry",
+                scSearch: "Search history",
+                scMonth: "Previous or next month",
+                scSave: "Save entry",
+                scHelp: "Show settings and shortcuts",
+                allClients: "All clients",
+                exportClient: "The download includes every month for this client",
                 months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
             }
         };
@@ -1062,7 +1223,10 @@
             currentMonth: new Date().getMonth(),
             currentYear: new Date().getFullYear(),
             activeTab: 'input',
-            isSubmitting: false
+            isSubmitting: false,
+            startTouched: false,
+            query: '',
+            reportClient: ''
         };
 
         var root = document.getElementById('root');
@@ -1071,7 +1235,7 @@
            Derived data
            ===================================================== */
         var getFilteredEntries = function() {
-            return state.entries.filter(function (e) {
+            return allEntries().filter(function (e) {
                 var d = new Date(e.date);
                 return d.getMonth() === state.currentMonth && d.getFullYear() === state.currentYear;
             }).sort(function (a, b) { return new Date(b.date) - new Date(a.date); });
@@ -1087,11 +1251,79 @@
         };
 
         var getTotalHours = function(filtered) {
-            return filtered.reduce(function (sum, e) { return sum + parseFloat(e.hours || 0); }, 0);
+            return filtered.reduce(function (sum, e) { return sum + bill(e.hours); }, 0);
         };
 
         var getRunningEntries = function() {
-            return state.entries.filter(function (e) { return !e.endTime && !e.noTime; });
+            return allEntries().filter(function (e) { return !e.endTime && !e.noTime; });
+        };
+
+        /* Entries minus the ones waiting out their "Undo" window */
+        var pendingDeletes = {};
+        var allEntries = function() {
+            return state.entries.filter(function (e) { return !pendingDeletes[e.id]; });
+        };
+
+        /* ---------- Per-device settings: daily target and billing rounding ---------- */
+        var lsGet = function(k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+        var lsSet = function(k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+        var settings = {
+            target: parseFloat(lsGet('woker_target')) || 8,
+            rounding: parseFloat(lsGet('woker_round')) || 0
+        };
+        // Billable hours for one entry, rounded up to the chosen increment
+        var bill = function(h) {
+            h = parseFloat(h || 0);
+            if (!settings.rounding || h <= 0) return h;
+            return Math.round(Math.ceil(h / settings.rounding - 1e-9) * settings.rounding * 100) / 100;
+        };
+        var fmtH = function(h) {
+            var v = bill(h);
+            return settings.rounding === 0.1 ? v.toFixed(1) : String(Math.round(v * 100) / 100);
+        };
+
+        /* ---------- Associates roster ---------- */
+        var TEAM_SEED = [
+            'Adolf M Panggabean', 'Adinda Kartika Putri', 'Aditya Kesha W', 'Alexandra Gerungan',
+            'Andini Naulina Rahajeng', 'Austin Giovani Mandala', 'Banyu Biru Adilegowo', 'Claudio Shallaby Andre',
+            'Dendi Adisuryo', 'Deviana Bella', 'Evie Fanny G.', 'Eric Joses Sulaiman', 'Hanny Marpaung',
+            'Jasmine Aisha', 'Lintang Kinanti', 'Marinza Savanthy', 'Manuel Simbolon', 'Morales Sundusing',
+            'Muhammad Rayhan', 'Muhammad Resha Siregar', 'Muhammad Imam Fauzan', 'Muhammad Zata M.',
+            'Paundra Sastra', 'Priskila Dwina Yasmin', 'Rian Wicaksana', 'Sita Narawita Puteri',
+            'Travis Tio Pratama Waluyo'
+        ];
+        var splitNames = function(str) {
+            return String(str || '').split(/\s*(?:,|;|&|\band\b|\bdan\b)\s*/i)
+                .map(function (s) { return s.trim(); })
+                .filter(function (s) { return s && s !== '-'; });
+        };
+        var rosterKey = function() { return 'woker_roster_' + safeCollectionKey(state.accessKey || 'anon'); };
+        var savedNames = function() {
+            try { return JSON.parse(lsGet(rosterKey()) || '[]'); } catch (e) { return []; }
+        };
+        var rememberName = function(name) {
+            var list = savedNames();
+            if (list.some(function (n) { return n.toLowerCase() === name.toLowerCase(); })) return;
+            list.push(name);
+            lsSet(rosterKey(), JSON.stringify(list));
+        };
+        // Names used before come first (most used on top), then the team list
+        var getRoster = function() {
+            var count = {}, display = {};
+            state.entries.forEach(function (e) {
+                splitNames(e.associates).forEach(function (n) {
+                    var k = n.toLowerCase();
+                    count[k] = (count[k] || 0) + 1;
+                    if (!display[k]) display[k] = n;
+                });
+            });
+            TEAM_SEED.concat(savedNames()).forEach(function (n) {
+                var k = n.toLowerCase();
+                if (!display[k]) display[k] = n;
+            });
+            return Object.keys(display).sort(function (a, b) {
+                return (count[b] || 0) - (count[a] || 0) || display[a].localeCompare(display[b]);
+            }).map(function (k) { return display[k]; });
         };
 
         /* =====================================================
@@ -1128,7 +1360,7 @@
         /* =====================================================
            Toast & modal primitives
            ===================================================== */
-        var showToast = function(message, icon) {
+        var showToast = function(message, icon, action) {
             var rootEl = $('#toast-root');
             if (!rootEl) {
                 rootEl = document.createElement('div');
@@ -1138,13 +1370,23 @@
             var toast = document.createElement('div');
             toast.className = 'toast';
             toast.innerHTML = '<i data-lucide="' + (icon || 'check-circle-2') + '"></i><span>' + esc(message) + '</span>';
+            var dismiss = function () {
+                toast.classList.remove('show');
+                setTimeout(function () { toast.remove(); }, 300);
+            };
+            if (action) {
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'toast-action';
+                btn.textContent = action.label;
+                btn.addEventListener('click', function () { action.fn(); dismiss(); });
+                toast.appendChild(btn);
+                toast.classList.add('has-action');
+            }
             rootEl.appendChild(toast);
             refreshIcons();
             requestAnimationFrame(function () { toast.classList.add('show'); });
-            setTimeout(function () {
-                toast.classList.remove('show');
-                setTimeout(function () { toast.remove(); }, 300);
-            }, 2600);
+            setTimeout(dismiss, action ? 6000 : 2600);
         };
 
         var openModal = function(innerHTML, dismissible) {
@@ -1400,6 +1642,124 @@
         /* =====================================================
            Screen: Main app
            ===================================================== */
+        /* ---------- Associates picker: saved names as removable tags ---------- */
+        var pickers = {};
+        var pickerHTML = function(id) {
+            return '<div class="assoc-picker" data-picker="' + id + '">' +
+                '<div class="assoc-box"><input id="' + id + '" class="assoc-input" type="text" autocomplete="off" placeholder="' + t('assocPh') + '"' +
+                ' role="combobox" aria-expanded="false" aria-autocomplete="list"></div>' +
+                '<ul class="assoc-menu" role="listbox" hidden></ul></div>';
+        };
+        var mountPicker = function(wrap, initial) {
+            var selected = splitNames(initial);
+            var box = wrap.querySelector('.assoc-box');
+            var input = wrap.querySelector('.assoc-input');
+            var menu = wrap.querySelector('.assoc-menu');
+            var options = [], active = 0;
+            var has = function (name) {
+                return selected.some(function (s) { return s.toLowerCase() === name.toLowerCase(); });
+            };
+            var renderChips = function () {
+                box.querySelectorAll('.assoc-chip').forEach(function (n) { n.remove(); });
+                selected.forEach(function (name, i) {
+                    var chip = document.createElement('span');
+                    chip.className = 'assoc-chip';
+                    chip.innerHTML = '<span>' + esc(name) + '</span><button type="button" data-i="' + i + '" aria-label="Remove ' + esc(name) + '"><i data-lucide="x"></i></button>';
+                    box.insertBefore(chip, input);
+                });
+                input.placeholder = selected.length ? '' : t('assocPh');
+                refreshIcons();
+            };
+            var closeMenu = function () { menu.hidden = true; input.setAttribute('aria-expanded', 'false'); };
+            var renderMenu = function () {
+                var q = input.value.trim().toLowerCase();
+                var roster = getRoster();
+                options = roster.filter(function (n) {
+                    if (has(n)) return false;
+                    if (!q) return true;
+                    var low = n.toLowerCase();
+                    return low.indexOf(q) === 0 || low.indexOf(' ' + q) >= 0;
+                }).slice(0, 8);
+                var typed = input.value.trim();
+                if (typed && !has(typed) && !roster.some(function (n) { return n.toLowerCase() === q; })) options.push({ add: typed });
+                if (!options.length) { closeMenu(); return; }
+                active = Math.min(active, options.length - 1);
+                menu.innerHTML = options.map(function (o, i) {
+                    return '<li role="option" data-i="' + i + '" class="' + (i === active ? 'is-active' : '') + (o.add ? ' is-add' : '') + '">' +
+                        (o.add ? esc(t('assocAdd', { name: o.add })) : esc(o)) + '</li>';
+                }).join('');
+                menu.hidden = false;
+                input.setAttribute('aria-expanded', 'true');
+            };
+            var add = function (name) {
+                name = String(name || '').trim();
+                if (!name) return;
+                if (!has(name)) selected.push(name);
+                rememberName(name);
+                input.value = '';
+                active = 0;
+                renderChips();
+                renderMenu();
+            };
+            var pick = function (i) {
+                var o = options[i];
+                if (o) add(o.add || o);
+            };
+            input.addEventListener('focus', renderMenu);
+            input.addEventListener('input', function () { active = 0; renderMenu(); });
+            input.addEventListener('blur', function () {
+                setTimeout(function () {
+                    if (document.activeElement !== input) {
+                        if (input.value.trim()) add(input.value);
+                        closeMenu();
+                    }
+                }, 120);
+            });
+            input.addEventListener('keydown', function (e) {
+                if (e.key === 'ArrowDown' && !menu.hidden) { e.preventDefault(); active = (active + 1) % options.length; renderMenu(); }
+                else if (e.key === 'ArrowUp' && !menu.hidden) { e.preventDefault(); active = (active - 1 + options.length) % options.length; renderMenu(); }
+                else if (e.key === 'Enter' && !(e.ctrlKey || e.metaKey)) {
+                    e.preventDefault();
+                    if (!menu.hidden && input.value.trim()) pick(active);
+                    else if (input.value.trim()) add(input.value);
+                    else if (!menu.hidden) pick(active);
+                }
+                else if (e.key === ',' || e.key === ';') { e.preventDefault(); if (input.value.trim()) add(input.value); }
+                else if (e.key === 'Backspace' && !input.value && selected.length) { selected.pop(); renderChips(); renderMenu(); }
+                else if (e.key === 'Escape' && !menu.hidden) { e.stopPropagation(); closeMenu(); }
+            });
+            menu.addEventListener('mousedown', function (e) {
+                e.preventDefault();
+                var li = e.target.closest('li');
+                if (li) pick(parseInt(li.dataset.i, 10));
+            });
+            box.addEventListener('click', function (e) {
+                var rm = e.target.closest('button[data-i]');
+                if (rm) {
+                    selected.splice(parseInt(rm.dataset.i, 10), 1);
+                    renderChips();
+                }
+                input.focus();
+            });
+            renderChips();
+            return {
+                get: function () {
+                    var out = selected.slice();
+                    var p = input.value.trim();
+                    if (p && !has(p)) out.push(p);
+                    return out.join(', ');
+                },
+                set: function (v) { selected = splitNames(v); input.value = ''; renderChips(); }
+            };
+        };
+
+        var updateSubmitLabel = function() {
+            var btn = $('#submit-btn');
+            if (!btn || state.isSubmitting) return;
+            var startsTimer = $('#f-track').checked && !$('#f-end').value;
+            btn.textContent = startsTimer ? t('btnStart') : t('btnSave');
+        };
+
         var renderApp = function() {
             root.innerHTML =
                 '<div class="app">' +
@@ -1418,6 +1778,7 @@
                 '      <div class="header-actions">' +
                 '        <button type="button" class="icon-btn" id="app-lang-toggle" aria-label="Language">' + state.lang.toUpperCase() + '</button>' +
                 '        <button type="button" class="icon-btn" id="app-theme-toggle" data-theme-toggle aria-label="Theme"><i data-lucide="' + themeIcon() + '"></i></button>' +
+                '        <button type="button" class="icon-btn" id="settings-btn" aria-label="' + t('settings') + '" title="' + t('settings') + ' (?)"><i data-lucide="settings-2"></i></button>' +
                 '        <button type="button" class="icon-btn logout-top" id="logout-btn-top" aria-label="' + (state.lang==='id'?'Keluar':'Log out') + '" title="' + (state.lang==='id'?'Keluar':'Log out') + ' (' + esc(state.userName) + ' · ' + esc(state.accessKey) + ')"><i data-lucide="log-out"></i></button>' +
                 '      </div>' +
                 '    </div>' +
@@ -1458,7 +1819,7 @@
                 '            <div class="field-row">' +
                 '              <div class="field">' +
                 '                <label class="label" for="f-assoc">' + t('fAssoc') + '</label>' +
-                '                <input id="f-assoc" type="text" list="dl-assoc" placeholder="' + t('fAssocPh') + '">' +
+                                 pickerHTML('f-assoc') +
                 '              </div>' +
                 '              <div class="field">' +
                 '                <label class="label" for="f-job">' + t('fJob') + '</label>' +
@@ -1470,7 +1831,7 @@
                 '              <textarea id="f-task" required placeholder="' + t('fTaskPh') + '"></textarea>' +
                 '            </div>' +
                 '            <div class="btn-row">' +
-                '              <button type="submit" id="submit-btn" class="btn btn-primary">' + t('btnSave') + '</button>' +
+                '              <button type="submit" id="submit-btn" class="btn btn-primary">' + t('btnStart') + '</button>' +
                 '              <button type="button" id="import-btn" class="btn btn-ghost">' +
                 '                <i data-lucide="file-up"></i>' + t('btnImport') +
                 '              </button>' +
@@ -1495,6 +1856,11 @@
                 '              </button>' +
                 '              <span class="count-badge" id="entry-count">0 ' + t('itemCount') + '</span>' +
                 '            </div>' +
+                '          </div>' +
+                '          <div class="search-box">' +
+                '            <i data-lucide="search"></i>' +
+                '            <input id="history-search" type="search" placeholder="' + t('searchPh') + '" aria-label="' + t('searchPh') + '" autocomplete="off">' +
+                '            <kbd>/</kbd>' +
                 '          </div>' +
                 '          <div id="entry-list" class="entry-list"></div>' +
                 '        </div>' +
@@ -1555,6 +1921,20 @@
                 var track = $('#f-track').checked;
                 $('#time-fields').hidden = !track;
                 $('#f-start').required = track;
+                updateSubmitLabel();
+            });
+            $('#f-end').addEventListener('input', updateSubmitLabel);
+            $('#f-start').addEventListener('input', function () { state.startTouched = true; });
+            pickers['f-assoc'] = mountPicker($('[data-picker="f-assoc"]'), '');
+
+            $('#settings-btn').addEventListener('click', openSettings);
+
+            $('#history-search').addEventListener('input', function (e) {
+                state.query = e.target.value.trim();
+                renderEntryList();
+            });
+            $('#history-search').addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') { e.target.value = ''; state.query = ''; renderEntryList(); e.target.blur(); }
             });
 
             $('#finish-all-btn').addEventListener('click', handleFinishAll);
@@ -1570,10 +1950,16 @@
                 var finishBtn = e.target.closest('[data-action="finish"]');
                 var editBtn = e.target.closest('[data-action="edit"]');
                 var delBtn = e.target.closest('[data-action="delete"]');
-                
+                var dupBtn = e.target.closest('[data-action="duplicate"]');
+
                 if (finishBtn) {
                     var entry = state.entries.find(function (x) { return x.id === finishBtn.dataset.id; });
-                    if (entry) openFinishModal(entry);
+                    if (entry) finishNow(entry);
+                    return;
+                }
+                if (dupBtn) {
+                    var entryDup = state.entries.find(function (x) { return x.id === dupBtn.dataset.id; });
+                    if (entryDup) duplicateEntry(entryDup);
                     return;
                 }
                 if (editBtn) {
@@ -1585,7 +1971,13 @@
             });
 
             $('#tab-rekap').addEventListener('click', function (e) {
-                if (e.target.closest('#export-btn')) exportExcel();
+                if (e.target.closest('#export-btn')) exportExcel(state.reportClient);
+            });
+            $('#tab-rekap').addEventListener('change', function (e) {
+                if (e.target.id === 'report-client') {
+                    state.reportClient = e.target.value;
+                    renderReport();
+                }
             });
         };
 
@@ -1633,29 +2025,25 @@
         };
 
         var entryCardHTML = function(entry) {
-            var d = new Date(entry.date);
-            var day = isNaN(d) ? '?' : d.getDate();
-            var weekday = isNaN(d) ? '' : d.toLocaleDateString(state.lang === 'id' ? 'id-ID' : 'en-US', { weekday: 'short' });
             var running = !entry.endTime && !entry.noTime;
             var hasAssoc = entry.associates && entry.associates !== '-';
 
-            var metaHTML;
+            var figureHTML, metaHTML;
             if (entry.noTime) {
-                metaHTML = '<span class="entry-meta"><i data-lucide="timer-off"></i>' + t('badgeNoTime') + '</span>';
+                figureHTML = '<span class="entry-figure is-muted"><i data-lucide="timer-off"></i></span><span class="entry-sub">' + t('badgeNoTime') + '</span>';
+                metaHTML = '';
             } else if (running) {
-                metaHTML = '<span class="entry-meta is-running"><span class="run-dot"></span>' + t('badgeRun', { time: esc(entry.startTime) }) +
-                  ' · <span class="js-elapsed" data-date="' + esc(entry.date) + '" data-start="' + esc(entry.startTime) + '">' + elapsedLabel(entry.date, entry.startTime) + '</span></span>';
+                figureHTML = '<span class="entry-figure is-live js-elapsed" data-date="' + esc(entry.date) + '" data-start="' + esc(entry.startTime) + '">' + elapsedLabel(entry.date, entry.startTime) + '</span>' +
+                    '<span class="entry-sub is-live">' + t('running') + '</span>';
+                metaHTML = '<span class="entry-meta is-running"><span class="run-dot"></span>' + t('badgeRun', { time: esc(entry.startTime) }) + '</span>';
             } else {
-                metaHTML = '<span class="entry-meta">' +
-                  t('badgeTime', { start: esc(entry.startTime), end: esc(entry.endTime), hours: esc(entry.hours) }) + '</span>';
+                figureHTML = '<span class="entry-figure">' + fmtH(entry.hours) + 'h</span>';
+                metaHTML = '<span class="entry-meta">' + esc(entry.startTime) + ' – ' + esc(entry.endTime) + '</span>';
             }
 
             return (
                 '<article class="entry-card' + (running ? ' is-running' : '') + '">' +
-                '  <div class="date-badge">' +
-                '    <span class="date-day">' + pad(day) + '</span>' +
-                '    <span class="date-weekday">' + esc(weekday) + '</span>' +
-                '  </div>' +
+                '  <div class="entry-left">' + figureHTML + '</div>' +
                 '  <div class="entry-body">' +
                 '    <div class="entry-top">' +
                 '      <span class="entry-client">' + esc(entry.client) + '</span>' +
@@ -1664,18 +2052,36 @@
                      (entry.jobTitle ? '<p class="entry-job">' + esc(entry.jobTitle) + '</p>' : '') +
                 '    <p class="entry-task">' + esc(entry.task) + '</p>' +
                      (hasAssoc ? '<p class="entry-assoc"><i data-lucide="users"></i>' + esc(entry.associates) + '</p>' : '') +
-                     (running ? '<div class="entry-running-row"><button type="button" class="btn btn-ghost btn-sm" data-action="finish" data-id="' + esc(entry.id) + '"><i data-lucide="check"></i>' + t('btnFinish') + '</button></div>' : '') +
+                     (running ? '<div class="entry-running-row"><button type="button" class="btn btn-ghost btn-sm" data-action="finish" data-id="' + esc(entry.id) + '"><i data-lucide="square"></i>' + t('btnFinish') + '</button></div>' : '') +
                 '  </div>' +
                 '  <div class="entry-actions">' +
-                '    <button type="button" class="icon-btn edit-btn" data-action="edit" data-id="' + esc(entry.id) + '" aria-label="Edit">' +
+                '    <button type="button" class="icon-btn" data-action="duplicate" data-id="' + esc(entry.id) + '" aria-label="' + t('btnDuplicate') + '" title="' + t('btnDuplicate') + '">' +
+                '      <i data-lucide="copy"></i>' +
+                '    </button>' +
+                '    <button type="button" class="icon-btn edit-btn" data-action="edit" data-id="' + esc(entry.id) + '" aria-label="Edit" title="' + t('modalEdit') + '">' +
                 '      <i data-lucide="pencil-line"></i>' +
                 '    </button>' +
-                '    <button type="button" class="icon-btn delete-btn" data-action="delete" data-id="' + esc(entry.id) + '" aria-label="Delete">' +
+                '    <button type="button" class="icon-btn delete-btn" data-action="delete" data-id="' + esc(entry.id) + '" aria-label="' + t('modalDeleteBtn') + '" title="' + t('modalDeleteBtn') + '">' +
                 '      <i data-lucide="trash-2"></i>' +
                 '    </button>' +
                 '  </div>' +
                 '</article>'
             );
+        };
+
+        var dayHeadHTML = function(date, items) {
+            var d = new Date(date + 'T00:00:00');
+            var locale = state.lang === 'id' ? 'id-ID' : 'en-US';
+            var opts = { weekday: 'long', day: 'numeric', month: 'short' };
+            if (!isNaN(d) && d.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
+            var label = isNaN(d) ? '?' : d.toLocaleDateString(locale, opts);
+            var total = getTotalHours(items);
+            var pct = Math.min(100, (total / settings.target) * 100);
+            return '<div class="day-head">' +
+                '<span class="day-name">' + esc(label) + '</span>' +
+                '<span class="day-total"><span class="day-meter" title="' + fmtH(total) + ' / ' + settings.target + 'h"><span style="width:' + pct.toFixed(1) + '%"' + (total >= settings.target ? ' class="is-met"' : '') + '></span></span>' +
+                '<span class="mono">' + fmtH(total) + 'h<span class="day-target"> / ' + settings.target + 'h</span></span></span>' +
+                '</div>';
         };
 
         // Keep running timers current without re-rendering the list
@@ -1688,8 +2094,13 @@
         var renderEntryList = function() {
             var listEl = $('#entry-list');
             if (!listEl) return;
-            var filtered = getFilteredEntries();
-            $('#entry-count').textContent = filtered.length + ' ' + t('itemCount');
+            var q = (state.query || '').toLowerCase();
+            var filtered = q
+                ? allEntries().filter(function (e) {
+                    return [e.client, e.jobTitle, e.task, e.associates].join(' ').toLowerCase().indexOf(q) >= 0;
+                  }).sort(function (a, b) { return new Date(b.date) - new Date(a.date); })
+                : getFilteredEntries();
+            $('#entry-count').textContent = q ? t('matches', { count: filtered.length }) : filtered.length + ' ' + t('itemCount');
 
             var finishAllBtn = $('#finish-all-btn');
             if (finishAllBtn) finishAllBtn.hidden = getRunningEntries().length === 0;
@@ -1700,6 +2111,16 @@
                     '<div class="sk sk-line w-40"></div><div class="sk sk-line w-90"></div><div class="sk sk-line w-70"></div>' +
                     '</div></div>';
                 listEl.innerHTML = skeleton + skeleton + skeleton;
+                return;
+            }
+
+            if (filtered.length === 0 && q) {
+                listEl.innerHTML =
+                    '<div class="empty-state">' +
+                    '  <i data-lucide="search-x"></i>' +
+                    '  <p class="empty-sub">' + esc(t('emptySearch', { q: state.query })) + '</p>' +
+                    '</div>';
+                refreshIcons();
                 return;
             }
 
@@ -1714,7 +2135,20 @@
                 return;
             }
 
-            listEl.innerHTML = filtered.map(entryCardHTML).join('');
+            // Group by day: running first, then latest start time first
+            var days = {}, order = [];
+            filtered.forEach(function (e) {
+                if (!days[e.date]) { days[e.date] = []; order.push(e.date); }
+                days[e.date].push(e);
+            });
+            order.sort(function (a, b) { return b.localeCompare(a); });
+            listEl.innerHTML = order.map(function (date) {
+                var items = days[date].sort(function (a, b) {
+                    var ra = !a.endTime && !a.noTime ? 1 : 0, rb = !b.endTime && !b.noTime ? 1 : 0;
+                    return rb - ra || String(b.startTime || '').localeCompare(String(a.startTime || ''));
+                });
+                return dayHeadHTML(date, items) + items.map(entryCardHTML).join('');
+            }).join('');
             refreshIcons();
         };
 
@@ -1724,12 +2158,22 @@
             var tableCard = $('#report-table');
             if (!hero || !tableCard) return;
 
-            var filtered = getFilteredEntries();
+            var monthEntries = getFilteredEntries();
+            var allClients = Array.from(new Set(allEntries().map(function (e) { return e.client; }))).sort();
+            if (state.reportClient && allClients.indexOf(state.reportClient) < 0) state.reportClient = '';
+            var filtered = state.reportClient
+                ? monthEntries.filter(function (e) { return e.client === state.reportClient; })
+                : monthEntries;
             var total = getTotalHours(filtered);
             var clientCount = new Set(filtered.map(function (e) { return e.client; })).size;
             var runningCount = filtered.filter(function (e) { return !e.endTime && !e.noTime; }).length;
+            var clientSelect =
+                '<select id="report-client" class="select-sm" aria-label="' + t('clients') + '">' +
+                '<option value="">' + t('allClients') + '</option>' +
+                allClients.map(function (c) { return '<option value="' + esc(c) + '"' + (c === state.reportClient ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') +
+                '</select>';
 
-            var groups = getGroupedEntries(filtered).map(function (g) {
+            var groups = getGroupedEntries(monthEntries).map(function (g) {
                 return { name: g[0], hours: getTotalHours(g[1]) };
             }).sort(function (x, y) { return y.hours - x.hours; });
             var maxHours = groups.length ? Math.max(groups[0].hours, 0.01) : 1;
@@ -1737,28 +2181,28 @@
 
             var metaParts = [
                 i18n[state.lang].months[state.currentMonth] + ' ' + state.currentYear,
-                filtered.length + ' ' + t('activities').toLowerCase(),
-                clientCount + ' ' + t('clients').toLowerCase()
+                filtered.length + ' ' + (filtered.length === 1 ? t('activityOne') : t('activities').toLowerCase()),
+                clientCount + ' ' + (clientCount === 1 ? t('clientOne') : t('clients').toLowerCase())
             ];
             if (runningCount > 0) metaParts.push('<span class="is-live">' + runningCount + ' ' + t('running').toLowerCase() + '</span>');
 
             hero.innerHTML =
                 '<div class="report-summary">' +
                 '  <div class="card summary-total">' +
-                '    <p class="summary-label">' + t('totalHours') + '</p>' +
-                '    <div class="summary-figure">' + total.toFixed(1) + '<span>h</span></div>' +
+                '    <div class="summary-head"><p class="summary-label">' + t('totalHours') + '</p>' + clientSelect + '</div>' +
+                '    <div class="summary-figure">' + fmtH(total) + '<span>h</span></div>' +
                 '    <p class="summary-meta">' + metaParts.join(' · ') + '</p>' +
-                '    <button type="button" id="export-btn" class="btn btn-primary"' + (filtered.length === 0 ? ' disabled' : '') + '>' +
+                '    <div class="summary-actions"><button type="button" id="export-btn" class="btn btn-primary"' + (allEntries().length === 0 ? ' disabled' : '') + '>' +
                 '      <i data-lucide="download"></i>' + t('exportBtn') +
-                '    </button>' +
+                '    </button>' + (state.reportClient ? '<span class="summary-note">' + t('exportClient') + '</span>' : '') + '</div>' +
                 '  </div>' +
                 (groups.length ?
                 '  <div class="card summary-clients">' +
                 '    <p class="summary-label">' + t('byClient') + '</p>' +
-                '    <ol class="client-bars">' +
+                '    <ol class="client-bars' + (state.reportClient ? ' has-selection' : '') + '">' +
                        topGroups.map(function (g) {
-                           return '<li><div class="client-bar-head"><span class="client-bar-name">' + esc(g.name) + '</span>' +
-                               '<span class="client-bar-hours">' + g.hours.toFixed(1) + 'h</span></div>' +
+                           return '<li' + (state.reportClient === g.name ? ' class="is-selected"' : '') + '><div class="client-bar-head"><span class="client-bar-name">' + esc(g.name) + '</span>' +
+                               '<span class="client-bar-hours">' + fmtH(g.hours) + 'h</span></div>' +
                                '<div class="client-bar-track"><div class="client-bar-fill" style="width:' + Math.max(2, (g.hours / maxHours) * 100).toFixed(1) + '%"></div></div></li>';
                        }).join('') +
                 '    </ol>' +
@@ -1781,12 +2225,12 @@
             getGroupedEntries(filtered).forEach(function (group) {
                 var clientName = group[0];
                 var clientTasks = group[1];
-                var clientTotal = clientTasks.reduce(function (sum, t) { return sum + parseFloat(t.hours || 0); }, 0);
+                var clientTotal = getTotalHours(clientTasks);
 
                 rows +=
                     '<tr class="client-row">' +
                     '  <td colspan="5">' + esc(clientName) + '</td>' +
-                    '  <td class="num client-total">' + clientTotal.toFixed(1) + 'h</td>' +
+                    '  <td class="num client-total">' + fmtH(clientTotal) + 'h</td>' +
                     '</tr>';
 
                 clientTasks.forEach(function (e) {
@@ -1801,7 +2245,7 @@
                     } else {
                         timeCell =
                         (e.endTime
-                            ? '    <div class="cell-hours">' + hours.toFixed(1) + 'h</div>'
+                            ? '    <div class="cell-hours">' + fmtH(hours) + 'h</div>'
                             : '    <div class="cell-hours running js-elapsed" data-date="' + esc(e.date) + '" data-start="' + esc(e.startTime) + '">' + elapsedLabel(e.date, e.startTime) + '</div>') +
                         '    <div class="cell-times">' + (e.endTime ? esc(e.startTime) + ' – ' + esc(e.endTime) : t('since', { time: esc(e.startTime) })) + '</div>';
                     }
@@ -1863,7 +2307,7 @@
             var clientCount = new Set(filtered.map(function (e) { return e.client; })).size;
             var runningCount = filtered.filter(function (e) { return !e.endTime && !e.noTime; }).length;
             el.innerHTML =
-                '<div class="glance-item"><span class="glance-label">' + t('totalHours') + '</span><span class="glance-num">' + total.toFixed(1) + '<small>h</small></span></div>' +
+                '<div class="glance-item"><span class="glance-label">' + t('totalHours') + '</span><span class="glance-num">' + fmtH(total) + '<small>h</small></span></div>' +
                 '<div class="glance-item"><span class="glance-label">' + t('activities') + '</span><span class="glance-num">' + filtered.length + '</span></div>' +
                 '<div class="glance-item"><span class="glance-label">' + t('clients') + '</span><span class="glance-num">' + clientCount + '</span></div>' +
                 '<div class="glance-item"><span class="glance-label">' + t('running') + '</span><span class="glance-num' + (runningCount > 0 ? ' is-live' : '') + '">' + runningCount + '</span></div>';
@@ -1884,10 +2328,8 @@
             var btn = $('#submit-btn');
             if (!btn) return;
             btn.disabled = on;
-            btn.innerHTML = on
-                ? '<span class="spinner"></span>' + t('btnSaving')
-                : t('btnSave');
-            refreshIcons();
+            if (on) btn.innerHTML = '<span class="spinner"></span>' + t('btnSaving');
+            else updateSubmitLabel();
         };
 
         var handleSubmit = async function(e) {
@@ -1901,9 +2343,11 @@
             var client = $('#f-client').value.trim();
             var date = $('#f-date').value;
             var trackTime = $('#f-track').checked;
-            var startTime = trackTime ? $('#f-start').value : '';
             var endTime = trackTime ? $('#f-end').value : '';
-            var associates = $('#f-assoc').value.trim();
+            // A timer started without touching the start field begins now, not when the page loaded
+            if (trackTime && !endTime && !state.startTouched) $('#f-start').value = getCurrentTime();
+            var startTime = trackTime ? $('#f-start').value : '';
+            var associates = pickers['f-assoc'] ? pickers['f-assoc'].get() : '';
             var jobTitle = $('#f-job').value.trim();
             var task = $('#f-task').value.trim();
 
@@ -1929,9 +2373,11 @@
                 $('#f-client').value = '';
                 $('#f-job').value = '';
                 $('#f-task').value = '';
-                $('#f-assoc').value = '';
+                if (pickers['f-assoc']) pickers['f-assoc'].set('');
                 $('#f-end').value = '';
                 $('#f-start').value = getCurrentTime();
+                $('#f-date').value = getToday();
+                state.startTouched = false;
                 showToast(t('toastSaved'));
             } catch (err) {
                 console.error('Submit Error:', err);
@@ -1940,6 +2386,130 @@
                 setSubmitting(false);
             }
         };
+
+        var entryRef = function(id) {
+            var fs = window.FirebaseServices;
+            return fs.doc(fs.db, 'artifacts', fs.appId, 'public', 'data', safeCollectionKey(state.accessKey), id);
+        };
+
+        // One click: stamp the current time. Very long timers open the dialog instead,
+        // since they were most likely left running by mistake.
+        var finishNow = async function(entry) {
+            var start = new Date(entry.date + 'T' + entry.startTime + ':00');
+            var hrs = (Date.now() - start) / 3600000;
+            if (isNaN(hrs) || hrs < 0 || hrs > 16) { openFinishModal(entry); return; }
+            var endTime = getCurrentTime();
+            var hours = parseFloat(hrs.toFixed(2));
+            var fs = window.FirebaseServices;
+            try {
+                await fs.updateDoc(entryRef(entry.id), { endTime: endTime, hours: hours });
+                showToast(t('finishedToast', { hours: fmtH(hours) }), 'check-circle-2', {
+                    label: t('undo'),
+                    fn: function () { fs.updateDoc(entryRef(entry.id), { endTime: '', hours: 0 }); }
+                });
+            } catch (err) {
+                console.error(err);
+                showInfoModal(t('syncErr'));
+            }
+        };
+
+        var duplicateEntry = function(entry) {
+            setActiveTab('input');
+            $('#f-client').value = entry.client || '';
+            $('#f-job').value = entry.jobTitle || '';
+            $('#f-task').value = entry.task || '';
+            if (pickers['f-assoc']) pickers['f-assoc'].set(entry.associates);
+            $('#f-date').value = getToday();
+            $('#f-track').checked = true;
+            $('#time-fields').hidden = false;
+            $('#f-start').value = getCurrentTime();
+            $('#f-end').value = '';
+            state.startTouched = false;
+            updateSubmitLabel();
+            var form = $('#entry-form');
+            if (form.getBoundingClientRect().top < 0) form.scrollIntoView({ block: 'start', behavior: 'smooth' });
+            var task = $('#f-task');
+            task.focus();
+            task.setSelectionRange(task.value.length, task.value.length);
+        };
+
+        var commitDelete = function(id) {
+            if (!pendingDeletes[id]) return;
+            clearTimeout(pendingDeletes[id]);
+            var fs = window.FirebaseServices;
+            fs.deleteDoc(entryRef(id)).then(function () {
+                delete pendingDeletes[id];
+            }).catch(function () {
+                delete pendingDeletes[id];
+                refreshDynamic();
+                showInfoModal(t('syncErr'));
+            });
+        };
+        var flushDeletes = function() { Object.keys(pendingDeletes).forEach(commitDelete); };
+        window.addEventListener('pagehide', flushDeletes);
+        document.addEventListener('visibilitychange', function () { if (document.hidden) flushDeletes(); });
+
+        var openSettings = function() {
+            var sc = function (keys, label) {
+                return '<li><span>' + label + '</span><span>' + keys.map(function (k) { return '<kbd>' + k + '</kbd>'; }).join('') + '</span></li>';
+            };
+            var overlay = openModal(
+                '<h4 class="modal-title">' + t('settings') + '</h4>' +
+                '<div class="modal-fields">' +
+                '  <div class="field-row">' +
+                '    <div class="field"><label class="label" for="set-target">' + t('setTarget') + '</label>' +
+                '      <input id="set-target" type="number" min="0.5" max="24" step="0.5" value="' + settings.target + '"></div>' +
+                '    <div class="field"><label class="label" for="set-round">' + t('setRounding') + '</label>' +
+                '      <select id="set-round">' +
+                '        <option value="0"' + (!settings.rounding ? ' selected' : '') + '>' + t('roundNone') + '</option>' +
+                '        <option value="0.1"' + (settings.rounding === 0.1 ? ' selected' : '') + '>' + t('round01') + '</option>' +
+                '        <option value="0.25"' + (settings.rounding === 0.25 ? ' selected' : '') + '>' + t('round025') + '</option>' +
+                '      </select></div>' +
+                '  </div>' +
+                '  <p class="modal-hint">' + t('setNote') + '</p>' +
+                '</div>' +
+                '<p class="label shortcut-title">' + t('shortcuts') + '</p>' +
+                '<ul class="shortcut-list">' +
+                     sc(['N'], t('scNew')) + sc(['/'], t('scSearch')) + sc(['←', '→'], t('scMonth')) +
+                     sc(['Ctrl', 'Enter'], t('scSave')) + sc(['?'], t('scHelp')) +
+                '</ul>' +
+                '<div class="modal-actions">' +
+                '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
+                '  <button type="button" class="btn btn-primary" data-modal-save>' + t('btnSave') + '</button>' +
+                '</div>',
+                true
+            );
+            overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
+            overlay.querySelector('[data-modal-save]').addEventListener('click', function () {
+                var target = parseFloat(overlay.querySelector('#set-target').value);
+                settings.target = target > 0 && target <= 24 ? target : 8;
+                settings.rounding = parseFloat(overlay.querySelector('#set-round').value) || 0;
+                lsSet('woker_target', settings.target);
+                lsSet('woker_round', settings.rounding);
+                closeModal(overlay);
+                refreshDynamic();
+                showToast(t('settingsSaved'));
+            });
+        };
+
+        // Single-key shortcuts, ignored while typing or while a dialog is open
+        document.addEventListener('keydown', function (e) {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (!$('#entry-form') || document.querySelector('.modal-overlay')) return;
+            var tag = (e.target.tagName || '').toLowerCase();
+            if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
+            if (e.key === 'n' || e.key === 'N') {
+                e.preventDefault(); setActiveTab('input'); $('#f-client').focus();
+            } else if (e.key === '/') {
+                e.preventDefault(); setActiveTab('input'); $('#history-search').focus();
+            } else if (e.key === 'ArrowLeft') {
+                $('#prev-month').click();
+            } else if (e.key === 'ArrowRight') {
+                $('#next-month').click();
+            } else if (e.key === '?') {
+                openSettings();
+            }
+        });
 
         var openFinishModal = function(entry) {
             var overlay = openModal(
@@ -2076,7 +2646,7 @@
                 '  </div>' +
                 '  <div class="field-row">' +
                 '    <div class="field"><label class="label">' + t('fDate') + '</label><input id="me-date" type="date" value="' + esc(entry.date) + '"></div>' +
-                '    <div class="field"><label class="label">' + t('fAssoc') + '</label><input id="me-assoc" type="text" list="dl-assoc" value="' + esc(entry.associates) + '"></div>' +
+                '    <div class="field"><label class="label" for="me-assoc">' + t('fAssoc') + '</label>' + pickerHTML('me-assoc') + '</div>' +
                 '  </div>' +
                 '  <label class="track-toggle">' +
                 '    <input type="checkbox" id="me-track"' + (!entry.noTime ? ' checked' : '') + '>' +
@@ -2101,6 +2671,7 @@
                 '</div>'
             );
 
+            var assocPicker = mountPicker(overlay.querySelector('[data-picker="me-assoc"]'), entry.associates);
             overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
             overlay.querySelector('#me-track').addEventListener('change', function () {
                 overlay.querySelector('#me-time-row').hidden = !overlay.querySelector('#me-track').checked;
@@ -2108,7 +2679,7 @@
             overlay.querySelector('[data-modal-save]').addEventListener('click', async function () {
                 var client = overlay.querySelector('#me-client').value.trim();
                 var date = overlay.querySelector('#me-date').value;
-                var associates = overlay.querySelector('#me-assoc').value.trim();
+                var associates = assocPicker.get();
                 var track = overlay.querySelector('#me-track').checked;
                 var startTime = track ? overlay.querySelector('#me-start').value : '';
                 var endTime = track ? overlay.querySelector('#me-end').value : '';
@@ -2155,20 +2726,24 @@
             });
         };
 
+        // Delete straight away with an Undo window; the record is removed for real after 6 seconds
         var handleDelete = function(id) {
-            showConfirm(t('modalDeleteTxt'), t('modalDeleteBtn'), async function () {
-                var fs = window.FirebaseServices;
-                try {
-                    await fs.deleteDoc(fs.doc(fs.db, 'artifacts', fs.appId, 'public', 'data', safeCollectionKey(state.accessKey), id));
-                    showToast(t('toastDeleted'), 'trash-2');
-                } catch (err) {
-                    showInfoModal(t('syncErr'));
+            if (pendingDeletes[id]) return;
+            pendingDeletes[id] = setTimeout(function () { commitDelete(id); }, 6000);
+            refreshDynamic();
+            showToast(t('toastDeleted'), 'trash-2', {
+                label: t('undo'),
+                fn: function () {
+                    clearTimeout(pendingDeletes[id]);
+                    delete pendingDeletes[id];
+                    refreshDynamic();
                 }
             });
         };
 
         var handleLogout = function() {
             showConfirm(t('modalLogoutTxt'), t('modalLogoutBtn'), function () {
+                flushDeletes();
                 localStorage.removeItem('woker_access_key');
                 localStorage.removeItem('woker_user_name');
                 if (state.unsubscribe) { state.unsubscribe(); state.unsubscribe = null; }
@@ -2431,15 +3006,16 @@
         };
 
         /* ---------- Excel export (Multi-Month) ---------- */
-        var exportExcel = function() {
-            if (state.entries.length === 0) {
+        var exportExcel = function(onlyClient) {
+            var source = allEntries().filter(function (e) { return !onlyClient || e.client === onlyClient; });
+            if (source.length === 0) {
                 showToast(t('exportEmpty'), 'alert-circle');
                 return;
             }
 
             // Group strictly by YYYY-MM
             var grouped = {};
-            state.entries.forEach(function(e) {
+            source.forEach(function(e) {
                 var d = new Date(e.date);
                 if (isNaN(d)) return;
                 var k = d.getFullYear() + '-' + String(d.getMonth()).padStart(2, '0');
@@ -2471,6 +3047,8 @@
                     ["TANGGAL", "KLIEN", "PEKERJAAN", "DETAIL PEKERJAAN", "ASSOCIATES", "WAKTU MULAI", "WAKTU SELESAI", "DURASI (JAM)"]
                 ];
 
+                if (settings.rounding) wsData.splice(4, 0, ["PEMBULATAN", ":", "Ke atas per " + String(settings.rounding).replace('.', ',') + " jam"]);
+
                 var sortedEntries = group.entries.sort(function(a, b) { return new Date(b.date) - new Date(a.date); });
 
                 sortedEntries.forEach(function(e) {
@@ -2482,7 +3060,7 @@
                         e.associates || '-',
                         e.noTime ? '-' : (e.startTime || '-'),
                         e.noTime ? '-' : (e.endTime || 'Masih Berjalan'),
-                        e.noTime ? '-' : e.hours
+                        e.noTime ? '-' : bill(e.hours)
                     ]);
                 });
 
@@ -2499,7 +3077,7 @@
             });
 
             /* ---------- Recap sheet: work per client across all recorded months ---------- */
-            var recapEntries = state.entries.filter(function (e) { return !isNaN(new Date(e.date)); })
+            var recapEntries = source.filter(function (e) { return !isNaN(new Date(e.date)); })
                 .sort(function (a, b) { return new Date(a.date) - new Date(b.date); });
 
             if (recapEntries.length > 0) {
@@ -2520,7 +3098,7 @@
                     var name = e.client || '-';
                     if (!byClient[name]) byClient[name] = { bullets: [], seen: {}, hours: 0 };
                     var g = byClient[name];
-                    g.hours += parseFloat(e.hours || 0);
+                    g.hours += bill(e.hours);
                     var desc = ((e.jobTitle && e.jobTitle !== '-') ? e.jobTitle + ' — ' : '') + (e.task || '');
                     desc = desc.trim();
                     var dk = desc.toLowerCase();
@@ -2557,7 +3135,8 @@
             var mm = String(today.getMonth() + 1).padStart(2, '0');
             var dd = String(today.getDate()).padStart(2, '0');
             var safeUserName = state.userName || 'User';
-            var fileName = yyyy + '.' + mm + '.' + dd + ' - [TIMESHEET] ' + safeUserName + '.xlsx';
+            var fileName = yyyy + '.' + mm + '.' + dd + ' - [TIMESHEET] ' + safeUserName +
+                (onlyClient ? ' - ' + onlyClient.replace(/[\\/:*?"<>|]/g, '') : '') + '.xlsx';
 
             XLSX.writeFile(wb, fileName);
             showToast(t('exportSuccess'), 'download');
