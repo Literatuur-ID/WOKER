@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#111845">
+    <meta name="theme-color" content="#ffffff">
     
     <!-- 1. Judul Website -->
     <title>Woker</title>
@@ -16,205 +16,197 @@
     <link rel="apple-touch-icon" href="favicon.png?v=3">
     <link rel="shortcut icon" href="favicon.png?v=3">
 
-    <!-- Libraries: spreadsheet export + icon set -->
-    <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
-    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <!-- Type: IBM Plex Sans for the interface, IBM Plex Mono for figures -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
-    <!-- Pre-load Dark Theme Script to avoid flash -->
+    <!-- Libraries: spreadsheet export + icon set (pinned versions) -->
+    <script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+
+    <!-- Apply the saved theme (or the system theme on first visit) before paint -->
     <script>
-        if (localStorage.getItem('woker_dark') === 'true') {
-            document.documentElement.setAttribute('data-theme', 'dark');
-        }
+        (function () {
+            var saved = localStorage.getItem('woker_dark');
+            var dark = saved === null
+                ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+                : saved === 'true';
+            if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+        })();
     </script>
 
     <style>
         /* =====================================================
            WOKER DESIGN TOKENS
+           Direction: a quiet ledger for legal work. Graphite surfaces,
+           the navy from the logo as the one accent, IBM Plex for text
+           and figures. Design pass based on unslop by Damir Sokolovsky
+           (@heydamir), CC BY 4.0.
            ===================================================== */
         :root {
-            /* Brand palette - LIGHT MODE: navy / indigo / blue-grey / white */
-            --navy-950: #0b0f30;
-            --navy-900: #111845;
-            --navy-800: #1a2258;
-            --navy-700: #232d6b;
-            --navy-600: #2e3a7e;
-            --navy-500: #3a4791;
+            /* Brand: navy from the logo tile */
+            --brand: #1a2258;
+            --brand-hover: #232d6b;
+            --on-brand: #ffffff;
 
-            --accent: #4a5695;
-            --accent-soft: #edeff7;
-            --accent-border: #c3cae4;
-            --focus-ring: rgba(74, 86, 149, 0.15);
-            --accent-ring: rgba(74, 86, 149, 0.3);
-            --accent-tint: rgba(74, 86, 149, 0.06);
-
-            /* Neutral surfaces & text - LIGHT MODE (Default) */
-            --bg: #f4f6fa;
+            /* Graphite ramp, light */
+            --bg: #f7f7f8;
             --card: #ffffff;
-            --surface: #eef1f7;
-            --border: #d9dfec;
-            --border-light: #e8ecf4;
-            --text: #111845;
-            --text-soft: #3d4577;
-            --text-muted: #7187b2;
-            --text-faint: #c0cade;
+            --raised: #f1f1f3;
+            --line: rgba(23, 23, 28, 0.08);
+            --line-strong: rgba(23, 23, 28, 0.14);
+            --text: #17171c;
+            --text-2: #52525b;
+            --text-3: #71717a;
 
-            /* Semantic colors */
-            --success: #10b981;
-            --info: #3b82f6;
-            --warning: #f97316;
-            --warning-soft: #fff7ed;
-            --warning-border: #fed7aa;
-            --danger: #ef4444;
-            --danger-soft: #fef2f2;
+            /* Accent (navy ink) */
+            --accent: #3a4791;
+            --accent-soft: rgba(58, 71, 145, 0.08);
+            --focus: 0 0 0 3px rgba(58, 71, 145, 0.22);
 
-            /* Spacing scale */
+            /* Semantic, toned to sit inside the ramp */
+            --live: #c2410c;
+            --live-soft: rgba(194, 65, 12, 0.08);
+            --positive: #16a34a;
+            --negative: #dc2626;
+            --negative-soft: rgba(220, 38, 38, 0.08);
+
+            /* Spacing, 4px grid */
             --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
             --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
+            --sp-12: 48px; --sp-16: 64px;
 
-            /* Radii */
-            --r-sm: 10px; --r-md: 14px; --r-lg: 20px;
-            --r-xl: 28px; --r-2xl: 36px; --r-pill: 999px;
+            /* Radius */
+            --r-xs: 6px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px;
 
-            /* Elevation */
-            --shadow-sm: 0 1px 3px rgb(17 24 69 / .06);
-            --shadow-md: 0 4px 20px -5px rgb(17 24 69 / .12);
-            --shadow-lg: 0 20px 50px -20px rgb(17 24 69 / .35);
-            --shadow-2xl: 0 25px 50px -12px rgb(17 24 69 / .25);
+            /* Depth */
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.08);
 
-            /* Typography */
-            --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            --track: .18em;
+            /* Type */
+            --font: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-            --ease: cubic-bezier(.4, 0, .2, 1);
+            /* Motion */
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+            --t-fast: 140ms;
+            --t-menu: 200ms;
+            --t-enter: 320ms;
+
+            color-scheme: light;
         }
 
-        /* DARK MODE OVERRIDES - Premium, rich dark indigo palette */
         [data-theme="dark"] {
-            /* Brand palette - DARK MODE: deep navy-black / dark indigo / slate blue / periwinkle
-               Wider lightness steps than before so card/surface/border read as distinct layers
-               instead of blending into the near-black background. Hue family unchanged. */
-            --bg: #05060f;
-            --card: #0c1130;
-            --surface: #171c44;
-            --border: #333b74;
-            --border-light: #1e2350;
-            --text: #f8f9fd;
-            --text-soft: #d3d6f0;
-            --text-muted: #9598cf;
-            --text-faint: #565e98;
+            --brand: #ededed;
+            --brand-hover: #ffffff;
+            --on-brand: #141415;
 
-            --navy-950: #030410;
-            --navy-900: #0e1230;
-            --navy-800: #171c44;
-            --navy-700: #1f254f;
-            --navy-600: #2b3268;
-            --navy-500: #3a4390;
+            --bg: #141415;
+            --card: #19191b;
+            --raised: #232325;
+            --line: rgba(237, 237, 237, 0.08);
+            --line-strong: rgba(237, 237, 237, 0.14);
+            --text: #ededed;
+            --text-2: #a1a1a6;
+            --text-3: #85858b;
 
-            --accent: #adabe6;
-            --accent-soft: rgba(173, 171, 230, 0.16);
-            --accent-border: rgba(173, 171, 230, 0.34);
-            --focus-ring: rgba(173, 171, 230, 0.22);
-            --accent-ring: rgba(173, 171, 230, 0.4);
-            --accent-tint: rgba(173, 171, 230, 0.07);
+            --accent: #a5b0ef;
+            --accent-soft: rgba(165, 176, 239, 0.12);
+            --focus: 0 0 0 3px rgba(165, 176, 239, 0.3);
 
-            --warning-soft: rgba(249, 115, 22, 0.15);
-            --warning-border: rgba(249, 115, 22, 0.3);
-            
-            --danger-soft: rgba(239, 68, 68, 0.15);
+            --live: #f0a35e;
+            --live-soft: rgba(240, 163, 94, 0.12);
+            --positive: #4cc38a;
+            --negative: #e5484d;
+            --negative-soft: rgba(229, 72, 77, 0.14);
 
-            --shadow-sm: 0 1px 3px rgba(0,0,0,0.5);
-            --shadow-md: 0 4px 20px -5px rgba(0,0,0,0.6);
-            --shadow-lg: 0 20px 50px -20px rgba(0,0,0,0.7);
-            --shadow-2xl: 0 25px 50px -12px rgba(0,0,0,0.8);
+            --shadow-sm: none;
+            --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.5);
+
+            color-scheme: dark;
         }
 
         /* ---------- Base ---------- */
         *, *::before, *::after { box-sizing: border-box; }
         [hidden] { display: none !important; }
-        html { scroll-behavior: smooth; }
         body {
             margin: 0;
             font-family: var(--font);
+            font-size: 14px;
+            line-height: 20px;
             background: var(--bg);
             color: var(--text);
             -webkit-font-smoothing: antialiased;
             overflow-x: hidden;
             -webkit-tap-highlight-color: transparent;
-            transition: background 0.3s var(--ease), color 0.3s var(--ease);
         }
-        input, textarea, select, button { font-family: var(--font); font-size: 16px; }
+        input, textarea, select, button { font-family: var(--font); font-size: 16px; color: inherit; }
         img, svg { display: block; }
+        button { -webkit-appearance: none; appearance: none; }
+        :focus-visible { outline: none; box-shadow: var(--focus); }
 
-        ::-webkit-scrollbar { width: 5px; height: 5px; }
-        ::-webkit-scrollbar-track { background: var(--surface); }
-        ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: var(--r-pill); }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 4px; }
 
-        .lucide { width: 1em; height: 1em; stroke-width: 2.4; }
+        .lucide { width: 16px; height: 16px; stroke-width: 1.5; flex-shrink: 0; }
 
-        /* ---------- Shared text styles ---------- */
-        .label {
-            display: block;
-            font-size: 10px;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: var(--track);
-            color: var(--text-muted);
-            margin: 0 0 var(--sp-1) var(--sp-1);
-        }
-        
-        /* New Logo Component Styles */
+        .num, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+        /* ---------- Brand ---------- */
+        .brand { display: flex; align-items: center; gap: var(--sp-2); text-decoration: none; }
         .brand-icon {
             display: block;
+            width: 28px; height: 28px;
+            padding: 6px;
             object-fit: contain;
-            margin: 0 auto;
-            /* Tile navy agar logo W putih selalu kontras di tema terang maupun gelap.
-               Padding harus px (bukan %) karena % pada img mengacu ke lebar parent. */
-            padding: 9px;
-            background: linear-gradient(135deg, var(--navy-800), var(--navy-950));
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
-            border-radius: 22%;
+            background: #1a2258;
+            border-radius: var(--r-sm);
         }
         .brand-text {
             margin: 0;
-            font-weight: 900;
-            font-style: italic;
-            text-transform: uppercase;
-            letter-spacing: 0.15em;
+            font-size: 16px;
             line-height: 1;
-            color: #fff;
-            text-align: center;
+            font-weight: 600;
+            color: var(--text);
         }
 
-        /* ---------- Inputs ---------- */
-        .field { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
+        /* ---------- Labels and inputs ---------- */
+        .label {
+            display: block;
+            font-size: 13px;
+            line-height: 16px;
+            font-weight: 500;
+            color: var(--text-2);
+        }
+        .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
         .field input, .field textarea {
             width: 100%;
-            padding: 14px var(--sp-4);
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--r-md);
-            font-weight: 700;
+            height: 40px;
+            padding: 0 var(--sp-3);
+            background: var(--card);
+            border: 1px solid var(--line-strong);
+            border-radius: var(--r-sm);
+            font-size: 15px;
+            font-weight: 400;
             color: var(--text);
             outline: none;
-            transition: border-color .2s var(--ease), box-shadow .2s var(--ease), background .2s var(--ease), color .2s var(--ease);
+            transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
             appearance: none;
             -webkit-appearance: none;
         }
-        .field input::placeholder, .field textarea::placeholder { color: var(--text-faint); font-weight: 600; }
-        .field input:focus, .field textarea:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px var(--focus-ring);
-        }
-        .field textarea { min-height: 120px; resize: vertical; font-weight: 500; line-height: 1.6; }
-        .input-optional { background: var(--accent-soft) !important; border-color: var(--accent-border) !important; color: var(--accent) !important; }
-        .hint-optional { margin: 2px 0 0 var(--sp-1); font-size: 9px; font-weight: 800; font-style: italic; color: var(--warning); }
-        .field-row { display: flex; gap: var(--sp-4); }
+        .field input[type="date"], .field input[type="time"] { font-family: var(--mono); font-size: 14px; }
+        .field input::placeholder, .field textarea::placeholder { color: var(--text-3); }
+        .field input:focus, .field textarea:focus { border-color: var(--accent); box-shadow: var(--focus); }
+        .field textarea { height: auto; min-height: 96px; padding: 10px var(--sp-3); resize: vertical; line-height: 22px; }
+        .hint-optional { margin: 0; font-size: 12px; line-height: 16px; color: var(--text-3); }
+        .field-row { display: flex; gap: var(--sp-3); }
         .field-row .field { flex: 1; }
         .track-toggle {
             display: inline-flex; align-items: center; gap: var(--sp-2); cursor: pointer;
-            font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: var(--track);
-            color: var(--text-muted); user-select: none; margin-left: var(--sp-1);
+            font-size: 13px; font-weight: 500; color: var(--text-2); user-select: none;
+            align-self: flex-start;
         }
         .track-toggle input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
         @media (max-width: 480px) { .field-row { flex-direction: column; } }
@@ -225,56 +217,63 @@
             align-items: center;
             justify-content: center;
             gap: var(--sp-2);
-            border: none;
+            height: 40px;
+            padding: 0 var(--sp-4);
+            border: 1px solid transparent;
+            border-radius: var(--r-sm);
             cursor: pointer;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: var(--track);
-            font-size: 11px;
-            padding: var(--sp-4) var(--sp-6);
-            border-radius: var(--r-md);
-            transition: background .2s var(--ease), color .2s var(--ease), transform .15s var(--ease), box-shadow .2s var(--ease);
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
             user-select: none;
         }
-        .btn:active { transform: scale(.97); }
-        .btn:disabled { cursor: not-allowed; transform: none; }
-        .btn .lucide { font-size: 15px; }
+        .btn:active:not(:disabled) { transform: scale(0.98); }
+        .btn:disabled { cursor: not-allowed; opacity: 0.45; }
 
-        .btn-primary { background: var(--navy-900); color: #fff; box-shadow: var(--shadow-md); }
-        .btn-primary:hover { background: var(--navy-800); }
-        .btn-primary:disabled { background: var(--border-light); color: var(--text-faint); box-shadow: none; }
-        [data-theme="dark"] .btn-primary { background: #5865ad; }
-        [data-theme="dark"] .btn-primary:hover { background: #6975c2; }
-        [data-theme="dark"] .btn-primary:disabled { background: var(--surface); }
+        .btn-primary { background: var(--brand); color: var(--on-brand); }
+        .btn-primary:hover:not(:disabled) { background: var(--brand-hover); }
+        [data-theme="dark"] .btn-primary { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3); }
 
-        .btn-ghost { background: var(--border-light); color: var(--text-soft); }
-        .btn-ghost:hover { background: var(--border); }
+        .btn-ghost { background: var(--card); color: var(--text); border-color: var(--line-strong); }
+        .btn-ghost:hover:not(:disabled) { background: var(--raised); }
 
-        .btn-danger { background: var(--danger); color: #fff; box-shadow: var(--shadow-md); }
-        .btn-danger:hover { background: #dc2626; }
+        .btn-danger { background: var(--negative); color: #fff; }
+        .btn-danger:hover:not(:disabled) { filter: brightness(0.94); }
 
-        .btn-block { width: 100%; padding-top: 18px; padding-bottom: 18px; }
+        .btn-sm { height: 32px; padding: 0 var(--sp-3); font-size: 13px; }
+        .btn-block { width: 100%; height: 44px; }
+
+        .btn-link {
+            background: none; border: none; padding: 0; cursor: pointer;
+            font-size: 14px; font-weight: 500; color: var(--accent);
+            border-radius: var(--r-xs);
+        }
+        .btn-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
         .icon-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            width: 32px; height: 32px;
+            padding: 0;
             background: none;
             border: none;
             cursor: pointer;
-            padding: var(--sp-2);
             border-radius: var(--r-sm);
-            color: var(--text-faint);
-            transition: color .2s var(--ease), background .2s var(--ease);
+            color: var(--text-3);
+            font-size: 12px;
+            font-weight: 500;
+            transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
         }
-        .icon-btn .lucide { font-size: 18px; }
+        .icon-btn:hover { color: var(--text); background: var(--raised); }
 
         .spinner {
-            width: 15px; height: 15px;
-            border: 2px solid currentColor;
+            width: 14px; height: 14px;
+            border: 1.5px solid currentColor;
             border-top-color: transparent;
             border-radius: 50%;
-            animation: spin 1s linear infinite;
+            animation: spin 0.9s linear infinite;
             flex-shrink: 0;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
@@ -282,504 +281,472 @@
         /* ---------- Cards ---------- */
         .card {
             background: var(--card);
-            border: 1px solid var(--border-light);
-            border-radius: var(--r-xl);
-            box-shadow: var(--shadow-md);
-            transition: background 0.3s var(--ease), border-color 0.3s var(--ease);
+            border: 1px solid var(--line);
+            border-radius: var(--r-lg);
+            box-shadow: var(--shadow-sm);
         }
 
         /* =====================================================
-           AUTH SCREENS (Redesigned Split Layout)
+           AUTH SCREENS
            ===================================================== */
         .auth-split { display: flex; min-height: 100vh; min-height: 100dvh; background: var(--bg); }
-        .auth-brand { 
-            flex: 1; 
-            background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-800) 100%); 
-            display: none; 
-            flex-direction: column; 
-            justify-content: center; 
-            padding: var(--sp-10); 
-            position: relative; 
-            overflow: hidden; 
-        }
-        @media(min-width: 900px) { .auth-brand { display: flex; } }
-        
-        .auth-brand-inner { position: relative; z-index: 2; max-width: 500px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
-        /* Menambah ukuran logo di desktop login agar lebih jelas dan menyesuaikan bayangannya */
-        .auth-brand-inner .brand-icon { width: 120px; height: 120px; padding: 22px; margin: 0 auto 24px; box-shadow: 0 0 25px rgba(255, 255, 255, 0.3); }
-        .auth-brand-inner .brand-text { font-size: 56px; }
-        
-        .auth-glow { 
-            position: absolute; width: 600px; height: 600px; 
-            background: var(--accent); filter: blur(160px); 
-            opacity: 0.15; border-radius: 50%; 
-            bottom: -200px; left: -100px; pointer-events: none; 
-        }
-        .auth-pattern {
-            position: absolute; inset: 0;
-            background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
-            background-size: 24px 24px;
-            opacity: 0.4; pointer-events: none;
-        }
-        
-        .auth-form-wrap { 
-            flex: 1; max-width: 650px; width: 100%; margin: 0 auto;
-            display: flex; flex-direction: column; justify-content: center; 
-            background: var(--card); position: relative; 
-            box-shadow: -20px 0 50px rgba(0,0,0,0.1); 
-            padding: calc(var(--sp-10) + env(safe-area-inset-top)) var(--sp-6) var(--sp-10);
-        }
-        [data-theme="dark"] .auth-form-wrap { box-shadow: -20px 0 50px rgba(0,0,0,0.5); }
-        .auth-top-bar { position: absolute; top: calc(var(--sp-6) + env(safe-area-inset-top)); right: var(--sp-8); display: flex; gap: var(--sp-2); }
-        
-        .auth-body { max-width: 400px; width: 100%; margin: 0 auto; }
-        
-        /* Menambah ukuran logo di mobile login agar lebih jelas */
-        .mobile-brand { display: flex; flex-direction: column; align-items: center; margin-bottom: 40px; }
-        .mobile-brand .brand-icon { width: 80px; height: 80px; padding: 15px; margin-bottom: 12px; }
-        .mobile-brand .brand-text { color: var(--navy-900); font-size: 32px; }
-        [data-theme="dark"] .mobile-brand .brand-text { color: #fff; }
-        @media(min-width: 900px) { .mobile-brand { display: none; } }
 
-        .auth-title {
-            margin: 0 0 var(--sp-2); font-size: 32px; font-weight: 900;
-            text-transform: uppercase; letter-spacing: -.03em; color: var(--text);
+        .auth-brand {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: var(--sp-12);
+            padding: var(--sp-10) var(--sp-12);
+            background: #1a2258;
+            color: #fff;
         }
-        .auth-sub { margin: 0 0 var(--sp-10); font-size: 14px; font-weight: 600; color: var(--text-muted); line-height: 1.5; }
-        
-        .auth-form { display: flex; flex-direction: column; gap: var(--sp-6); }
+        @media (min-width: 960px) { .auth-brand { display: flex; } }
+        .auth-brand .brand-icon { background: rgba(255, 255, 255, 0.08); }
+        .auth-brand .brand-text { color: #fff; }
+        .auth-pitch { max-width: 480px; }
+        .auth-pitch h1 {
+            margin: 0 0 var(--sp-8);
+            font-size: 36px;
+            line-height: 1.15;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+        }
+        .auth-preview {
+            background: #ffffff;
+            color: #17171c;
+            border-radius: var(--r-lg);
+            padding: var(--sp-2) 0;
+            box-shadow: 0 24px 48px rgba(5, 8, 30, 0.35);
+        }
+        .auth-preview-row {
+            display: grid;
+            grid-template-columns: 40px 1fr auto;
+            gap: var(--sp-3);
+            align-items: baseline;
+            padding: var(--sp-3) var(--sp-5);
+            border-bottom: 1px solid rgba(23, 23, 28, 0.08);
+        }
+        .auth-preview-row:last-of-type { border-bottom: none; }
+        .auth-preview-day { font-family: var(--mono); font-size: 13px; color: #71717a; }
+        .auth-preview-client { font-size: 13px; font-weight: 500; }
+        .auth-preview-task { display: block; font-size: 13px; color: #52525b; }
+        .auth-preview-hours { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+        .auth-preview-total {
+            display: flex; justify-content: space-between; align-items: baseline;
+            margin: var(--sp-2) var(--sp-5) var(--sp-2);
+            padding-top: var(--sp-3);
+            border-top: 1px solid rgba(23, 23, 28, 0.14);
+            font-size: 13px; color: #52525b;
+        }
+        .auth-preview-total strong { font-family: var(--mono); font-size: 20px; font-weight: 500; color: #3a4791; }
+        .auth-foot { margin: 0; font-size: 13px; color: rgba(255, 255, 255, 0.6); }
+
+        .auth-form-wrap {
+            flex: 1;
+            max-width: 640px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            padding: calc(var(--sp-16) + env(safe-area-inset-top)) var(--sp-6) var(--sp-10);
+        }
+        @media (min-width: 960px) { .auth-form-wrap { background: var(--card); border-left: 1px solid var(--line); } }
+        .auth-top-bar { position: absolute; top: calc(var(--sp-4) + env(safe-area-inset-top)); right: var(--sp-4); display: flex; gap: var(--sp-1); }
+
+        .auth-body { max-width: 360px; width: 100%; margin: 0 auto; }
+
+        .mobile-brand { margin-bottom: var(--sp-10); }
+        @media (min-width: 960px) { .mobile-brand { display: none; } }
+
+        .auth-title { margin: 0 0 var(--sp-2); font-size: 28px; line-height: 1.15; font-weight: 500; color: var(--text); }
+        .auth-sub { margin: 0 0 var(--sp-8); font-size: 15px; line-height: 22px; color: var(--text-2); }
+
+        .auth-form { display: flex; flex-direction: column; gap: var(--sp-4); }
         .code-input {
-            width: 100%; padding: var(--sp-5); background: var(--surface);
-            border: 2px solid var(--border-light); border-radius: var(--r-lg);
-            outline: none; font-size: 24px; font-weight: 900; text-align: center;
-            text-transform: uppercase; letter-spacing: .25em; color: var(--text);
-            box-shadow: inset 0 2px 6px rgba(0,0,0,0.02);
-            transition: border-color .2s var(--ease), background .2s var(--ease);
+            width: 100%;
+            height: 56px;
+            padding: 0 var(--sp-4);
+            background: var(--card);
+            border: 1px solid var(--line-strong);
+            border-radius: var(--r-md);
+            outline: none;
+            font-family: var(--mono);
+            font-size: 22px;
+            font-weight: 500;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--text);
+            transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
         }
-        .code-input:focus { border-color: var(--accent); }
-        .code-input.invalid { border-color: var(--danger); }
+        .code-input::placeholder { color: var(--text-3); opacity: 0.6; }
+        .code-input:focus { border-color: var(--accent); box-shadow: var(--focus); }
+        .code-input.invalid { border-color: var(--negative); }
+        .code-input.is-name { font-family: var(--font); font-size: 17px; letter-spacing: 0; text-transform: none; text-align: left; }
+        .code-hint { margin: -8px 0 0; font-size: 12px; line-height: 16px; color: var(--text-3); }
         .remember {
-            display: flex; align-items: center; justify-content: center; gap: var(--sp-3);
-            cursor: pointer; font-size: 11px; font-weight: 800; text-transform: uppercase;
-            letter-spacing: var(--track); color: var(--text-muted);
+            display: flex; align-items: center; gap: var(--sp-2);
+            cursor: pointer; font-size: 14px; color: var(--text-2); user-select: none;
         }
-        .remember input { width: 18px; height: 18px; accent-color: var(--accent); }
-        .auth-note {
-            margin: var(--sp-6) 0 0; font-size: 10px; font-weight: 700;
-            text-transform: uppercase; letter-spacing: .1em; line-height: 1.8;
-            text-align: center; color: var(--text-faint);
-        }
+        .remember input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+        .auth-alt { margin: var(--sp-6) 0 0; font-size: 14px; color: var(--text-2); }
+        .auth-note { margin: var(--sp-3) 0 0; font-size: 13px; line-height: 20px; color: var(--text-3); }
 
         .lang-toggle-btn {
-            background: var(--surface); color: var(--text-soft);
-            border: 1px solid var(--border); border-radius: var(--r-pill);
-            padding: 6px 14px; font-size: 10px; font-weight: 900;
-            cursor: pointer; transition: all 0.2s var(--ease);
             display: inline-flex; align-items: center; gap: 6px;
+            height: 32px; padding: 0 var(--sp-3);
+            background: none; border: none; border-radius: var(--r-sm);
+            font-size: 13px; font-weight: 500; color: var(--text-2);
+            cursor: pointer;
+            transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
         }
-        .lang-toggle-btn:hover { background: var(--border-light); color: var(--text); }
-        .lang-toggle-btn .lucide { font-size: 12px; }
+        .lang-toggle-btn:hover { background: var(--raised); color: var(--text); }
+
+        .name-screen { flex-direction: column; justify-content: center; align-items: center; padding: var(--sp-6); }
+        .name-screen .auth-body .brand { margin-bottom: var(--sp-10); }
 
         /* =====================================================
-           APP SHELL & HEADER (Redesigned Alignment)
+           APP SHELL AND HEADER
            ===================================================== */
-        .app { min-height: 100vh; display: flex; flex-direction: column; padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+        .app { min-height: 100vh; display: flex; flex-direction: column; padding-bottom: calc(var(--sp-10) + env(safe-area-inset-bottom)); }
 
         .app-header {
-            background: var(--navy-900);
-            border-bottom: 1px solid var(--navy-600);
-            box-shadow: var(--shadow-lg);
             position: sticky;
             top: 0;
             z-index: 50;
+            background: var(--card);
+            border-bottom: 1px solid var(--line);
             padding-top: env(safe-area-inset-top);
         }
         .header-inner {
-            max-width: 1320px;
+            max-width: 1440px;
             margin: 0 auto;
-            padding: var(--sp-4) var(--sp-6);
+            padding: var(--sp-2) var(--sp-4);
             display: grid;
-            grid-template-columns: 1fr auto 1fr;
-            grid-template-rows: auto auto;
-            row-gap: var(--sp-5);
+            grid-template-columns: auto 1fr auto;
+            grid-template-areas:
+                "brand . actions"
+                "tabs tabs month";
             align-items: center;
+            column-gap: var(--sp-3);
+            row-gap: var(--sp-2);
         }
-        .header-inner .brand {
-            grid-column: 2;
-            grid-row: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-        /* Menambah ukuran logo di header mobile dan menyesuaikan bayangan */
-        .header-inner .brand-icon {
-            width: 42px; height: 42px;
-            box-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
-        }
-        .header-inner .brand-text {
-            font-size: 15px;
-        }
-        
-        .header-actions {
-            grid-column: 3;
-            grid-row: 1;
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            gap: var(--sp-1);
-        }
-        
-        .month-nav {
-            grid-column: 1 / -1;
-            grid-row: 2;
-            justify-self: center;
-            display: flex;
-            align-items: center;
-            gap: var(--sp-2);
-            background: var(--navy-800);
-            border: 1px solid var(--navy-600);
-            border-radius: var(--r-pill);
-            padding: 6px var(--sp-3);
-            box-shadow: inset 0 2px 6px rgba(0,0,0,0.25);
-        }
-        .month-btn {
-            background: none; border: none; cursor: pointer;
-            color: #fff; padding: var(--sp-2);
-            border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            transition: background .2s var(--ease), color .2s var(--ease);
-        }
-        .month-btn:hover { background: rgba(255,255,255,0.1); color: var(--info); }
-        .month-btn .lucide { font-size: 18px; }
-        .month-label { text-align: center; min-width: 130px; line-height: 1.2; }
-        .month-name {
-            display: block; color: #fff; font-size: 14px;
-            font-weight: 900; text-transform: uppercase; letter-spacing: var(--track);
-        }
-        .month-year { display: block; font-size: 10px; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-        
-        .top-action-btn { color: #fff; opacity: 0.7; }
-        .top-action-btn:hover { opacity: 1; background: rgba(255,255,255,0.1); }
-        .top-action-btn.logout-top:hover { color: #fca5a5; background: rgba(239,68,68,0.18); }
+        .header-inner .brand { grid-area: brand; }
+        .header-actions { grid-area: actions; display: flex; align-items: center; gap: var(--sp-1); }
 
+        .tabs { grid-area: tabs; display: flex; gap: var(--sp-1); }
+        .tab-btn {
+            display: inline-flex; align-items: center; gap: var(--sp-2);
+            height: 32px; padding: 0 var(--sp-3);
+            border: none; border-radius: var(--r-sm);
+            background: none; cursor: pointer;
+            font-size: 14px; font-weight: 500; color: var(--text-2);
+            transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+        }
+        .tab-btn:hover { color: var(--text); background: var(--raised); }
+        .tab-btn.active { color: var(--text); background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); }
+        .tab-btn .lucide { color: var(--text-3); }
+        .tab-btn.active .lucide { color: var(--accent); }
+
+        .month-nav { grid-area: month; justify-self: end; display: flex; align-items: center; gap: var(--sp-1); }
+        .month-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 32px; height: 32px; padding: 0;
+            background: none; border: none; border-radius: var(--r-sm);
+            cursor: pointer; color: var(--text-3);
+            transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+        }
+        .month-btn:hover { background: var(--raised); color: var(--text); }
+        .month-label { min-width: 128px; text-align: center; font-size: 14px; font-weight: 500; color: var(--text); white-space: nowrap; }
+        .month-year { font-family: var(--mono); font-weight: 400; color: var(--text-2); }
+        .logout-top:hover { color: var(--negative); background: var(--negative-soft); }
+
+        @media (max-width: 420px) {
+            .tab-btn .lucide { display: none; }
+            .month-label { min-width: 0; }
+        }
         @media (min-width: 768px) {
             .header-inner {
-                padding: var(--sp-5) var(--sp-8);
-                grid-template-columns: 1fr auto 1fr;
-                grid-template-rows: auto;
-                row-gap: 0;
+                height: 56px;
+                padding: 0 var(--sp-8);
+                grid-template-columns: auto auto 1fr auto auto;
+                grid-template-areas: "brand tabs . month actions";
+                column-gap: var(--sp-6);
             }
-            .header-inner .brand {
-                grid-column: 2;
-                gap: 8px;
-            }
-            /* Menambah ukuran logo di header desktop dan menghilangkan bayangan di header desktop agar lebih bersih */
-            .header-inner .brand-icon { width: 50px; height: 50px; box-shadow: none; }
-            .header-inner .brand-text { font-size: 18px; }
-            
-            .month-nav { grid-column: 1; grid-row: 1; justify-self: start; }
-            .header-actions { grid-column: 3; grid-row: 1; justify-self: end; position: static; }
+            .header-actions { padding-left: var(--sp-4); border-left: 1px solid var(--line); }
         }
 
-        .app-main { width: 100%; max-width: 1320px; margin: 0 auto; padding: var(--sp-6) var(--sp-4) 0; }
+        .app-main { width: 100%; max-width: 1440px; margin: 0 auto; padding: var(--sp-6) var(--sp-4) 0; }
         @media (min-width: 768px) { .app-main { padding: var(--sp-8) var(--sp-8) 0; } }
 
-        /* ---------- Status bar ---------- */
-        .status-bar {
-            display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
-            background: var(--card); border: 1px solid var(--border-light);
-            border-radius: var(--r-lg); box-shadow: var(--shadow-sm);
-            padding: var(--sp-3) var(--sp-5); margin-bottom: var(--sp-6);
-            font-size: 11px; font-weight: 900; text-transform: uppercase;
-            letter-spacing: .12em; overflow: hidden;
-            transition: background 0.3s var(--ease), border-color 0.3s var(--ease);
-        }
-        .status-left { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
-        .sync-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-        .sync-dot.ok { background: var(--success); box-shadow: 0 0 0 3px rgba(16,185,129,0.15); }
-        .sync-dot.busy { background: var(--info); animation: pulse 1.4s ease-in-out infinite; }
-        .sync-dot.error { background: var(--danger); box-shadow: 0 0 0 3px rgba(239,68,68,0.15); }
-        @keyframes pulse { 50% { opacity: .35; } }
-        .status-name { color: var(--text); display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .status-name .lucide { font-size: 13px; color: var(--text-muted); }
-        .status-sep { color: var(--border); }
-        .status-id { color: var(--text-muted); white-space: nowrap; }
-        @media (max-width: 560px) { .status-sep, .status-id { display: none; } }
-        .btn-logout {
-            display: inline-flex; align-items: center; gap: 6px;
-            background: none; border: none; cursor: pointer; color: var(--danger);
-            font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .12em;
-            padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm);
-            transition: background .2s var(--ease); flex-shrink: 0;
-        }
-        .btn-logout:hover { background: var(--danger-soft); }
-        .btn-logout .lucide { font-size: 13px; }
-
-        /* ---------- Tabs ---------- */
-        .tabs {
-            display: flex; background: var(--card); border: 1px solid var(--border-light);
-            border-radius: var(--r-lg); box-shadow: var(--shadow-sm);
-            padding: var(--sp-1); margin-bottom: var(--sp-8);
-        }
-        .tab-btn {
-            flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
-            border: none; background: none; cursor: pointer; padding: var(--sp-3) var(--sp-4);
-            border-radius: var(--r-md); font-size: 11px; font-weight: 900;
-            text-transform: uppercase; letter-spacing: var(--track); color: var(--text-muted);
-            transition: background .25s var(--ease), color .25s var(--ease), box-shadow .25s var(--ease);
-        }
-        .tab-btn .lucide { font-size: 14px; }
-        .tab-btn.active { background: var(--navy-900); color: #fff; box-shadow: var(--shadow-md); }
-        [data-theme="dark"] .tab-btn.active { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-
         /* =====================================================
-           INPUT TAB: form + history
+           WORK TAB: form and history
            ===================================================== */
         .work-grid { display: grid; grid-template-columns: 1fr; gap: var(--sp-8); align-items: start; }
         @media (min-width: 1024px) {
-            .work-grid { grid-template-columns: 5fr 7fr; gap: var(--sp-10); position: relative; }
-            /* Kolom riwayat dikunci persis setinggi kolom form + kartu ringkasan;
-               daftar entri scroll di dalam kolomnya sendiri */
+            .work-grid { grid-template-columns: 5fr 7fr; gap: var(--sp-8); position: relative; }
+            /* The history column is locked to the height of the form column and scrolls inside itself */
             .list-col {
                 position: absolute;
                 top: 0; right: 0; bottom: 0;
-                width: calc((100% - var(--sp-10)) * 7 / 12);
-                overflow-y: auto;
-                padding: 0 var(--sp-2) var(--sp-4) 0;
+                width: calc((100% - var(--sp-8)) * 7 / 12);
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
             }
+            .list-col .entry-list { flex: 1; min-height: 0; overflow-y: auto; }
         }
 
-        .entry-form {
-            padding: var(--sp-8) var(--sp-6);
-            border-top: 6px solid var(--accent);
-            display: flex; flex-direction: column; gap: var(--sp-4);
-        }
-        @media (min-width: 768px) { .entry-form { padding: var(--sp-8); } }
-        /* Kompaksi form di desktop agar semua kolom terlihat tanpa scroll */
-        @media (min-width: 1024px) {
-            .entry-form { gap: var(--sp-3); }
-            .entry-form .field input, .entry-form .field textarea { padding: 11px var(--sp-4); }
-            .field textarea { min-height: 88px; }
-        }
-        .btn-row { display: flex; gap: var(--sp-3); }
-        .btn-row .btn { flex: 1; padding-top: 17px; padding-bottom: 17px; }
-        .btn-row .btn-primary { flex: 1.6; }
+        .entry-form { padding: var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-4); }
+        .form-title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--text); }
+        .btn-row { display: flex; gap: var(--sp-3); margin-top: var(--sp-2); }
+        .btn-row .btn-primary { flex: 1 1 auto; }
         @media (max-width: 480px) { .btn-row { flex-direction: column; } }
-        .form-title {
-            margin: 0; padding-bottom: var(--sp-4); border-bottom: 1px solid var(--border-light);
-            font-size: 15px; font-weight: 900; font-style: italic; text-transform: uppercase;
-            letter-spacing: -.02em; color: var(--text); display: flex; align-items: center; gap: var(--sp-2);
+        .form-status { margin: 0; min-height: 16px; font-size: 12px; line-height: 16px; color: var(--text-3); }
+        .form-status.is-loading { color: var(--text-3); }
+        .form-status.is-error { color: var(--negative); }
+        .form-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 16px; margin-top: calc(var(--sp-1) * -1); }
+        .kbd-hint { font-size: 12px; color: var(--text-3); display: none; align-items: center; gap: 4px; }
+        @media (hover: hover) and (min-width: 1024px) { .kbd-hint { display: inline-flex; } }
+        kbd {
+            font-family: var(--mono); font-size: 11px; line-height: 16px;
+            padding: 0 5px; border-radius: 4px;
+            border: 1px solid var(--line-strong); background: var(--raised); color: var(--text-2);
         }
-        .form-title .lucide { font-size: 16px; color: var(--accent); }
-        .form-status { margin: 0; min-height: 14px; text-align: center; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; }
-        .form-status.is-loading { color: var(--warning); animation: pulse 1.4s ease-in-out infinite; }
-        .form-status.is-error { color: var(--danger); }
 
-        .list-head { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--sp-4); margin-bottom: var(--sp-4); }
-        .list-actions { display: flex; align-items: center; gap: var(--sp-2); }
-
-        /* ---------- Month at a glance (fills form-column whitespace) ---------- */
+        /* ---------- Month at a glance ---------- */
         .month-glance {
-            margin-top: var(--sp-6);
-            padding: var(--sp-5) var(--sp-4);
+            margin-top: var(--sp-4);
+            padding: var(--sp-5) var(--sp-6);
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: var(--sp-2);
-            text-align: center;
+            gap: var(--sp-4);
         }
+        .glance-label { display: block; font-size: 12px; line-height: 16px; color: var(--text-3); }
         .glance-num {
             display: block;
-            font-size: 21px;
-            font-weight: 900;
-            letter-spacing: -.02em;
+            margin-top: var(--sp-1);
+            font-family: var(--mono);
+            font-size: 22px;
+            line-height: 28px;
+            font-weight: 500;
             color: var(--text);
             font-variant-numeric: tabular-nums;
         }
-        .glance-num.is-accent { color: var(--accent); }
-        .glance-num.is-warning { color: var(--warning); }
-        .glance-label {
-            display: block;
-            margin-top: 3px;
-            font-size: 8px;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: .12em;
-            color: var(--text-muted);
-        }
-        @media (max-width: 380px) { .month-glance { grid-template-columns: repeat(2, 1fr); row-gap: var(--sp-4); } }
-        .list-title { margin: 0; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .3em; color: var(--text); }
-        .count-badge { font-size: 10px; font-weight: 900; color: var(--text-muted); background: var(--border-light); padding: var(--sp-1) var(--sp-3); border-radius: var(--r-pill); }
+        .glance-num small { font-size: 14px; color: var(--text-3); margin-left: 2px; font-weight: 400; }
+        .glance-num.is-live { color: var(--live); }
+        @media (max-width: 400px) { .month-glance { grid-template-columns: repeat(2, 1fr); } }
 
-        .entry-list { display: flex; flex-direction: column; gap: var(--sp-4); }
+        .list-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 32px; margin-bottom: var(--sp-3); }
+        .list-title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--text); }
+        .list-actions { display: flex; align-items: center; gap: var(--sp-3); }
+        .count-badge { font-family: var(--mono); font-size: 12px; color: var(--text-3); }
+
+        /* ---------- Entry list ---------- */
+        .entry-list {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: var(--r-lg);
+            box-shadow: var(--shadow-sm);
+        }
         .entry-card {
-            display: flex; align-items: flex-start; gap: var(--sp-4);
-            background: var(--card); border: 1px solid var(--border-light);
-            border-radius: var(--r-lg); box-shadow: var(--shadow-sm);
-            padding: var(--sp-5); transition: border-color .25s var(--ease), box-shadow .25s var(--ease), transform .25s var(--ease);
+            display: grid;
+            grid-template-columns: 40px 1fr auto;
+            gap: var(--sp-4);
+            padding: var(--sp-4) var(--sp-5);
+            border-bottom: 1px solid var(--line);
+            transition: background-color var(--t-fast) var(--ease);
         }
-        .entry-card:hover { border-color: var(--accent-ring); box-shadow: var(--shadow-md); transform: translateY(-1px); }
-        .entry-card.is-running { border-color: var(--warning-border); }
+        .entry-card:last-child { border-bottom: none; }
+        .entry-card:hover { background: var(--raised); }
+        .entry-card:first-child { border-top-left-radius: var(--r-lg); border-top-right-radius: var(--r-lg); }
+        .entry-card:last-child { border-bottom-left-radius: var(--r-lg); border-bottom-right-radius: var(--r-lg); }
 
-        .date-badge {
-            width: 52px; height: 52px; flex-shrink: 0; display: flex; flex-direction: column;
-            align-items: center; justify-content: center; border-radius: var(--r-md);
-            background: var(--navy-900); border: 1px solid var(--navy-600); color: #fff; box-shadow: var(--shadow-md);
-        }
-        [data-theme="dark"] .date-badge { background: var(--surface); border-color: var(--border); }
-        .entry-card.is-running .date-badge { background: var(--warning); border-color: #ea580c; animation: pulse 1.6s ease-in-out infinite; }
-        [data-theme="dark"] .entry-card.is-running .date-badge { background: rgba(249,115,22,0.2); color: var(--warning); border-color: var(--warning-border); animation: pulse 1.6s ease-in-out infinite; }
-        .date-day { font-size: 19px; font-weight: 900; line-height: 1; }
-        .date-weekday { font-size: 8px; font-weight: 900; text-transform: uppercase; opacity: .5; margin-top: 2px; }
+        .date-badge { display: flex; flex-direction: column; align-items: flex-start; padding-top: 2px; }
+        .date-day { font-family: var(--mono); font-size: 20px; line-height: 24px; font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+        .date-weekday { font-size: 12px; line-height: 16px; color: var(--text-3); }
+        .entry-card.is-running .date-day { color: var(--live); }
 
-        .entry-body { flex: 1; min-width: 0; }
-        .entry-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-2); }
-        .entry-client { font-size: 14px; font-weight: 900; text-transform: uppercase; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-        .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 9px; font-weight: 900; padding: 3px var(--sp-2); border-radius: var(--r-sm); white-space: nowrap; }
-        .badge .lucide { font-size: 11px; }
-        .badge-time { color: var(--text-muted); background: var(--surface); border: 1px solid var(--border-light); }
-        .badge-running { color: #c2410c; background: var(--warning-soft); border: 1px solid var(--warning-border); text-transform: uppercase; letter-spacing: .04em; }
-        [data-theme="dark"] .badge-running { color: var(--warning); }
-        .badge-running .run-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--warning); animation: pulse 1.2s ease-in-out infinite; }
-        
-        .btn-finish {
-            display: inline-flex; align-items: center; gap: 5px; border: none; cursor: pointer;
-            background: var(--accent); color: #fff; font-size: 9px; font-weight: 900;
-            text-transform: uppercase; letter-spacing: .08em; padding: 5px var(--sp-3);
-            border-radius: var(--r-pill); box-shadow: var(--shadow-sm); transition: background .2s var(--ease), transform .15s var(--ease);
-        }
-        .btn-finish:hover { background: var(--warning); }
-        .btn-finish:active { transform: scale(.95); }
-        .btn-finish .lucide { font-size: 11px; }
+        .entry-body { min-width: 0; }
+        .entry-top { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--sp-3); row-gap: var(--sp-1); }
+        .entry-client { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+        .entry-meta { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 12px; line-height: 16px; color: var(--text-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .entry-meta .lucide { width: 14px; height: 14px; }
+        .entry-meta.is-running { color: var(--live); }
+        .run-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--live); flex-shrink: 0; }
 
-        .entry-job { margin: 0 0 var(--sp-1); font-size: 11px; font-weight: 900; text-transform: uppercase; color: var(--text); }
-        .entry-task { margin: 0 0 var(--sp-2); font-size: 13px; font-weight: 500; line-height: 1.6; color: var(--text-soft); }
-        .entry-assoc { margin: 0; display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 800; font-style: italic; color: var(--accent); opacity: .8; }
-        .entry-assoc .lucide { font-size: 11px; }
+        .entry-job { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: var(--text); }
+        .entry-task { margin: 2px 0 0; font-size: 14px; line-height: 22px; color: var(--text-2); }
+        .entry-assoc { margin: var(--sp-2) 0 0; display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--text-3); }
+        .entry-assoc .lucide { width: 14px; height: 14px; }
+        .entry-running-row { margin-top: var(--sp-3); }
 
-        .entry-actions { display: flex; flex-direction: column; gap: 4px; align-self: flex-start; opacity: 1; }
-        .entry-actions .icon-btn { padding: 6px; }
-        .edit-btn:hover { color: var(--info); background: rgba(59,130,246,0.15); }
-        .delete-btn:hover { color: var(--danger); background: var(--danger-soft); }
+        .entry-actions { display: flex; gap: 2px; align-self: flex-start; }
+        .edit-btn:hover { color: var(--text); }
+        .delete-btn:hover { color: var(--negative); background: var(--negative-soft); }
         @media (hover: hover) and (min-width: 1024px) {
-            .entry-actions { opacity: 0; transition: opacity .2s var(--ease); }
-            .entry-card:hover .entry-actions { opacity: 1; }
+            .entry-actions { opacity: 0; transition: opacity var(--t-fast) var(--ease); }
+            .entry-card:hover .entry-actions, .entry-card:focus-within .entry-actions { opacity: 1; }
         }
 
-        /* ---------- Empty / loading states ---------- */
-        .empty-state { border: 2px dashed var(--border); border-radius: var(--r-xl); background: var(--surface); padding: 64px var(--sp-6); text-align: center; color: var(--text-faint); }
-        .empty-state .lucide { font-size: 34px; margin: 0 auto var(--sp-4); stroke-width: 1.6; }
-        .empty-title { margin: 0 0 var(--sp-2); font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .4em; }
-        .empty-sub { margin: 0; font-size: 11px; font-weight: 600; color: var(--text-faint); }
+        /* ---------- Empty and loading states ---------- */
+        .empty-state { padding: var(--sp-16) var(--sp-6); text-align: center; }
+        .empty-state .lucide { width: 24px; height: 24px; margin: 0 auto var(--sp-3); color: var(--text-3); }
+        .empty-title { margin: 0 0 var(--sp-1); font-size: 15px; line-height: 22px; font-weight: 500; color: var(--text); }
+        .empty-sub { margin: 0 auto; max-width: 320px; font-size: 14px; line-height: 20px; color: var(--text-3); }
 
-        .skeleton-card { display: flex; gap: var(--sp-4); background: var(--card); border: 1px solid var(--border-light); border-radius: var(--r-lg); padding: var(--sp-5); }
-        .sk { background: var(--border-light); border-radius: var(--r-sm); animation: shimmer 1.3s ease-in-out infinite; }
-        .sk-badge { width: 52px; height: 52px; flex-shrink: 0; border-radius: var(--r-md); }
-        .sk-lines { flex: 1; display: flex; flex-direction: column; gap: var(--sp-2); padding-top: var(--sp-1); }
+        .skeleton-card { display: grid; grid-template-columns: 40px 1fr; gap: var(--sp-4); padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid var(--line); }
+        .skeleton-card:last-child { border-bottom: none; }
+        .sk { background: var(--raised); border-radius: 4px; animation: shimmer 1.4s ease-in-out infinite; }
+        .sk-badge { width: 28px; height: 24px; }
+        .sk-lines { display: flex; flex-direction: column; gap: var(--sp-2); padding-top: var(--sp-1); }
         .sk-line { height: 12px; }
         .w-40 { width: 40%; } .w-90 { width: 90%; } .w-70 { width: 70%; }
-        @keyframes shimmer { 50% { opacity: .45; } }
+        @keyframes shimmer { 50% { opacity: 0.5; } }
 
         /* =====================================================
            REPORT TAB
            ===================================================== */
-        .report-hero {
-            position: relative; overflow: hidden; background: linear-gradient(135deg, var(--navy-900), var(--navy-600));
-            color: #fff; border-radius: var(--r-2xl); box-shadow: var(--shadow-lg);
-            padding: var(--sp-10) var(--sp-8); display: flex; flex-direction: column; align-items: center; gap: var(--sp-8); text-align: center; margin-bottom: var(--sp-8);
+        .report-summary { display: grid; grid-template-columns: 1fr; gap: var(--sp-4); margin-bottom: var(--sp-6); }
+        @media (min-width: 1024px) { .report-summary { grid-template-columns: minmax(320px, 5fr) 7fr; } }
+
+        .summary-total { padding: var(--sp-6); display: flex; flex-direction: column; }
+        .summary-label { margin: 0; font-size: 13px; line-height: 16px; font-weight: 500; color: var(--text-2); }
+        .summary-figure {
+            margin: var(--sp-3) 0 var(--sp-2);
+            font-family: var(--mono);
+            font-size: 64px;
+            line-height: 1;
+            font-weight: 500;
+            letter-spacing: -0.03em;
+            color: var(--text);
+            font-variant-numeric: tabular-nums;
         }
-        @media (min-width: 1024px) { .report-hero { flex-direction: row; justify-content: space-between; text-align: left; padding: 64px; } }
-        [data-theme="dark"] .report-hero { background: linear-gradient(135deg, #1e2559, #0a0e28); border: 1px solid var(--border); }
-        
-        .hero-glow-rep { position: absolute; bottom: -90px; right: -90px; width: 260px; height: 260px; background: #7187b2; border-radius: 50%; filter: blur(100px); opacity: .25; pointer-events: none; }
-        .hero-main { position: relative; z-index: 1; }
-        .hero-label { margin: 0 0 var(--sp-4); font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .5em; color: #cbd3ee; opacity: .85; }
-        .hero-hours { font-size: clamp(56px, 12vw, 110px); font-weight: 900; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
-        .hero-hours span { font-size: .3em; font-weight: 300; font-style: italic; color: rgba(255,255,255,0.5); margin-left: var(--sp-2); }
-        .hero-month { margin: var(--sp-5) 0 0; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .4em; color: rgba(255,255,255,0.6); }
-        .hero-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin-top: var(--sp-5); }
-        @media (min-width: 1024px) { .hero-stats { justify-content: flex-start; } }
-        .stat-chip {
-            display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
-            border-radius: var(--r-pill); padding: 5px var(--sp-3); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: #cbd3ee;
-        }
-        .stat-chip .lucide { font-size: 12px; }
-        .btn-export { position: relative; z-index: 1; background: var(--accent); color: #fff; border: 1px solid rgba(255,255,255,0.15); padding: var(--sp-4) var(--sp-8); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); width: 100%; max-width: 320px; }
-        .btn-export:hover:not(:disabled) { background: #fff; color: var(--accent); }
-        .btn-export:disabled { opacity: .4; }
-        @media (min-width: 1024px) { .btn-export { width: auto; } }
+        .summary-figure span { font-size: 24px; letter-spacing: 0; color: var(--text-3); margin-left: 4px; font-weight: 400; }
+        .summary-meta { margin: 0; font-size: 14px; line-height: 20px; color: var(--text-2); }
+        .summary-meta .is-live { color: var(--live); }
+        .summary-total .btn { margin-top: auto; align-self: flex-start; }
+        .summary-total .summary-meta { margin-bottom: var(--sp-6); }
+
+        .summary-clients { padding: var(--sp-6); }
+        .client-bars { list-style: none; margin: var(--sp-4) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+        .client-bar-head { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: 13px; line-height: 20px; }
+        .client-bar-name { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .client-bar-hours { font-family: var(--mono); color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .client-bar-track { height: 6px; margin-top: 6px; border-radius: 3px; background: var(--raised); overflow: hidden; }
+        .client-bar-fill { height: 100%; border-radius: 3px; background: var(--text-3); opacity: 0.55; }
+        .client-bars li:first-child .client-bar-fill { background: var(--accent); opacity: 1; }
+        .client-bars-more { margin: var(--sp-3) 0 0; font-size: 12px; color: var(--text-3); }
 
         .report-card { overflow: hidden; padding: 0; }
         .table-scroll { overflow-x: auto; }
-        .report-table { width: 100%; min-width: 820px; border-collapse: collapse; text-align: left; }
-        .report-table th { padding: var(--sp-6); background: var(--surface); font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .3em; color: var(--text-muted); white-space: nowrap; border-bottom: 1px solid var(--border); }
-        .report-table td { padding: var(--sp-5) var(--sp-6); border-bottom: 1px solid var(--border-light); vertical-align: top; }
+        .report-table { width: 100%; min-width: 860px; border-collapse: collapse; text-align: left; font-size: 13px; line-height: 20px; }
+        .report-table th {
+            padding: var(--sp-3) var(--sp-4);
+            background: var(--raised);
+            font-size: 12px; line-height: 16px; font-weight: 500;
+            color: var(--text-3);
+            white-space: nowrap;
+            border-bottom: 1px solid var(--line);
+        }
+        .report-table td { padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--line); vertical-align: top; }
         .report-table .num { text-align: right; }
-        .client-row td { background: var(--accent-tint); border-left: 8px solid var(--accent); font-weight: 900; text-transform: uppercase; color: var(--text); font-size: 14px; }
-        .client-row .client-total { font-style: italic; color: var(--accent); font-size: 16px; letter-spacing: -.02em; }
-        .data-row:hover td { background: var(--surface); }
-        .cell-date { color: var(--text-muted); font-weight: 700; font-size: 11px; white-space: nowrap; }
-        .cell-client { color: var(--text); font-weight: 900; font-size: 10px; text-transform: uppercase; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .cell-job { color: var(--text); font-weight: 700; font-size: 11px; text-transform: uppercase; white-space: nowrap; }
-        .cell-task { max-width: 380px; font-size: 12px; font-weight: 600; font-style: italic; line-height: 1.6; color: var(--text-soft); }
-        .cell-assoc { color: var(--text-muted); font-size: 10px; font-weight: 800; text-transform: uppercase; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .cell-hours { font-size: 19px; font-weight: 900; letter-spacing: -.03em; color: var(--text); white-space: nowrap; }
-        .cell-hours.running { color: var(--warning); animation: pulse 1.4s ease-in-out infinite; }
-        .cell-times { margin-top: var(--sp-1); font-size: 10px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
-        .report-footer { background: var(--navy-900); padding: var(--sp-5); text-align: center; font-size: 8px; font-weight: 900; text-transform: uppercase; letter-spacing: .5em; color: rgba(255,255,255,0.2); }
-        [data-theme="dark"] .report-footer { background: var(--surface); border-top: 1px solid var(--border); }
-        .report-empty { padding: var(--sp-8); }
+        .report-table th.num { font-family: var(--font); }
+        .client-row td {
+            padding-top: var(--sp-5);
+            font-size: 13px; font-weight: 600; color: var(--text);
+            border-bottom-color: var(--line-strong);
+        }
+        .client-row .client-total { font-family: var(--mono); font-weight: 500; color: var(--text); }
+        .data-row:hover td { background: var(--raised); }
+        .cell-date { font-family: var(--mono); color: var(--text-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .cell-client { color: var(--text-2); max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cell-job { color: var(--text); white-space: nowrap; }
+        .cell-task { max-width: 400px; color: var(--text-2); }
+        .cell-assoc { color: var(--text-3); max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cell-hours { font-family: var(--mono); font-size: 14px; font-weight: 500; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .cell-hours.running { color: var(--live); }
+        .cell-times { margin-top: 2px; font-family: var(--mono); font-size: 12px; color: var(--text-3); white-space: nowrap; }
+        .report-footer { padding: var(--sp-4); text-align: center; font-size: 12px; color: var(--text-3); }
+        .report-empty { padding: 0; }
 
-        .app-footer { margin-top: var(--sp-10); text-align: center; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .3em; color: var(--text-faint); }
+        .app-footer { margin-top: var(--sp-12); text-align: center; font-size: 12px; color: var(--text-3); }
 
         /* =====================================================
-           MODALS & TOASTS
+           MODALS AND TOASTS
            ===================================================== */
         .modal-overlay {
-            position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;
-            padding: var(--sp-6); background: rgba(10,9,38,0.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-            opacity: 0; transition: opacity .18s var(--ease);
+            position: fixed; inset: 0; z-index: 1000;
+            display: flex; align-items: center; justify-content: center;
+            padding: var(--sp-4);
+            background: rgba(10, 10, 14, 0.48);
+            opacity: 0;
+            transition: opacity var(--t-menu) var(--ease);
         }
         .modal-overlay.open { opacity: 1; }
         .modal-panel {
-            width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; background: var(--card); border: 1px solid var(--border-light);
-            border-radius: var(--r-2xl); box-shadow: var(--shadow-2xl); padding: var(--sp-10) var(--sp-8); text-align: center;
-            transform: scale(.94) translateY(8px); transition: transform .18s var(--ease);
+            width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: var(--r-lg);
+            box-shadow: var(--shadow-float);
+            padding: var(--sp-6);
+            text-align: left;
+            transform: translateY(8px);
+            transition: transform var(--t-menu) var(--ease);
         }
-        .modal-overlay.open .modal-panel { transform: scale(1) translateY(0); }
-        .modal-icon { width: 52px; height: 52px; margin: 0 auto var(--sp-4); display: flex; align-items: center; justify-content: center; border-radius: var(--r-md); background: var(--accent-soft); color: var(--accent); }
-        .modal-icon .lucide { font-size: 24px; }
-        .modal-icon.danger { background: var(--danger-soft); color: var(--danger); }
-        .modal-title { margin: 0 0 var(--sp-2); font-size: 22px; font-weight: 900; font-style: italic; text-transform: uppercase; color: var(--text); }
-        .modal-sub { margin: 0 0 var(--sp-6); font-size: 13px; font-weight: 700; color: var(--text-soft); line-height: 1.7; overflow-wrap: break-word; }
-        .modal-fields { display: flex; flex-direction: column; gap: var(--sp-4); text-align: left; margin-bottom: var(--sp-6); }
-        .modal-hint { margin: 0; font-size: 10px; font-weight: 700; color: var(--text-muted); text-align: center; line-height: 1.7; }
-        .modal-actions { display: flex; gap: var(--sp-3); margin-top: var(--sp-6); }
-        .modal-actions .btn { flex: 1; padding-top: var(--sp-4); padding-bottom: var(--sp-4); }
+        .modal-overlay.open .modal-panel { transform: translateY(0); }
+        .modal-icon {
+            width: 36px; height: 36px; margin: 0 0 var(--sp-4);
+            display: flex; align-items: center; justify-content: center;
+            border-radius: var(--r-sm);
+            background: var(--raised); color: var(--text-2);
+        }
+        .modal-icon .lucide { width: 18px; height: 18px; }
+        .modal-icon.danger { background: var(--negative-soft); color: var(--negative); }
+        .modal-title { margin: 0 0 var(--sp-1); font-size: 18px; line-height: 24px; font-weight: 500; color: var(--text); }
+        .modal-sub { margin: 0 0 var(--sp-5); font-size: 14px; line-height: 22px; color: var(--text-2); overflow-wrap: break-word; }
+        .modal-fields { display: flex; flex-direction: column; gap: var(--sp-4); margin: var(--sp-4) 0 var(--sp-2); }
+        .modal-hint { margin: 0; font-size: 13px; line-height: 20px; color: var(--text-3); }
+        .modal-actions { display: flex; justify-content: flex-end; gap: var(--sp-2); margin-top: var(--sp-6); }
+        @media (max-width: 480px) { .modal-actions .btn { flex: 1; } }
 
         /* ---------- Import from Excel ---------- */
         .modal-panel.modal-wide { max-width: 760px; }
-        .import-list { display: flex; flex-direction: column; gap: var(--sp-3); max-height: 46vh; overflow-y: auto; padding: var(--sp-1); text-align: left; }
-        .import-row { display: flex; gap: var(--sp-3); align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--sp-3); transition: opacity .2s var(--ease), border-color .2s var(--ease); }
-        .import-row.excluded { opacity: .45; }
-        .import-row.invalid { border-color: var(--danger); }
-        .import-row > input[type="checkbox"] { width: 18px; height: 18px; margin-top: 10px; accent-color: var(--accent); flex-shrink: 0; cursor: pointer; }
+        .import-list { display: flex; flex-direction: column; gap: var(--sp-2); max-height: 46vh; overflow-y: auto; padding: 2px; }
+        .import-row { display: flex; gap: var(--sp-3); align-items: flex-start; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--sp-3); transition: opacity var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease); }
+        .import-row.excluded { opacity: 0.45; }
+        .import-row.invalid { border-color: var(--negative); }
+        .import-row > input[type="checkbox"] { width: 16px; height: 16px; margin-top: 8px; accent-color: var(--accent); flex-shrink: 0; cursor: pointer; }
         .import-grid { flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sp-2); min-width: 0; }
         .import-grid input, .import-grid textarea {
-            width: 100%; padding: 8px 10px; background: var(--card); border: 1px solid var(--border);
-            border-radius: var(--r-sm); font-size: 13px; font-weight: 600; color: var(--text); outline: none;
+            width: 100%; height: 32px; padding: 0 10px;
+            background: var(--card); border: 1px solid var(--line-strong);
+            border-radius: var(--r-xs); font-size: 13px; color: var(--text); outline: none;
         }
-        .import-grid input:focus, .import-grid textarea:focus { border-color: var(--accent); }
-        .import-grid textarea { grid-column: 1 / -1; resize: vertical; min-height: 44px; font-weight: 500; line-height: 1.5; }
-        .badge-dup { grid-column: 1 / -1; justify-self: start; font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; color: #c2410c; background: var(--warning-soft); border: 1px solid var(--warning-border); border-radius: var(--r-pill); padding: 3px 10px; }
-        [data-theme="dark"] .badge-dup { color: var(--warning); }
+        .import-grid input[type="date"], .import-grid input[type="time"] { font-family: var(--mono); }
+        .import-grid input:focus, .import-grid textarea:focus { border-color: var(--accent); box-shadow: var(--focus); }
+        .import-grid textarea { grid-column: 1 / -1; height: auto; padding: 6px 10px; resize: vertical; min-height: 44px; line-height: 20px; }
+        .badge-dup { grid-column: 1 / -1; justify-self: start; font-size: 12px; line-height: 16px; color: var(--live); }
         @media (max-width: 560px) { .import-grid { grid-template-columns: 1fr; } }
 
-        #toast-root { position: fixed; bottom: var(--sp-6); left: 50%; transform: translateX(-50%); z-index: 1100; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); pointer-events: none; width: max-content; max-width: calc(100vw - 48px); }
-        .toast { display: flex; align-items: center; gap: var(--sp-2); background: var(--text); color: var(--bg); border-radius: var(--r-pill); padding: var(--sp-3) var(--sp-5); font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .1em; box-shadow: var(--shadow-lg); opacity: 0; transform: translateY(12px); transition: opacity .25s var(--ease), transform .25s var(--ease); }
+        #toast-root { position: fixed; bottom: calc(var(--sp-6) + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 1100; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); pointer-events: none; width: max-content; max-width: calc(100vw - 32px); }
+        .toast {
+            display: flex; align-items: center; gap: var(--sp-2);
+            background: #17171c; color: #ededed;
+            border-radius: var(--r-sm);
+            padding: 10px var(--sp-4);
+            font-size: 14px; line-height: 20px; font-weight: 500;
+            box-shadow: var(--shadow-float);
+            opacity: 0; transform: translateY(8px);
+            transition: opacity var(--t-menu) var(--ease), transform var(--t-menu) var(--ease);
+        }
+        [data-theme="dark"] .toast { background: #2a2a2d; border: 1px solid var(--line); }
         .toast.show { opacity: 1; transform: translateY(0); }
-        .toast .lucide { font-size: 14px; color: var(--success); }
+        .toast .lucide { color: #4cc38a; }
 
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     </style>
@@ -834,182 +801,200 @@
            ===================================================== */
         var i18n = {
             id: {
-                appTag: "Woker App",
-                loginTitle: "Hi, Wokers!",
-                loginSub: "Masukkan Kode Unik Anda untuk melanjutkan.",
-                loginPh: "XXX-0000",
-                loginRemember: "Ingat Saya",
+                appTag: "Timesheet kerja",
+                loginPitch: "Catat pekerjaan per klien. Unduh timesheet bulanan dalam Excel.",
+                previewTotal: "Total jam, November",
+                loginFoot: "Satu kode unik, semua perangkat Anda",
+                loginTitle: "Masuk",
+                loginSub: "Masukkan kode unik Anda.",
+                loginPh: "ABC-1234",
+                codeHint: "3 huruf dan 4 angka",
+                loginRemember: "Ingat saya di perangkat ini",
                 loginBtn: "Masuk",
-                btnSignUp: "Sign Up / Buat Kode",
-                signUpTitle: "Cara Membuat Kode Unik",
+                signUpAsk: "Belum punya kode?",
+                btnSignUp: "Buat kode",
+                signUpTitle: "Cara membuat kode unik",
                 signUpDesc: "Tentukan sendiri rangkaian yang terdiri dari 3 huruf dan 4 angka (contoh: ABC-1234). Ingat dan simpan kode unik ini dengan baik untuk masuk kembali di perangkat Anda yang lain.",
                 loginNote: "Anda dapat mengakses akun pada perangkat lain dengan memasukkan kode unik yang sama.",
                 nameTitle: "Siapa Anda?",
-                nameSub: "Masukkan nama lengkap atau inisial Anda.",
-                namePh: "e.g. Bli Juan",
+                nameSub: "Masukkan nama lengkap atau inisial Anda. Nama ini muncul di timesheet yang diunduh.",
+                namePh: "Contoh: Bli Juan",
                 nameBtn: "Simpan",
                 tabWork: "Pekerjaan",
                 tabReport: "Laporan",
-                formTitle: "Giat Apa Hari Ini?",
+                formTitle: "Catatan baru",
                 fClient: "Klien",
-                fClientPh: "e.g. BANK INDONESIA",
+                fClientPh: "Contoh: Bank Indonesia",
                 fDate: "Tanggal",
-                fStart: "Waktu Mulai",
-                fEnd: "Waktu Selesai",
-                fEndHint: "*Opsional (Bisa diisi nanti)",
+                fStart: "Waktu mulai",
+                fEnd: "Waktu selesai",
+                fEndHint: "Opsional, bisa diisi saat selesai",
                 fAssoc: "Associates",
-                fAssocPh: "e.g. Tana, Tini, & Tunu",
+                fAssocPh: "Contoh: Tana, Tini",
                 fJob: "Pekerjaan",
-                fJobPh: "e.g. Legal Memorandum",
-                fTask: "Detail Pekerjaan",
-                fTaskPh: "Uraikan giat Anda...",
+                fJobPh: "Contoh: Legal Memorandum",
+                fTask: "Detail pekerjaan",
+                fTaskPh: "Uraikan pekerjaan Anda",
                 btnSave: "Simpan",
-                btnSaving: "Menyimpan...",
-                listTitle: "Riwayat Pekerjaan",
-                itemCount: "Item",
-                emptyData: "Belum Ada Data",
+                btnSaving: "Menyimpan…",
+                kbdSave: "untuk simpan",
+                listTitle: "Riwayat pekerjaan",
+                itemCount: "entri",
+                emptyData: "Belum ada catatan",
                 emptyDataSub: "Catatan pekerjaan untuk {month} {year} akan muncul di sini.",
-                emptyReport: "Laporan Kosong",
+                emptyReport: "Laporan kosong",
                 emptyReportSub: "Tambahkan catatan pekerjaan di tab Pekerjaan untuk melihat laporan bulan ini.",
-                totalHours: "Total Jam Kerja",
+                totalHours: "Total jam",
                 activities: "Aktivitas",
                 clients: "Klien",
                 running: "Berjalan",
+                byClient: "Jam per klien",
+                moreClients: "{count} klien lainnya di tabel",
                 exportBtn: "Unduh Excel",
                 exportEmpty: "Tidak ada data untuk diunduh",
                 exportSuccess: "Timesheet diunduh",
                 thDate: "Tgl",
                 thClient: "Klien",
                 thJob: "Pekerjaan",
-                thTask: "Detail Pekerjaan",
+                thTask: "Detail pekerjaan",
                 thAssoc: "Associates",
-                thTime: "Waktu & Jam",
-                endReport: "End of Report Record",
+                thTime: "Waktu dan jam",
+                endReport: "Akhir laporan",
                 syncErr: "Koneksi bermasalah",
-                syncBusy: "Menyinkronkan...",
+                syncBusy: "Menyinkronkan…",
                 syncOk: "Tersinkron",
-                btnFinish: "Selesaikan Sekarang",
-                btnFinishAll: "Selesaikan Semua",
-                modalFinishAllTxt: "Selesaikan {count} pekerjaan yang masih berjalan? Sesuaikan waktu selesai di bawah, atau matikan “Lacak Waktu” untuk menyimpannya tanpa waktu.",
+                btnFinish: "Selesaikan",
+                btnFinishAll: "Selesaikan semua",
+                modalFinishAllTxt: "Selesaikan {count} pekerjaan yang masih berjalan? Sesuaikan waktu selesai di bawah, atau matikan “Lacak waktu” untuk menyimpannya tanpa waktu.",
                 toastFinishedAll: "{count} pekerjaan diselesaikan",
-                fTrackTime: "Lacak Waktu",
-                badgeNoTime: "Tanpa Waktu",
-                badgeRun: "Mulai {time} · Berjalan",
-                badgeTime: "{start} – {end} ({hours}h)",
+                fTrackTime: "Lacak waktu",
+                badgeNoTime: "Tanpa waktu",
+                badgeRun: "Berjalan sejak {time}",
+                badgeTime: "{start} – {end} · {hours}h",
+                since: "Sejak {time}",
                 toastSaved: "Aktivitas tersimpan",
                 toastUpdated: "Aktivitas diperbarui",
                 toastFinished: "Pekerjaan diselesaikan",
                 toastDeleted: "Catatan dihapus",
-                modalFinish: "Selesaikan",
-                modalEdit: "Edit Pekerjaan",
-                modalHint: "Sesuaikan data di atas jika terdapat ketidakakuratan sebelum disimpan secara permanen.",
+                modalFinish: "Selesaikan pekerjaan",
+                modalEdit: "Ubah catatan",
+                modalHint: "Periksa tanggal dan waktu sebelum disimpan.",
                 modalCancel: "Batal",
                 modalConfirm: "Konfirmasi",
                 modalDeleteTxt: "Hapus catatan pekerjaan ini secara permanen?",
-                modalDeleteBtn: "Ya, Lanjutkan",
-                modalLogoutTxt: "Apakah Anda yakin ingin keluar dari akun ini?",
-                modalLogoutBtn: "Ya, Lanjutkan",
+                modalDeleteBtn: "Hapus",
+                modalLogoutTxt: "Keluar dari akun ini? Kode unik Anda tetap bisa dipakai untuk masuk lagi.",
+                modalLogoutBtn: "Keluar",
                 errLength: "Nama minimal 2 karakter.",
                 errConnect: "Gagal menyimpan. Aplikasi belum terhubung ke database Cloud.",
-                errIncomplete: "Mohon lengkapi Tanggal, Waktu Mulai, dan Waktu Selesai.",
+                errIncomplete: "Mohon lengkapi Tanggal, Waktu mulai, dan Waktu selesai.",
                 btnImport: "Impor Excel",
                 importTitle: "Impor dari Excel",
                 importSub: "{count} entri terdeteksi dari “{file}”. Periksa, ubah, atau hapus centang sebelum disimpan.",
                 importNone: "Tidak ada tabel timesheet yang dikenali dalam file ini. Pastikan terdapat kolom Tanggal, Klien, dan Pekerjaan/Detail Pekerjaan.",
                 importReadErr: "Gagal membaca file Excel.",
-                importConfirm: "Impor {count} Entri",
-                importing: "Mengimpor...",
+                importConfirm: "Impor {count} entri",
+                importing: "Mengimpor…",
                 importDone: "{count} entri berhasil diimpor",
                 importDup: "Kemungkinan duplikat",
                 importInvalid: "Entri yang ditandai merah belum lengkap (Klien, Tanggal, dan Pekerjaan/Detail wajib diisi). Perbaiki atau hapus centangnya.",
                 months: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
             },
             en: {
-                appTag: "Woker App",
-                loginTitle: "Hi, Wokers!",
-                loginSub: "Enter your Unique Code to continue.",
-                loginPh: "XXX-0000",
-                loginRemember: "Remember Me",
-                loginBtn: "Log In",
-                btnSignUp: "Sign Up / Create Code",
-                signUpTitle: "How to Create a Unique Code",
+                appTag: "Work timesheet",
+                loginPitch: "Log your work by client. Download the month as an Excel timesheet.",
+                previewTotal: "Total hours, November",
+                loginFoot: "One unique code, all your devices",
+                loginTitle: "Log in",
+                loginSub: "Enter your unique code.",
+                loginPh: "ABC-1234",
+                codeHint: "3 letters and 4 numbers",
+                loginRemember: "Remember me on this device",
+                loginBtn: "Log in",
+                signUpAsk: "No code yet?",
+                btnSignUp: "Create one",
+                signUpTitle: "How to create a unique code",
                 signUpDesc: "Determine your own sequence consisting of 3 letters and 4 numbers (e.g., ABC-1234). Remember and save this unique code securely to log in again on your other devices.",
                 loginNote: "You can access your account on other devices by entering the same unique code.",
                 nameTitle: "Who are you?",
-                nameSub: "Enter your full name or initials.",
+                nameSub: "Enter your full name or initials. It appears on the timesheets you download.",
                 namePh: "e.g. John Doe",
                 nameBtn: "Save",
                 tabWork: "Work",
                 tabReport: "Report",
-                formTitle: "What are you working on?",
+                formTitle: "New entry",
                 fClient: "Client",
                 fClientPh: "e.g. Acme Corp",
                 fDate: "Date",
-                fStart: "Start Time",
-                fEnd: "End Time",
-                fEndHint: "*Optional (Can be filled later)",
+                fStart: "Start time",
+                fEnd: "End time",
+                fEndHint: "Optional, fill in when you finish",
                 fAssoc: "Associates",
                 fAssocPh: "e.g. Alice, Bob",
-                fJob: "Job Title",
+                fJob: "Job title",
                 fJobPh: "e.g. Legal Memorandum",
-                fTask: "Task Description",
-                fTaskPh: "Describe your activity...",
+                fTask: "Task description",
+                fTaskPh: "Describe the work",
                 btnSave: "Save",
-                btnSaving: "Saving...",
-                listTitle: "Work History",
-                itemCount: "Items",
-                emptyData: "No Data Yet",
+                btnSaving: "Saving…",
+                kbdSave: "to save",
+                listTitle: "Work history",
+                itemCount: "entries",
+                emptyData: "No entries yet",
                 emptyDataSub: "Work records for {month} {year} will appear here.",
-                emptyReport: "Empty Report",
+                emptyReport: "Empty report",
                 emptyReportSub: "Add work records in the Work tab to view this month's report.",
-                totalHours: "Total Work Hours",
+                totalHours: "Total hours",
                 activities: "Activities",
                 clients: "Clients",
                 running: "Running",
+                byClient: "Hours by client",
+                moreClients: "{count} more clients in the table",
                 exportBtn: "Download Excel",
                 exportEmpty: "No data to download",
                 exportSuccess: "Timesheet downloaded",
                 thDate: "Date",
                 thClient: "Client",
-                thJob: "Job Title",
-                thTask: "Task Description",
+                thJob: "Job title",
+                thTask: "Task description",
                 thAssoc: "Associates",
-                thTime: "Time & Hours",
-                endReport: "End of Report Record",
+                thTime: "Time and hours",
+                endReport: "End of report",
                 syncErr: "Connection error",
-                syncBusy: "Syncing...",
+                syncBusy: "Syncing…",
                 syncOk: "Synced",
-                btnFinish: "Finish Now",
-                btnFinishAll: "Finish All",
-                modalFinishAllTxt: "Finish {count} running task(s)? Adjust the end time below, or turn off “Track Time” to save them without time.",
+                btnFinish: "Finish",
+                btnFinishAll: "Finish all",
+                modalFinishAllTxt: "Finish {count} running task(s)? Adjust the end time below, or turn off “Track time” to save them without time.",
                 toastFinishedAll: "{count} tasks finished",
-                fTrackTime: "Track Time",
-                badgeNoTime: "No Time",
-                badgeRun: "Started {time} · Running",
-                badgeTime: "{start} – {end} ({hours}h)",
+                fTrackTime: "Track time",
+                badgeNoTime: "No time",
+                badgeRun: "Running since {time}",
+                badgeTime: "{start} – {end} · {hours}h",
+                since: "Since {time}",
                 toastSaved: "Activity saved",
                 toastUpdated: "Activity updated",
                 toastFinished: "Task finished",
                 toastDeleted: "Record deleted",
-                modalFinish: "Finish Task",
-                modalEdit: "Edit Task",
-                modalHint: "Adjust the data above if there are inaccuracies before saving permanently.",
+                modalFinish: "Finish task",
+                modalEdit: "Edit entry",
+                modalHint: "Check the date and times before saving.",
                 modalCancel: "Cancel",
                 modalConfirm: "Confirm",
                 modalDeleteTxt: "Permanently delete this work record?",
-                modalDeleteBtn: "Yes, Delete",
-                modalLogoutTxt: "Are you sure you want to log out of this account?",
-                modalLogoutBtn: "Yes, Log Out",
+                modalDeleteBtn: "Delete",
+                modalLogoutTxt: "Log out of this account? Your unique code still works to log back in.",
+                modalLogoutBtn: "Log out",
                 errLength: "Name must be at least 2 characters.",
                 errConnect: "Failed to save. Application is not connected to Cloud database.",
-                errIncomplete: "Please complete Date, Start Time, and End Time.",
+                errIncomplete: "Please complete Date, Start time, and End time.",
                 btnImport: "Import Excel",
                 importTitle: "Import from Excel",
                 importSub: "{count} entries detected from “{file}”. Review, edit, or untick before saving.",
                 importNone: "No recognizable timesheet table found in this file. Make sure it has Date, Client, and Job/Task columns.",
                 importReadErr: "Failed to read the Excel file.",
-                importConfirm: "Import {count} Entries",
-                importing: "Importing...",
+                importConfirm: "Import {count} entries",
+                importing: "Importing…",
                 importDone: "{count} entries imported",
                 importDup: "Possible duplicate",
                 importInvalid: "Entries marked red are incomplete (Client, Date, and Job/Task are required). Fix or untick them.",
@@ -1071,7 +1056,7 @@
             accessKey: localStorage.getItem('woker_access_key') || '',
             userName: localStorage.getItem('woker_user_name') || '',
             lang: localStorage.getItem('woker_lang') || 'en',
-            dark: localStorage.getItem('woker_dark') === 'true',
+            dark: document.documentElement.getAttribute('data-theme') === 'dark',
 
             entries: [],
             currentMonth: new Date().getMonth(),
@@ -1112,6 +1097,13 @@
         /* =====================================================
            Theme & Language Toggles
            ===================================================== */
+        var themeIcon = function() { return state.dark ? 'sun' : 'moon'; };
+
+        var applyThemeChrome = function() {
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', state.dark ? '#19191b' : '#ffffff');
+        };
+
         var toggleTheme = function() {
             state.dark = !state.dark;
             localStorage.setItem('woker_dark', state.dark);
@@ -1120,6 +1112,10 @@
             } else {
                 document.documentElement.removeAttribute('data-theme');
             }
+            applyThemeChrome();
+            document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+                btn.innerHTML = '<i data-lucide="' + themeIcon() + '"></i>';
+            });
             refreshIcons();
         };
 
@@ -1160,9 +1156,16 @@
                     if (e.target === overlay) closeModal(overlay);
                 });
             }
+            overlay.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !overlay.dataset.busy) closeModal(overlay);
+            });
             document.body.appendChild(overlay);
             refreshIcons();
-            requestAnimationFrame(function () { overlay.classList.add('open'); });
+            requestAnimationFrame(function () {
+                overlay.classList.add('open');
+                var first = overlay.querySelector('input:not([type="checkbox"]), textarea, .modal-actions .btn:last-child, [data-modal-close]');
+                if (first) first.focus();
+            });
             return overlay;
         };
 
@@ -1177,7 +1180,7 @@
                 '<div class="modal-icon"><i data-lucide="info"></i></div>' +
                 '<h4 class="modal-title">' + esc(title) + '</h4>' +
                 '<p class="modal-sub">' + esc(message) + '</p>' +
-                '<button class="btn btn-primary btn-block" data-modal-close>' + (state.lang==='id'?'Tutup':'Close') + '</button>',
+                '<div class="modal-actions"><button class="btn btn-primary" data-modal-close>' + (state.lang==='id'?'Tutup':'Close') + '</button></div>',
                 true
             );
             overlay.querySelector('[data-modal-close]').addEventListener('click', function () { closeModal(overlay); });
@@ -1282,45 +1285,48 @@
         /* =====================================================
            Screen: Login (Redesigned)
            ===================================================== */
+        var brandHTML = function() {
+            return '<div class="brand"><img src="./logo.png" alt="" class="brand-icon"><span class="brand-text">Woker</span></div>';
+        };
+
         var renderLogin = function() {
+            var m = i18n[state.lang].months;
             root.innerHTML =
                 '<div class="auth-split">' +
-                '  <div class="auth-brand">' +
-                '    <div class="auth-brand-inner">' +
-                '      <img src="./logo.png" alt="Woker Logo" class="brand-icon">' +
-                '      <h1 class="brand-text">WOKER</h1>' +
+                '  <aside class="auth-brand">' +
+                     brandHTML() +
+                '    <div class="auth-pitch">' +
+                '      <h1>' + t('loginPitch') + '</h1>' +
+                '      <div class="auth-preview" aria-hidden="true">' +
+                '        <div class="auth-preview-row"><span class="auth-preview-day">28</span><span><span class="auth-preview-client">PT BANK NUSANTARA</span><span class="auth-preview-task">Legal Memorandum</span></span><span class="auth-preview-hours">3.50h</span></div>' +
+                '        <div class="auth-preview-row"><span class="auth-preview-day">27</span><span><span class="auth-preview-client">CV SINAR LAUT</span><span class="auth-preview-task">Contract Drafting</span></span><span class="auth-preview-hours">2.25h</span></div>' +
+                '        <div class="auth-preview-row"><span class="auth-preview-day">26</span><span><span class="auth-preview-client">PT ARTHA MEDIKA</span><span class="auth-preview-task">Legal Opinion</span></span><span class="auth-preview-hours">3.25h</span></div>' +
+                '        <div class="auth-preview-total"><span>' + t('previewTotal') + '</span><strong>142.5h</strong></div>' +
+                '      </div>' +
                 '    </div>' +
-                '    <div class="auth-glow"></div><div class="auth-pattern"></div>' +
-                '  </div>' +
+                '    <p class="auth-foot">' + t('loginFoot') + '</p>' +
+                '  </aside>' +
                 '  <div class="auth-form-wrap">' +
                 '    <div class="auth-top-bar">' +
-                '      <button class="lang-toggle-btn" id="lang-toggle-login"><i data-lucide="globe"></i> ' + (state.lang === 'id' ? 'EN' : 'ID') + '</button>' +
-                '      <button class="lang-toggle-btn" id="theme-toggle-login"><i data-lucide="moon"></i></button>' +
+                '      <button type="button" class="lang-toggle-btn" id="lang-toggle-login" aria-label="Language"><i data-lucide="globe"></i> ' + (state.lang === 'id' ? 'EN' : 'ID') + '</button>' +
+                '      <button type="button" class="icon-btn" id="theme-toggle-login" data-theme-toggle aria-label="Theme"><i data-lucide="' + themeIcon() + '"></i></button>' +
                 '    </div>' +
                 '    <div class="auth-body">' +
-                '      <div class="mobile-brand">' +
-                '        <img src="./logo.png" alt="Woker Logo" class="brand-icon">' +
-                '        <h1 class="brand-text">WOKER</h1>' +
-                '      </div>' +
+                '      <div class="mobile-brand">' + brandHTML() + '</div>' +
                 '      <h2 class="auth-title">' + t('loginTitle') + '</h2>' +
                 '      <p class="auth-sub">' + t('loginSub') + '</p>' +
                 '      <form id="login-form" class="auth-form" novalidate>' +
-                '        <input id="login-code" class="code-input" type="text" required maxlength="8"' +
+                '        <input id="login-code" class="code-input" type="text" required maxlength="8" aria-label="' + t('loginSub') + '"' +
                 '               placeholder="' + t('loginPh') + '" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
+                '        <p class="code-hint">' + t('codeHint') + '</p>' +
                 '        <label class="remember">' +
                 '          <input type="checkbox" id="login-remember" checked>' +
                 '          <span>' + t('loginRemember') + '</span>' +
                 '        </label>' +
-                '        <div>' +
-                '          <button type="submit" id="login-btn" class="btn btn-primary btn-block" disabled>' +
-                             t('loginBtn') + ' <i data-lucide="arrow-right"></i>' +
-                '          </button>' +
-                '          <button type="button" id="signup-btn" class="btn btn-ghost btn-block" style="margin-top: 12px; font-size: 10px;">' +
-                             t('btnSignUp') +
-                '          </button>' +
-                '          <p class="auth-note">' + t('loginNote') + '</p>' +
-                '        </div>' +
+                '        <button type="submit" id="login-btn" class="btn btn-primary btn-block" disabled>' + t('loginBtn') + '</button>' +
                 '      </form>' +
+                '      <p class="auth-alt">' + t('signUpAsk') + ' <button type="button" id="signup-btn" class="btn-link">' + t('btnSignUp') + '</button></p>' +
+                '      <p class="auth-note">' + t('loginNote') + '</p>' +
                 '    </div>' +
                 '  </div>' +
                 '</div>';
@@ -1364,17 +1370,15 @@
            ===================================================== */
         var renderName = function() {
             root.innerHTML =
-                '<div class="auth-split" style="flex-direction:column; justify-content:center; align-items:center; background: var(--bg);">' +
-                '  <div style="max-width:400px; width:100%; text-align:center; padding:var(--sp-6)">' +
-                /* Menambah ukuran logo di halaman setup nama */
-                '    <img src="./logo.png" alt="Woker Logo" class="brand-icon" style="width: 90px; height: 90px; padding: 17px; margin: 0 auto 16px;">' +
-                '    <h1 class="brand-text" style="color:var(--text); font-size:38px; margin-bottom:var(--sp-2)">WOKER</h1>' +
-                '    <h2 class="auth-title" style="margin-top:var(--sp-8)">' + t('nameTitle') + '</h2>' +
-                '    <p class="auth-sub" style="font-style:italic">' + t('nameSub') + '</p>' +
+                '<div class="auth-split name-screen">' +
+                '  <div class="auth-body">' +
+                     brandHTML() +
+                '    <h2 class="auth-title">' + t('nameTitle') + '</h2>' +
+                '    <p class="auth-sub">' + t('nameSub') + '</p>' +
                 '    <form id="name-form" class="auth-form">' +
-                '      <input id="name-input" class="code-input" style="letter-spacing:.05em;font-size:19px" type="text" required' +
+                '      <input id="name-input" class="code-input is-name" type="text" required aria-label="' + t('nameTitle') + '"' +
                 '             placeholder="' + t('namePh') + '" autocomplete="name">' +
-                '      <button type="submit" class="btn btn-primary btn-block">' + t('nameBtn') + ' <i data-lucide="check"></i></button>' +
+                '      <button type="submit" class="btn btn-primary btn-block">' + t('nameBtn') + '</button>' +
                 '    </form>' +
                 '  </div>' +
                 '</div>';
@@ -1401,37 +1405,31 @@
                 '<div class="app">' +
                 '  <header class="app-header">' +
                 '    <div class="header-inner">' +
-                '      <div class="brand">' +
-                '        <img src="./logo.png" alt="Woker Logo" class="brand-icon">' +
-                '        <h1 class="brand-text">WOKER</h1>' +
+                       brandHTML() +
+                '      <div class="tabs" role="tablist">' +
+                '        <button type="button" class="tab-btn" id="tab-btn-input" role="tab"><i data-lucide="pen-line"></i>' + t('tabWork') + '</button>' +
+                '        <button type="button" class="tab-btn" id="tab-btn-rekap" role="tab"><i data-lucide="bar-chart-3"></i>' + t('tabReport') + '</button>' +
                 '      </div>' +
-                '      <nav class="month-nav">' +
-                '        <button type="button" class="month-btn" id="prev-month"><i data-lucide="chevron-left"></i></button>' +
-                '        <div class="month-label">' +
-                '          <span class="month-name" id="month-name"></span>' +
-                '          <span class="month-year" id="month-year"></span>' +
-                '        </div>' +
-                '        <button type="button" class="month-btn" id="next-month"><i data-lucide="chevron-right"></i></button>' +
+                '      <nav class="month-nav" aria-label="Month">' +
+                '        <button type="button" class="month-btn" id="prev-month" aria-label="Previous month"><i data-lucide="chevron-left"></i></button>' +
+                '        <div class="month-label"><span class="month-name" id="month-name"></span><span class="month-year" id="month-year"></span></div>' +
+                '        <button type="button" class="month-btn" id="next-month" aria-label="Next month"><i data-lucide="chevron-right"></i></button>' +
                 '      </nav>' +
                 '      <div class="header-actions">' +
-                '        <button type="button" class="icon-btn top-action-btn" id="app-lang-toggle" style="font-size:10px; font-weight:900;">' + state.lang.toUpperCase() + '</button>' +
-                '        <button type="button" class="icon-btn top-action-btn" id="app-theme-toggle"><i data-lucide="moon"></i></button>' +
-                '        <button type="button" class="icon-btn top-action-btn logout-top" id="logout-btn-top" title="' + (state.lang==='id'?'Keluar':'Log Out') + ' (' + esc(state.userName) + ' · ' + esc(state.accessKey) + ')"><i data-lucide="log-out"></i></button>' +
+                '        <button type="button" class="icon-btn" id="app-lang-toggle" aria-label="Language">' + state.lang.toUpperCase() + '</button>' +
+                '        <button type="button" class="icon-btn" id="app-theme-toggle" data-theme-toggle aria-label="Theme"><i data-lucide="' + themeIcon() + '"></i></button>' +
+                '        <button type="button" class="icon-btn logout-top" id="logout-btn-top" aria-label="' + (state.lang==='id'?'Keluar':'Log out') + '" title="' + (state.lang==='id'?'Keluar':'Log out') + ' (' + esc(state.userName) + ' · ' + esc(state.accessKey) + ')"><i data-lucide="log-out"></i></button>' +
                 '      </div>' +
                 '    </div>' +
                 '  </header>' +
 
                 '  <main class="app-main">' +
-                '    <div class="tabs" role="tablist">' +
-                '      <button type="button" class="tab-btn" id="tab-btn-input" role="tab"><i data-lucide="pen-line"></i> ' + t('tabWork') + '</button>' +
-                '      <button type="button" class="tab-btn" id="tab-btn-rekap" role="tab"><i data-lucide="bar-chart-3"></i> ' + t('tabReport') + '</button>' +
-                '    </div>' +
 
                 '    <section id="tab-input" class="tab-panel">' +
                 '      <div class="work-grid">' +
                 '        <div class="form-col">' +
                 '          <form id="entry-form" class="card entry-form" autocomplete="off">' +
-                '            <h3 class="form-title"><i data-lucide="briefcase"></i> ' + t('formTitle') + '</h3>' +
+                '            <h3 class="form-title">' + t('formTitle') + '</h3>' +
                 '            <div class="field-row">' +
                 '              <div class="field">' +
                 '                <label class="label" for="f-client">' + t('fClient') + '</label>' +
@@ -1453,7 +1451,7 @@
                 '              </div>' +
                 '              <div class="field">' +
                 '                <label class="label" for="f-end">' + t('fEnd') + '</label>' +
-                '                <input id="f-end" type="time" class="input-optional">' +
+                '                <input id="f-end" type="time">' +
                 '                <p class="hint-optional">' + t('fEndHint') + '</p>' +
                 '              </div>' +
                 '            </div>' +
@@ -1472,14 +1470,15 @@
                 '              <textarea id="f-task" required placeholder="' + t('fTaskPh') + '"></textarea>' +
                 '            </div>' +
                 '            <div class="btn-row">' +
-                '              <button type="submit" id="submit-btn" class="btn btn-primary">' +
-                '                <i data-lucide="save"></i> ' + t('btnSave') +
-                '              </button>' +
+                '              <button type="submit" id="submit-btn" class="btn btn-primary">' + t('btnSave') + '</button>' +
                 '              <button type="button" id="import-btn" class="btn btn-ghost">' +
-                '                <i data-lucide="file-up"></i> ' + t('btnImport') +
+                '                <i data-lucide="file-up"></i>' + t('btnImport') +
                 '              </button>' +
                 '            </div>' +
-                '            <p id="form-status" class="form-status"></p>' +
+                '            <div class="form-foot">' +
+                '              <p id="form-status" class="form-status"></p>' +
+                '              <span class="kbd-hint"><kbd>Ctrl</kbd><kbd>Enter</kbd>' + t('kbdSave') + '</span>' +
+                '            </div>' +
                 '          </form>' +
                 '          <input type="file" id="import-file" accept=".xlsx,.xls,.csv" hidden>' +
                 '          <datalist id="dl-client"></datalist>' +
@@ -1491,7 +1490,7 @@
                 '          <div class="list-head">' +
                 '            <h3 class="list-title">' + t('listTitle') + '</h3>' +
                 '            <div class="list-actions">' +
-                '              <button type="button" id="finish-all-btn" class="btn-finish" hidden>' +
+                '              <button type="button" id="finish-all-btn" class="btn btn-ghost btn-sm" hidden>' +
                 '                <i data-lucide="check-check"></i>' + t('btnFinishAll') +
                 '              </button>' +
                 '              <span class="count-badge" id="entry-count">0 ' + t('itemCount') + '</span>' +
@@ -1508,7 +1507,7 @@
                 '    </section>' +
                 '  </main>' +
 
-                '  <footer class="app-footer">Woker — ' + t('appTag') + '</footer>' +
+                '  <footer class="app-footer">Woker · ' + t('appTag') + '</footer>' +
                 '</div>';
 
             bindAppEvents();
@@ -1545,6 +1544,12 @@
             $('#logout-btn-top').addEventListener('click', function () { handleLogout(); });
 
             $('#entry-form').addEventListener('submit', handleSubmit);
+            $('#entry-form').addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                    e.preventDefault();
+                    $('#entry-form').requestSubmit();
+                }
+            });
 
             $('#f-track').addEventListener('change', function () {
                 var track = $('#f-track').checked;
@@ -1596,7 +1601,7 @@
             var nameEl = $('#month-name');
             if (!nameEl) return;
             nameEl.textContent = i18n[state.lang].months[state.currentMonth];
-            $('#month-year').textContent = state.currentYear;
+            $('#month-year').textContent = ' ' + state.currentYear;
         };
 
         var updateConnectionUI = function() {
@@ -1616,50 +1621,69 @@
         };
 
         /* ---------- Entry list ---------- */
+        var pad = function(n) { return String(n).padStart(2, '0'); };
+
+        // Elapsed time of a running entry, e.g. "1h 05m"
+        var elapsedLabel = function(date, startTime) {
+            if (!date || !startTime) return '';
+            var start = new Date(date + 'T' + startTime + ':00');
+            if (isNaN(start)) return '';
+            var mins = Math.max(0, Math.floor((Date.now() - start) / 60000));
+            return Math.floor(mins / 60) + 'h ' + pad(mins % 60) + 'm';
+        };
+
         var entryCardHTML = function(entry) {
             var d = new Date(entry.date);
             var day = isNaN(d) ? '?' : d.getDate();
             var weekday = isNaN(d) ? '' : d.toLocaleDateString(state.lang === 'id' ? 'id-ID' : 'en-US', { weekday: 'short' });
             var running = !entry.endTime && !entry.noTime;
+            var hasAssoc = entry.associates && entry.associates !== '-';
 
-            var statusHTML;
+            var metaHTML;
             if (entry.noTime) {
-                statusHTML = '<span class="badge badge-time"><i data-lucide="timer-off"></i>' + t('badgeNoTime') + '</span>';
+                metaHTML = '<span class="entry-meta"><i data-lucide="timer-off"></i>' + t('badgeNoTime') + '</span>';
             } else if (running) {
-                statusHTML = '<span class="badge badge-running"><span class="run-dot"></span>' + t('badgeRun', { time: esc(entry.startTime) }) + '</span>' +
-                  '<button type="button" class="btn-finish" data-action="finish" data-id="' + esc(entry.id) + '">' +
-                  '<i data-lucide="check-circle-2"></i>' + t('btnFinish') + '</button>';
+                metaHTML = '<span class="entry-meta is-running"><span class="run-dot"></span>' + t('badgeRun', { time: esc(entry.startTime) }) +
+                  ' · <span class="js-elapsed" data-date="' + esc(entry.date) + '" data-start="' + esc(entry.startTime) + '">' + elapsedLabel(entry.date, entry.startTime) + '</span></span>';
             } else {
-                statusHTML = '<span class="badge badge-time"><i data-lucide="clock"></i>' +
+                metaHTML = '<span class="entry-meta">' +
                   t('badgeTime', { start: esc(entry.startTime), end: esc(entry.endTime), hours: esc(entry.hours) }) + '</span>';
             }
 
             return (
                 '<article class="entry-card' + (running ? ' is-running' : '') + '">' +
                 '  <div class="date-badge">' +
-                '    <span class="date-day">' + day + '</span>' +
+                '    <span class="date-day">' + pad(day) + '</span>' +
                 '    <span class="date-weekday">' + esc(weekday) + '</span>' +
                 '  </div>' +
                 '  <div class="entry-body">' +
                 '    <div class="entry-top">' +
                 '      <span class="entry-client">' + esc(entry.client) + '</span>' +
-                       statusHTML +
+                       metaHTML +
                 '    </div>' +
                      (entry.jobTitle ? '<p class="entry-job">' + esc(entry.jobTitle) + '</p>' : '') +
                 '    <p class="entry-task">' + esc(entry.task) + '</p>' +
-                '    <p class="entry-assoc"><i data-lucide="users"></i>Associates: ' + esc(entry.associates) + '</p>' +
+                     (hasAssoc ? '<p class="entry-assoc"><i data-lucide="users"></i>' + esc(entry.associates) + '</p>' : '') +
+                     (running ? '<div class="entry-running-row"><button type="button" class="btn btn-ghost btn-sm" data-action="finish" data-id="' + esc(entry.id) + '"><i data-lucide="check"></i>' + t('btnFinish') + '</button></div>' : '') +
                 '  </div>' +
                 '  <div class="entry-actions">' +
-                '    <button type="button" class="icon-btn edit-btn" data-action="edit" data-id="' + esc(entry.id) + '">' +
+                '    <button type="button" class="icon-btn edit-btn" data-action="edit" data-id="' + esc(entry.id) + '" aria-label="Edit">' +
                 '      <i data-lucide="pencil-line"></i>' +
                 '    </button>' +
-                '    <button type="button" class="icon-btn delete-btn" data-action="delete" data-id="' + esc(entry.id) + '">' +
+                '    <button type="button" class="icon-btn delete-btn" data-action="delete" data-id="' + esc(entry.id) + '" aria-label="Delete">' +
                 '      <i data-lucide="trash-2"></i>' +
                 '    </button>' +
                 '  </div>' +
                 '</article>'
             );
         };
+
+        // Keep running timers current without re-rendering the list
+        setInterval(function () {
+            document.querySelectorAll('.js-elapsed').forEach(function (el) {
+                el.textContent = elapsedLabel(el.dataset.date, el.dataset.start);
+            });
+        }, 30000);
 
         var renderEntryList = function() {
             var listEl = $('#entry-list');
@@ -1705,22 +1729,41 @@
             var clientCount = new Set(filtered.map(function (e) { return e.client; })).size;
             var runningCount = filtered.filter(function (e) { return !e.endTime && !e.noTime; }).length;
 
+            var groups = getGroupedEntries(filtered).map(function (g) {
+                return { name: g[0], hours: getTotalHours(g[1]) };
+            }).sort(function (x, y) { return y.hours - x.hours; });
+            var maxHours = groups.length ? Math.max(groups[0].hours, 0.01) : 1;
+            var topGroups = groups.slice(0, 6);
+
+            var metaParts = [
+                i18n[state.lang].months[state.currentMonth] + ' ' + state.currentYear,
+                filtered.length + ' ' + t('activities').toLowerCase(),
+                clientCount + ' ' + t('clients').toLowerCase()
+            ];
+            if (runningCount > 0) metaParts.push('<span class="is-live">' + runningCount + ' ' + t('running').toLowerCase() + '</span>');
+
             hero.innerHTML =
-                '<div class="report-hero">' +
-                '  <div class="hero-main">' +
-                '    <p class="hero-label">' + t('totalHours') + '</p>' +
-                '    <div class="hero-hours">' + total.toFixed(1) + '<span>h</span></div>' +
-                '    <p class="hero-month">' + i18n[state.lang].months[state.currentMonth] + ' ' + state.currentYear + '</p>' +
-                '    <div class="hero-stats">' +
-                '      <span class="stat-chip"><i data-lucide="list-checks"></i>' + filtered.length + ' ' + t('activities') + '</span>' +
-                '      <span class="stat-chip"><i data-lucide="building-2"></i>' + clientCount + ' ' + t('clients') + '</span>' +
-                       (runningCount > 0 ? '<span class="stat-chip"><i data-lucide="timer"></i>' + runningCount + ' ' + t('running') + '</span>' : '') +
-                '    </div>' +
+                '<div class="report-summary">' +
+                '  <div class="card summary-total">' +
+                '    <p class="summary-label">' + t('totalHours') + '</p>' +
+                '    <div class="summary-figure">' + total.toFixed(1) + '<span>h</span></div>' +
+                '    <p class="summary-meta">' + metaParts.join(' · ') + '</p>' +
+                '    <button type="button" id="export-btn" class="btn btn-primary"' + (filtered.length === 0 ? ' disabled' : '') + '>' +
+                '      <i data-lucide="download"></i>' + t('exportBtn') +
+                '    </button>' +
                 '  </div>' +
-                '  <button type="button" id="export-btn" class="btn btn-export"' + (filtered.length === 0 ? ' disabled' : '') + '>' +
-                '    <i data-lucide="download"></i> ' + t('exportBtn') +
-                '  </button>' +
-                '  <div class="hero-glow-rep"></div>' +
+                (groups.length ?
+                '  <div class="card summary-clients">' +
+                '    <p class="summary-label">' + t('byClient') + '</p>' +
+                '    <ol class="client-bars">' +
+                       topGroups.map(function (g) {
+                           return '<li><div class="client-bar-head"><span class="client-bar-name">' + esc(g.name) + '</span>' +
+                               '<span class="client-bar-hours">' + g.hours.toFixed(1) + 'h</span></div>' +
+                               '<div class="client-bar-track"><div class="client-bar-fill" style="width:' + Math.max(2, (g.hours / maxHours) * 100).toFixed(1) + '%"></div></div></li>';
+                       }).join('') +
+                '    </ol>' +
+                     (groups.length > topGroups.length ? '<p class="client-bars-more">' + t('moreClients', { count: groups.length - topGroups.length }) + '</p>' : '') +
+                '  </div>' : '') +
                 '</div>';
 
             if (filtered.length === 0) {
@@ -1743,7 +1786,7 @@
                 rows +=
                     '<tr class="client-row">' +
                     '  <td colspan="5">' + esc(clientName) + '</td>' +
-                    '  <td class="num client-total">&Sigma; ' + clientTotal.toFixed(1) + 'h</td>' +
+                    '  <td class="num client-total">' + clientTotal.toFixed(1) + 'h</td>' +
                     '</tr>';
 
                 clientTasks.forEach(function (e) {
@@ -1757,8 +1800,10 @@
                         '    <div class="cell-times">' + t('badgeNoTime') + '</div>';
                     } else {
                         timeCell =
-                        '    <div class="cell-hours' + (!e.endTime ? ' running' : '') + '">' + hours.toFixed(1) + 'h</div>' +
-                        '    <div class="cell-times">' + (e.endTime ? esc(e.startTime) + ' – ' + esc(e.endTime) : (state.lang==='id'?'Mulai: ':'Start: ') + esc(e.startTime)) + '</div>';
+                        (e.endTime
+                            ? '    <div class="cell-hours">' + hours.toFixed(1) + 'h</div>'
+                            : '    <div class="cell-hours running js-elapsed" data-date="' + esc(e.date) + '" data-start="' + esc(e.startTime) + '">' + elapsedLabel(e.date, e.startTime) + '</div>') +
+                        '    <div class="cell-times">' + (e.endTime ? esc(e.startTime) + ' – ' + esc(e.endTime) : t('since', { time: esc(e.startTime) })) + '</div>';
                     }
                     rows +=
                         '<tr class="data-row">' +
@@ -1818,10 +1863,10 @@
             var clientCount = new Set(filtered.map(function (e) { return e.client; })).size;
             var runningCount = filtered.filter(function (e) { return !e.endTime && !e.noTime; }).length;
             el.innerHTML =
-                '<div class="glance-item"><span class="glance-num is-accent">' + total.toFixed(1) + '<small>h</small></span><span class="glance-label">' + t('totalHours') + '</span></div>' +
-                '<div class="glance-item"><span class="glance-num">' + filtered.length + '</span><span class="glance-label">' + t('activities') + '</span></div>' +
-                '<div class="glance-item"><span class="glance-num">' + clientCount + '</span><span class="glance-label">' + t('clients') + '</span></div>' +
-                '<div class="glance-item"><span class="glance-num' + (runningCount > 0 ? ' is-warning' : '') + '">' + runningCount + '</span><span class="glance-label">' + t('running') + '</span></div>';
+                '<div class="glance-item"><span class="glance-label">' + t('totalHours') + '</span><span class="glance-num">' + total.toFixed(1) + '<small>h</small></span></div>' +
+                '<div class="glance-item"><span class="glance-label">' + t('activities') + '</span><span class="glance-num">' + filtered.length + '</span></div>' +
+                '<div class="glance-item"><span class="glance-label">' + t('clients') + '</span><span class="glance-num">' + clientCount + '</span></div>' +
+                '<div class="glance-item"><span class="glance-label">' + t('running') + '</span><span class="glance-num' + (runningCount > 0 ? ' is-live' : '') + '">' + runningCount + '</span></div>';
         };
 
         var refreshDynamic = function() {
@@ -1840,8 +1885,8 @@
             if (!btn) return;
             btn.disabled = on;
             btn.innerHTML = on
-                ? '<span class="spinner"></span> ' + t('btnSaving')
-                : '<i data-lucide="save"></i> ' + t('btnSave');
+                ? '<span class="spinner"></span>' + t('btnSaving')
+                : t('btnSave');
             refreshIcons();
         };
 
@@ -1912,7 +1957,7 @@
                 '  </div>' +
                 '  <div class="field">' +
                 '    <label class="label">' + t('fEnd') + '</label>' +
-                '    <input id="fm-end" type="time" class="input-optional" value="' + getCurrentTime() + '">' +
+                '    <input id="fm-end" type="time" value="' + getCurrentTime() + '">' +
                 '  </div>' +
                 '  <p class="modal-hint">' + t('modalHint') + '</p>' +
                 '</div>' +
@@ -2039,7 +2084,7 @@
                 '  </label>' +
                 '  <div class="field-row" id="me-time-row"' + (entry.noTime ? ' hidden' : '') + '>' +
                 '    <div class="field"><label class="label">' + t('fStart') + '</label><input id="me-start" type="time" value="' + esc(entry.startTime) + '"></div>' +
-                '    <div class="field"><label class="label">' + t('fEnd') + '</label><input id="me-end" type="time" class="' + (!entry.endTime ? 'input-optional' : '') + '" value="' + esc(entry.endTime || '') + '"></div>' +
+                '    <div class="field"><label class="label">' + t('fEnd') + '</label><input id="me-end" type="time" value="' + esc(entry.endTime || '') + '"></div>' +
                 '  </div>' +
                 '  <div class="field">' +
                 '    <label class="label">' + t('fJob') + '</label>' +
@@ -2297,7 +2342,7 @@
             var busy = false;
             var updateCount = function () {
                 var n = overlay.querySelectorAll('.import-include:checked').length;
-                importBtn.innerHTML = '<i data-lucide="file-up"></i> ' + t('importConfirm', { count: n });
+                importBtn.innerHTML = t('importConfirm', { count: n });
                 importBtn.disabled = n === 0;
                 refreshIcons();
             };
@@ -2342,7 +2387,7 @@
 
                 busy = true;
                 importBtn.disabled = true;
-                importBtn.innerHTML = '<span class="spinner"></span> ' + t('importing');
+                importBtn.innerHTML = '<span class="spinner"></span>' + t('importing');
 
                 var fs = window.FirebaseServices;
                 var colRef = fs.collection(fs.db, 'artifacts', fs.appId, 'public', 'data', safeCollectionKey(state.accessKey));
@@ -2527,6 +2572,7 @@
             renderApp();
         };
 
+        applyThemeChrome();
         render();
         bootFirebase();
     })();
