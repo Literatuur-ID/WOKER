@@ -986,11 +986,24 @@
             .app.is-work .hint-optional { display: none; }
         }
 
+        /* ---------- Static privacy footer: shown on the login screens, hidden inside the app ---------- */
+        .site-foot { padding: var(--sp-4) max(16px, env(safe-area-inset-left, 0px)) calc(var(--sp-4) + env(safe-area-inset-bottom, 0px)); text-align: center; font-size: 12px; line-height: 16px; color: var(--text-3); }
+        .site-foot p { margin: 0 0 4px; }
+        .site-foot a { color: var(--text-2); }
+        body.in-app .site-foot { display: none; }
+        .settings-privacy { display: inline-block; margin: var(--sp-4) 0 0 var(--sp-4); font-size: 13px; }
+
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     </style>
 </head>
 <body>
     <div id="root"></div>
+
+    <!-- Plain link to the privacy policy, readable without JavaScript (required for Google sign-in branding) -->
+    <footer class="site-foot">
+        <p>Woker: a timesheet app for logging work by client and downloading monthly Excel timesheets.</p>
+        <p><a href="privacy.html">Privacy Policy</a> · <a href="privacy.html#id">Kebijakan Privasi</a></p>
+    </footer>
 
     <!-- Firebase bootstrap -->
     <script type="module">
@@ -1140,6 +1153,7 @@
                 importDup: "Kemungkinan duplikat",
                 importInvalid: "Entri yang ditandai merah belum lengkap (Klien, Tanggal, dan Pekerjaan/Detail wajib diisi). Perbaiki atau hapus centangnya.",
                 assocPh: "Pilih associates",
+                privacyLink: "Kebijakan privasi",
                 createTitle: "Buat akun",
                 emailPh: "nama@kantor.com",
                 ssoGoogle: "Lanjutkan dengan Google",
@@ -1303,6 +1317,7 @@
                 importDup: "Possible duplicate",
                 importInvalid: "Entries marked red are incomplete (Client, Date, and Job/Task are required). Fix or untick them.",
                 assocPh: "Search associates",
+                privacyLink: "Privacy policy",
                 createTitle: "Create account",
                 emailPh: "name@company.com",
                 ssoGoogle: "Continue with Google",
@@ -3059,6 +3074,7 @@
                 '  <p class="modal-hint">' + t('setNote') + '</p>' +
                 '</div>' +
                 '<button type="button" class="btn-link" id="open-migrate">' + t('migrateLink') + '</button>' +
+                '<a class="btn-link settings-privacy" href="privacy.html' + (state.lang === 'id' ? '#id' : '') + '" target="_blank" rel="noopener">' + t('privacyLink') + '</a>' +
                 '<p class="label shortcut-title">' + t('shortcuts') + '</p>' +
                 '<ul class="shortcut-list">' +
                      sc(['N'], t('scNew')) + sc(['/'], t('scSearch')) + sc(['←', '→'], t('scMonth')) +
@@ -3733,6 +3749,7 @@
            Router + init
            ===================================================== */
         var render = function() {
+            document.body.classList.toggle('in-app', !!(state.authResolved && state.isLoggedIn));
             if (!state.authResolved) { renderSplash(); return; }
             if (!state.isLoggedIn) { renderLogin(); return; }
             if (!state.userName) { renderName(); return; }
