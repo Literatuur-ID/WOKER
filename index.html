@@ -870,6 +870,55 @@
         }
         .toast-action:hover { background: rgba(255, 255, 255, 0.2); }
 
+        /* ---------- Report table that fits the screen ---------- */
+        .report-table { min-width: 0; table-layout: fixed; }
+        .report-table .col-date { width: 72px; }
+        .report-table .col-client { width: 15%; }
+        .report-table .col-job { width: 17%; }
+        .report-table .col-assoc { width: 15%; }
+        .report-table .col-time { width: 128px; }
+        .report-table td { overflow-wrap: anywhere; }
+        .cell-client, .cell-assoc, .cell-job { max-width: none; white-space: normal; overflow: visible; text-overflow: clip; }
+        .cell-assoc .lucide { display: none; }
+        .cell-empty { color: var(--text-3); }
+        /* Narrower screens: the client is already the group heading, so its column goes */
+        @media (max-width: 1100px) {
+            .report-table th.col-client { width: 0; padding: 0; font-size: 0; }
+            .report-table td.cell-client { padding: 0; font-size: 0; overflow: hidden; }
+        }
+        /* Phones: each entry becomes a stacked row, no sideways scrolling */
+        @media (max-width: 767px) {
+            .report-table, .report-table tbody, .report-table tr, .report-table td { display: block; width: 100%; }
+            .report-table thead { display: none; }
+            .report-table .client-row {
+                display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3);
+                padding: var(--sp-4) var(--sp-4) var(--sp-2);
+                border-bottom: 1px solid var(--line-strong);
+            }
+            .report-table .client-row td { display: block; width: auto; padding: 0; border: none; }
+            .report-table .data-row {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                grid-template-areas: "date time" "job time" "task task" "assoc assoc";
+                column-gap: var(--sp-3);
+                padding: var(--sp-3) var(--sp-4);
+                border-bottom: 1px solid var(--line);
+            }
+            .report-table .data-row td { padding: 0; border: none; }
+            .report-table td.cell-client { display: none; }
+            .report-table .data-row:hover td { background: none; }
+            .report-table .cell-date { grid-area: date; font-size: 12px; }
+            .report-table .cell-job { grid-area: job; font-weight: 500; }
+            .report-table .cell-task { grid-area: task; max-width: none; margin-top: var(--sp-1); }
+            .report-table .cell-assoc { grid-area: assoc; display: flex; align-items: center; gap: 6px; margin-top: var(--sp-2); font-size: 12px; }
+            .report-table .cell-assoc .lucide { display: block; width: 14px; height: 14px; }
+            .report-table .cell-assoc:has(.cell-empty) { display: none; }
+            .report-table .cell-time { grid-area: time; }
+        }
+
+        /* ---------- Client and Job title lists ---------- */
+        .combo { position: relative; }
+
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     </style>
 </head>
@@ -1674,6 +1723,111 @@
         /* =====================================================
            Screen: Main app
            ===================================================== */
+        /* ---------- Saved lists for Client and Job title ---------- */
+        var kindKey = function(kind) { return 'woker_hidden_' + kind + '_' + safeCollectionKey(state.accessKey || 'anon'); };
+        var hiddenOf = function(kind) {
+            try { return JSON.parse(lsGet(kindKey(kind)) || '[]'); } catch (e) { return []; }
+        };
+        var setHiddenOf = function(kind, value, hide) {
+            var low = String(value || '').toLowerCase();
+            if (!low) return;
+            var list = hiddenOf(kind).filter(function (n) { return n.toLowerCase() !== low; });
+            if (hide) list.push(value);
+            lsSet(kindKey(kind), JSON.stringify(list));
+        };
+        // Values used before, most used first, minus the ones removed from the list
+        var valueRoster = function(kind) {
+            var field = kind === 'client' ? 'client' : 'jobTitle';
+            var count = {}, display = {}, hidden = {};
+            hiddenOf(kind).forEach(function (n) { hidden[n.toLowerCase()] = true; });
+            allEntries().forEach(function (e) {
+                var v = String(e[field] || '').trim();
+                if (!v || v === '-') return;
+                var k = v.toLowerCase();
+                count[k] = (count[k] || 0) + 1;
+                if (!display[k]) display[k] = v;
+            });
+            return Object.keys(display).filter(function (k) { return !hidden[k]; }).sort(function (a, b) {
+                return count[b] - count[a] || display[a].localeCompare(display[b]);
+            }).map(function (k) { return display[k]; });
+        };
+        var comboHTML = function(id, placeholder, value) {
+            return '<div class="combo" data-combo="' + id + '">' +
+                '<input id="' + id + '" type="text" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list"' +
+                (placeholder ? ' placeholder="' + placeholder + '"' : '') + (value ? ' value="' + esc(value) + '"' : '') + '>' +
+                '<ul class="assoc-menu" role="listbox" hidden></ul></div>';
+        };
+        var mountCombo = function(wrap, kind) {
+            var input = wrap.querySelector('input');
+            var menu = wrap.querySelector('.assoc-menu');
+            var options = [], active = -1, filtering = false, inMenu = false;
+            var close = function () { menu.hidden = true; input.setAttribute('aria-expanded', 'false'); };
+            var render = function () {
+                var q = filtering ? input.value.trim().toLowerCase() : '';
+                options = valueRoster(kind).filter(function (n) { return !q || n.toLowerCase().indexOf(q) >= 0; });
+                if (!options.length) { close(); return; }
+                if (active >= options.length) active = options.length - 1;
+                menu.innerHTML = options.map(function (o, i) {
+                    return '<li role="option" class="' + (i === active ? 'is-active' : '') + '">' +
+                        '<button type="button" tabindex="-1" class="assoc-opt" data-i="' + i + '">' + esc(o) + '</button>' +
+                        '<button type="button" tabindex="-1" class="assoc-del" data-del="' + i + '" aria-label="' + esc(t('assocRemove', { name: o })) + '" title="' + esc(t('assocRemove', { name: o })) + '"><i data-lucide="x"></i></button>' +
+                        '</li>';
+                }).join('');
+                refreshIcons();
+                menu.hidden = false;
+                input.setAttribute('aria-expanded', 'true');
+                var act = menu.querySelector('li.is-active');
+                if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest' });
+            };
+            input.addEventListener('focus', function () { filtering = false; active = -1; render(); });
+            input.addEventListener('input', function () { filtering = true; active = -1; render(); });
+            input.addEventListener('blur', function () {
+                setTimeout(function () { if (document.activeElement !== input && !inMenu) close(); }, 200);
+            });
+            input.addEventListener('keydown', function (e) {
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    if (menu.hidden) render();
+                    if (options.length) { active = (active + 1) % options.length; render(); }
+                } else if (e.key === 'ArrowUp' && !menu.hidden && options.length) {
+                    e.preventDefault(); active = active <= 0 ? options.length - 1 : active - 1; render();
+                } else if (e.key === 'Enter' && !(e.ctrlKey || e.metaKey) && !menu.hidden && active >= 0) {
+                    e.preventDefault(); input.value = options[active]; close();
+                } else if (e.key === 'Escape' && !menu.hidden) {
+                    e.stopPropagation(); close();
+                } else if (e.key === 'Tab') {
+                    close();
+                }
+            });
+            menu.addEventListener('pointerdown', function () { inMenu = true; });
+            menu.addEventListener('mousedown', function (e) { e.preventDefault(); });
+            menu.addEventListener('click', function (e) {
+                inMenu = false;
+                var del = e.target.closest('[data-del]');
+                var opt = e.target.closest('[data-i]');
+                if (del) {
+                    var v = options[parseInt(del.dataset.del, 10)];
+                    if (!v) return;
+                    setHiddenOf(kind, v, true);
+                    render();
+                    showToast(t('assocRemoved', { name: v }), 'list-x', {
+                        label: t('undo'),
+                        fn: function () { setHiddenOf(kind, v, false); if (!menu.hidden) render(); }
+                    });
+                    input.focus();
+                } else if (opt) {
+                    input.value = options[parseInt(opt.dataset.i, 10)];
+                    close();
+                    input.focus();
+                }
+            });
+            document.addEventListener('pointerdown', function (e) { if (!wrap.contains(e.target)) inMenu = false; });
+        };
+
+        /* Mac shows the Command key in shortcut hints; Cmd+Enter and Ctrl+Enter both save */
+        var isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+        var modKey = isMac ? '⌘' : 'Ctrl';
+
         /* ---------- Associates picker: saved names as removable tags ---------- */
         var pickers = {};
         var pickerHTML = function(id) {
@@ -1852,7 +2006,7 @@
                 '            <div class="field-row">' +
                 '              <div class="field">' +
                 '                <label class="label" for="f-client">' + t('fClient') + '</label>' +
-                '                <input id="f-client" type="text" required list="dl-client" placeholder="' + t('fClientPh') + '">' +
+                                 comboHTML('f-client', t('fClientPh')) +
                 '              </div>' +
                 '              <div class="field">' +
                 '                <label class="label" for="f-date">' + t('fDate') + '</label>' +
@@ -1881,7 +2035,7 @@
                 '              </div>' +
                 '              <div class="field">' +
                 '                <label class="label" for="f-job">' + t('fJob') + '</label>' +
-                '                <input id="f-job" type="text" required list="dl-job" placeholder="' + t('fJobPh') + '">' +
+                                 comboHTML('f-job', t('fJobPh')) +
                 '              </div>' +
                 '            </div>' +
                 '            <div class="field">' +
@@ -1896,7 +2050,7 @@
                 '            </div>' +
                 '            <div class="form-foot">' +
                 '              <p id="form-status" class="form-status"></p>' +
-                '              <span class="kbd-hint"><kbd>Ctrl</kbd><kbd>Enter</kbd>' + t('kbdSave') + '</span>' +
+                '              <span class="kbd-hint"><kbd>' + modKey + '</kbd><kbd>Enter</kbd>' + t('kbdSave') + '</span>' +
                 '            </div>' +
                 '          </form>' +
                 '          <input type="file" id="import-file" accept=".xlsx,.xls,.csv" hidden>' +
@@ -1984,6 +2138,10 @@
             $('#f-end').addEventListener('input', updateSubmitLabel);
             $('#f-start').addEventListener('input', function () { state.startTouched = true; });
             pickers['f-assoc'] = mountPicker($('[data-picker="f-assoc"]'), '');
+            $('#f-client').required = true;
+            $('#f-job').required = true;
+            mountCombo($('[data-combo="f-client"]'), 'client');
+            mountCombo($('[data-combo="f-job"]'), 'job');
 
             $('#settings-btn').addEventListener('click', openSettings);
 
@@ -2287,7 +2445,7 @@
 
                 rows +=
                     '<tr class="client-row">' +
-                    '  <td colspan="5">' + esc(clientName) + '</td>' +
+                    '  <td colspan="5" class="client-name">' + esc(clientName) + '</td>' +
                     '  <td class="num client-total">' + fmtH(clientTotal) + 'h</td>' +
                     '</tr>';
 
@@ -2313,8 +2471,8 @@
                         '  <td class="cell-client">' + esc(e.client) + '</td>' +
                         '  <td class="cell-job">' + esc(e.jobTitle || '-') + '</td>' +
                         '  <td class="cell-task">' + esc(e.task) + '</td>' +
-                        '  <td class="cell-assoc">' + esc(e.associates) + '</td>' +
-                        '  <td class="num">' + timeCell + '</td>' +
+                        '  <td class="cell-assoc">' + (e.associates && e.associates !== '-' ? '<i data-lucide="users"></i>' + esc(e.associates) : '<span class="cell-empty">-</span>') + '</td>' +
+                        '  <td class="num cell-time">' + timeCell + '</td>' +
                         '</tr>';
                 });
             });
@@ -2323,7 +2481,7 @@
                 '<div class="table-scroll">' +
                 '  <table class="report-table">' +
                 '    <thead><tr>' +
-                '      <th>' + t('thDate') + '</th><th>' + t('thClient') + '</th><th>' + t('thJob') + '</th><th>' + t('thTask') + '</th><th>' + t('thAssoc') + '</th><th class="num">' + t('thTime') + '</th>' +
+                '      <th class="col-date">' + t('thDate') + '</th><th class="col-client">' + t('thClient') + '</th><th class="col-job">' + t('thJob') + '</th><th class="col-task">' + t('thTask') + '</th><th class="col-assoc">' + t('thAssoc') + '</th><th class="num col-time">' + t('thTime') + '</th>' +
                 '    </tr></thead>' +
                 '    <tbody>' + rows + '</tbody>' +
                 '  </table>' +
@@ -2424,6 +2582,8 @@
                 createdAt: new Date().toISOString()
             };
 
+            setHiddenOf('client', newEntry.client, false);
+            setHiddenOf('job', newEntry.jobTitle, false);
             setSubmitting(true);
             var fs = window.FirebaseServices;
             try {
@@ -2529,7 +2689,7 @@
                 '<p class="label shortcut-title">' + t('shortcuts') + '</p>' +
                 '<ul class="shortcut-list">' +
                      sc(['N'], t('scNew')) + sc(['/'], t('scSearch')) + sc(['←', '→'], t('scMonth')) +
-                     sc(['Ctrl', 'Enter'], t('scSave')) + sc(['?'], t('scHelp')) +
+                     sc([modKey, 'Enter'], t('scSave')) + sc(['?'], t('scHelp')) +
                 '</ul>' +
                 '<div class="modal-actions">' +
                 '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
@@ -2699,8 +2859,8 @@
                 '<h4 class="modal-title">' + t('modalEdit') + '</h4>' +
                 '<div class="modal-fields">' +
                 '  <div class="field">' +
-                '    <label class="label">' + t('fClient') + '</label>' +
-                '    <input id="me-client" type="text" list="dl-client" value="' + esc(entry.client) + '">' +
+                '    <label class="label" for="me-client">' + t('fClient') + '</label>' +
+                     comboHTML('me-client', '', entry.client) +
                 '  </div>' +
                 '  <div class="field-row">' +
                 '    <div class="field"><label class="label">' + t('fDate') + '</label><input id="me-date" type="date" value="' + esc(entry.date) + '"></div>' +
@@ -2715,8 +2875,8 @@
                 '    <div class="field"><label class="label">' + t('fEnd') + '</label><input id="me-end" type="time" value="' + esc(entry.endTime || '') + '"></div>' +
                 '  </div>' +
                 '  <div class="field">' +
-                '    <label class="label">' + t('fJob') + '</label>' +
-                '    <input id="me-job" type="text" list="dl-job" value="' + esc(entry.jobTitle || '') + '">' +
+                '    <label class="label" for="me-job">' + t('fJob') + '</label>' +
+                     comboHTML('me-job', '', entry.jobTitle || '') +
                 '  </div>' +
                 '  <div class="field">' +
                 '    <label class="label">' + t('fTask') + '</label>' +
@@ -2730,6 +2890,8 @@
             );
 
             var assocPicker = mountPicker(overlay.querySelector('[data-picker="me-assoc"]'), entry.associates);
+            mountCombo(overlay.querySelector('[data-combo="me-client"]'), 'client');
+            mountCombo(overlay.querySelector('[data-combo="me-job"]'), 'job');
             overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
             overlay.querySelector('#me-track').addEventListener('change', function () {
                 overlay.querySelector('#me-time-row').hidden = !overlay.querySelector('#me-track').checked;
