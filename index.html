@@ -919,6 +919,36 @@
         /* ---------- Client and Job title lists ---------- */
         .combo { position: relative; }
 
+        /* ---------- Month and year picker ---------- */
+        .month-nav { position: relative; }
+        button.month-label {
+            height: 32px; padding: 0 var(--sp-2);
+            background: none; border: none; border-radius: var(--r-sm); cursor: pointer;
+            font-family: var(--font); transition: background-color var(--t-fast) var(--ease);
+        }
+        button.month-label:hover, button.month-label[aria-expanded="true"] { background: var(--raised); }
+        .month-pop {
+            position: absolute; top: calc(100% + 8px); right: 0; z-index: 60;
+            width: 264px; padding: var(--sp-3);
+            background: var(--card); border: 1px solid var(--line-strong); border-radius: var(--r-lg);
+            box-shadow: var(--shadow-float);
+        }
+        .mp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-2); }
+        .mp-year { font-size: 15px; font-weight: 500; color: var(--text); }
+        .mp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-1); }
+        .mp-month {
+            position: relative; height: 40px;
+            background: none; border: 1px solid transparent; border-radius: var(--r-sm); cursor: pointer;
+            font-size: 14px; color: var(--text);
+            transition: background-color var(--t-fast) var(--ease);
+        }
+        .mp-month:hover { background: var(--raised); }
+        .mp-month.is-today { border-color: var(--line-strong); }
+        .mp-month.is-selected { background: var(--brand); color: var(--on-brand); border-color: transparent; }
+        .mp-dot { position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--accent); }
+        .mp-month.is-selected .mp-dot { background: var(--on-brand); }
+        .mp-today { width: 100%; margin-top: var(--sp-3); }
+
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     </style>
 </head>
@@ -1070,6 +1100,7 @@
                 importDup: "Kemungkinan duplikat",
                 importInvalid: "Entri yang ditandai merah belum lengkap (Klien, Tanggal, dan Pekerjaan/Detail wajib diisi). Perbaiki atau hapus centangnya.",
                 assocPh: "Ketik nama",
+                thisMonth: "Bulan ini",
                 assocRemove: "Hapus “{name}” dari daftar",
                 assocRemoved: "“{name}” dihapus dari daftar",
                 activityOne: "aktivitas",
@@ -1199,6 +1230,7 @@
                 importDup: "Possible duplicate",
                 importInvalid: "Entries marked red are incomplete (Client, Date, and Job/Task are required). Fix or untick them.",
                 assocPh: "Type a name",
+                thisMonth: "This month",
                 assocRemove: "Remove “{name}” from the list",
                 assocRemoved: "Removed “{name}” from the list",
                 activityOne: "activity",
@@ -1965,6 +1997,72 @@
             };
         };
 
+        /* ---------- Month and year picker ---------- */
+        var pickerYear = null;
+        var closeMonthPicker = function() {
+            var pop = $('#month-pop');
+            if (!pop || pop.hidden) return;
+            pop.hidden = true;
+            $('#month-label').setAttribute('aria-expanded', 'false');
+        };
+        var goToMonth = function(m, y) {
+            state.currentMonth = m;
+            state.currentYear = y;
+            updateMonthLabel();
+            refreshDynamic();
+        };
+        var renderMonthPicker = function() {
+            var pop = $('#month-pop');
+            var now = new Date();
+            var withData = {};
+            allEntries().forEach(function (e) {
+                var d = new Date(e.date);
+                if (!isNaN(d) && d.getFullYear() === pickerYear) withData[d.getMonth()] = true;
+            });
+            var locale = state.lang === 'id' ? 'id-ID' : 'en-US';
+            pop.innerHTML =
+                '<div class="mp-head">' +
+                '  <button type="button" class="month-btn" data-mp-year="-1" aria-label="Previous year"><i data-lucide="chevron-left"></i></button>' +
+                '  <span class="mp-year mono">' + pickerYear + '</span>' +
+                '  <button type="button" class="month-btn" data-mp-year="1" aria-label="Next year"><i data-lucide="chevron-right"></i></button>' +
+                '</div>' +
+                '<div class="mp-grid">' +
+                    i18n[state.lang].months.map(function (name, m) {
+                        var cls = 'mp-month';
+                        if (m === state.currentMonth && pickerYear === state.currentYear) cls += ' is-selected';
+                        if (m === now.getMonth() && pickerYear === now.getFullYear()) cls += ' is-today';
+                        var short = new Date(2000, m, 1).toLocaleDateString(locale, { month: 'short' });
+                        return '<button type="button" class="' + cls + '" data-mp-month="' + m + '" aria-label="' + name + ' ' + pickerYear + '">' +
+                            esc(short) + (withData[m] ? '<span class="mp-dot" aria-hidden="true"></span>' : '') + '</button>';
+                    }).join('') +
+                '</div>' +
+                '<button type="button" class="btn btn-ghost btn-sm mp-today" data-mp-today>' + t('thisMonth') + '</button>';
+            refreshIcons();
+        };
+        var openMonthPicker = function() {
+            pickerYear = state.currentYear;
+            renderMonthPicker();
+            var pop = $('#month-pop');
+            pop.hidden = false;
+            $('#month-label').setAttribute('aria-expanded', 'true');
+            var sel = pop.querySelector('.is-selected');
+            if (sel) sel.focus();
+        };
+        document.addEventListener('click', function (e) {
+            var pop = $('#month-pop');
+            if (!pop || pop.hidden) return;
+            if (!pop.contains(e.target)) { closeMonthPicker(); return; }
+            var yr = e.target.closest('[data-mp-year]');
+            var mo = e.target.closest('[data-mp-month]');
+            if (yr) { pickerYear += parseInt(yr.dataset.mpYear, 10); renderMonthPicker(); }
+            else if (mo) { goToMonth(parseInt(mo.dataset.mpMonth, 10), pickerYear); closeMonthPicker(); $('#month-label').focus(); }
+            else if (e.target.closest('[data-mp-today]')) { var n = new Date(); goToMonth(n.getMonth(), n.getFullYear()); closeMonthPicker(); }
+        });
+        document.addEventListener('keydown', function (e) {
+            var pop = $('#month-pop');
+            if (e.key === 'Escape' && pop && !pop.hidden) { closeMonthPicker(); $('#month-label').focus(); }
+        });
+
         var updateSubmitLabel = function() {
             var btn = $('#submit-btn');
             if (!btn || state.isSubmitting) return;
@@ -1984,7 +2082,8 @@
                 '      </div>' +
                 '      <nav class="month-nav" aria-label="Month">' +
                 '        <button type="button" class="month-btn" id="prev-month" aria-label="Previous month"><i data-lucide="chevron-left"></i></button>' +
-                '        <div class="month-label"><span class="month-name" id="month-name"></span><span class="month-year" id="month-year"></span></div>' +
+                '        <button type="button" class="month-label" id="month-label" aria-haspopup="dialog" aria-expanded="false"><span class="month-name" id="month-name"></span><span class="month-year" id="month-year"></span></button>' +
+                '        <div class="month-pop" id="month-pop" role="dialog" aria-label="Month" hidden></div>' +
                 '        <button type="button" class="month-btn" id="next-month" aria-label="Next month"><i data-lucide="chevron-right"></i></button>' +
                 '      </nav>' +
                 '      <div class="header-actions">' +
@@ -2144,6 +2243,10 @@
             mountCombo($('[data-combo="f-job"]'), 'job');
 
             $('#settings-btn').addEventListener('click', openSettings);
+            $('#month-label').addEventListener('click', function (e) {
+                e.stopPropagation();
+                if ($('#month-pop').hidden) openMonthPicker(); else closeMonthPicker();
+            });
 
             $('#history-search').addEventListener('input', function (e) {
                 state.query = e.target.value.trim();
@@ -2714,6 +2817,7 @@
         document.addEventListener('keydown', function (e) {
             if (e.ctrlKey || e.metaKey || e.altKey) return;
             if (!$('#entry-form') || document.querySelector('.modal-overlay')) return;
+            if ($('#month-pop') && !$('#month-pop').hidden) return;
             var tag = (e.target.tagName || '').toLowerCase();
             if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
             if (e.key === 'n' || e.key === 'N') {
