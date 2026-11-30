@@ -821,9 +821,24 @@
             background: var(--card); border: 1px solid var(--line-strong); border-radius: var(--r-md);
             box-shadow: var(--shadow-float);
         }
-        .assoc-menu li { padding: 6px 10px; border-radius: var(--r-xs); font-size: 14px; line-height: 20px; color: var(--text); cursor: pointer; }
+        .assoc-menu { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+        .assoc-menu li { display: flex; align-items: center; border-radius: var(--r-xs); }
         .assoc-menu li.is-active, .assoc-menu li:hover { background: var(--raised); }
-        .assoc-menu li.is-add { color: var(--accent); }
+        .assoc-opt {
+            flex: 1; min-width: 0; min-height: 36px; padding: 0 10px;
+            background: none; border: none; text-align: left; cursor: pointer;
+            font-size: 14px; line-height: 20px; color: var(--text);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .assoc-menu li.is-add .assoc-opt { color: var(--accent); }
+        .assoc-del {
+            display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+            width: 32px; height: 32px; margin-right: 2px; padding: 0;
+            background: none; border: none; border-radius: var(--r-xs); cursor: pointer;
+            color: var(--text-3); opacity: 0.6;
+        }
+        .assoc-del:hover { opacity: 1; color: var(--negative); background: var(--negative-soft); }
+        .assoc-del .lucide { width: 14px; height: 14px; }
 
         /* ---------- Selects, report filter, settings ---------- */
         .field select, .select-sm {
@@ -1006,6 +1021,8 @@
                 importDup: "Kemungkinan duplikat",
                 importInvalid: "Entri yang ditandai merah belum lengkap (Klien, Tanggal, dan Pekerjaan/Detail wajib diisi). Perbaiki atau hapus centangnya.",
                 assocPh: "Ketik nama",
+                assocRemove: "Hapus “{name}” dari daftar",
+                assocRemoved: "“{name}” dihapus dari daftar",
                 activityOne: "aktivitas",
                 clientOne: "klien",
                 assocAdd: "Tambah “{name}”",
@@ -1133,6 +1150,8 @@
                 importDup: "Possible duplicate",
                 importInvalid: "Entries marked red are incomplete (Client, Date, and Job/Task are required). Fix or untick them.",
                 assocPh: "Type a name",
+                assocRemove: "Remove “{name}” from the list",
+                assocRemoved: "Removed “{name}” from the list",
                 activityOne: "activity",
                 clientOne: "client",
                 assocAdd: "Add “{name}”",
@@ -1301,7 +1320,18 @@
         var savedNames = function() {
             try { return JSON.parse(lsGet(rosterKey()) || '[]'); } catch (e) { return []; }
         };
+        var hiddenKey = function() { return 'woker_hidden_' + safeCollectionKey(state.accessKey || 'anon'); };
+        var hiddenNames = function() {
+            try { return JSON.parse(lsGet(hiddenKey()) || '[]'); } catch (e) { return []; }
+        };
+        var setHidden = function(name, hide) {
+            var low = name.toLowerCase();
+            var list = hiddenNames().filter(function (n) { return n.toLowerCase() !== low; });
+            if (hide) list.push(name);
+            lsSet(hiddenKey(), JSON.stringify(list));
+        };
         var rememberName = function(name) {
+            setHidden(name, false);
             var list = savedNames();
             if (list.some(function (n) { return n.toLowerCase() === name.toLowerCase(); })) return;
             list.push(name);
@@ -1321,7 +1351,9 @@
                 var k = n.toLowerCase();
                 if (!display[k]) display[k] = n;
             });
-            return Object.keys(display).sort(function (a, b) {
+            var hidden = {};
+            hiddenNames().forEach(function (n) { hidden[n.toLowerCase()] = true; });
+            return Object.keys(display).filter(function (k) { return !hidden[k]; }).sort(function (a, b) {
                 return (count[b] || 0) - (count[a] || 0) || display[a].localeCompare(display[b]);
             }).map(function (k) { return display[k]; });
         };
@@ -1679,15 +1711,21 @@
                     if (!q) return true;
                     var low = n.toLowerCase();
                     return low.indexOf(q) === 0 || low.indexOf(' ' + q) >= 0;
-                }).slice(0, 8);
+                });
                 var typed = input.value.trim();
                 if (typed && !has(typed) && !roster.some(function (n) { return n.toLowerCase() === q; })) options.push({ add: typed });
                 if (!options.length) { closeMenu(); return; }
                 active = Math.min(active, options.length - 1);
                 menu.innerHTML = options.map(function (o, i) {
-                    return '<li role="option" data-i="' + i + '" class="' + (i === active ? 'is-active' : '') + (o.add ? ' is-add' : '') + '">' +
-                        (o.add ? esc(t('assocAdd', { name: o.add })) : esc(o)) + '</li>';
+                    return '<li role="option" class="' + (i === active ? 'is-active' : '') + (o.add ? ' is-add' : '') + '">' +
+                        '<button type="button" tabindex="-1" class="assoc-opt" data-i="' + i + '">' +
+                        (o.add ? esc(t('assocAdd', { name: o.add })) : esc(o)) + '</button>' +
+                        (o.add ? '' : '<button type="button" tabindex="-1" class="assoc-del" data-del="' + i + '" aria-label="' + esc(t('assocRemove', { name: o })) + '" title="' + esc(t('assocRemove', { name: o })) + '"><i data-lucide="x"></i></button>') +
+                        '</li>';
                 }).join('');
+                refreshIcons();
+                var act = menu.querySelector('li.is-active');
+                if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest' });
                 menu.hidden = false;
                 input.setAttribute('aria-expanded', 'true');
             };
@@ -1707,13 +1745,14 @@
             };
             input.addEventListener('focus', renderMenu);
             input.addEventListener('input', function () { active = 0; renderMenu(); });
+            var inMenu = false;
             input.addEventListener('blur', function () {
                 setTimeout(function () {
-                    if (document.activeElement !== input) {
+                    if (document.activeElement !== input && !inMenu) {
                         if (input.value.trim()) add(input.value);
                         closeMenu();
                     }
-                }, 120);
+                }, 200);
             });
             input.addEventListener('keydown', function (e) {
                 if (e.key === 'ArrowDown' && !menu.hidden) { e.preventDefault(); active = (active + 1) % options.length; renderMenu(); }
@@ -1728,10 +1767,29 @@
                 else if (e.key === 'Backspace' && !input.value && selected.length) { selected.pop(); renderChips(); renderMenu(); }
                 else if (e.key === 'Escape' && !menu.hidden) { e.stopPropagation(); closeMenu(); }
             });
-            menu.addEventListener('mousedown', function (e) {
-                e.preventDefault();
-                var li = e.target.closest('li');
-                if (li) pick(parseInt(li.dataset.i, 10));
+            // Keep focus in the input while the list is pressed or scrolled; act on click
+            menu.addEventListener('pointerdown', function () { inMenu = true; });
+            menu.addEventListener('mousedown', function (e) { e.preventDefault(); });
+            menu.addEventListener('click', function (e) {
+                inMenu = false;
+                var del = e.target.closest('[data-del]');
+                var opt = e.target.closest('[data-i]');
+                if (del) {
+                    var name = options[parseInt(del.dataset.del, 10)];
+                    if (!name) return;
+                    setHidden(name, true);
+                    renderMenu();
+                    showToast(t('assocRemoved', { name: name }), 'user-x', {
+                        label: t('undo'),
+                        fn: function () { setHidden(name, false); if (!menu.hidden) renderMenu(); }
+                    });
+                } else if (opt) {
+                    pick(parseInt(opt.dataset.i, 10));
+                }
+                input.focus();
+            });
+            document.addEventListener('pointerdown', function (e) {
+                if (!wrap.contains(e.target)) inMenu = false;
             });
             box.addEventListener('click', function (e) {
                 var rm = e.target.closest('button[data-i]');
