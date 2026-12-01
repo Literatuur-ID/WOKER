@@ -1293,6 +1293,7 @@
                 importInvalid: "Entri yang ditandai merah belum lengkap (Proyek, Tanggal, dan Pekerjaan/Detail wajib diisi). Perbaiki atau hapus centangnya.",
                 assocPh: "Pilih anggota tim",
                 privacyLink: "Kebijakan privasi",
+                exportFailed: "Gagal membuat file Excel. Periksa koneksi internet, lalu coba lagi.",
                 notSynced: "Belum tersinkron",
                 offlineNote: "Offline. Catatan disimpan di perangkat ini dan tersinkron saat online lagi.",
                 thisWeek: "Minggu ini",
@@ -1471,6 +1472,7 @@
                 importInvalid: "Entries marked red are incomplete (Project, Date, and Job/Task are required). Fix or untick them.",
                 assocPh: "Search team",
                 privacyLink: "Privacy policy",
+                exportFailed: "Couldn't create the Excel file. Check your connection and try again.",
                 notSynced: "Not synced yet",
                 offlineNote: "Offline. Entries are saved on this device and sync when you are back online.",
                 thisWeek: "This week",
@@ -3948,140 +3950,283 @@
         };
 
         /* ---------- Excel export (Multi-Month) ---------- */
+        /* ---------- Excel export, styled like the app ----------
+           ExcelJS (loaded only when someone downloads) writes fonts, colours, borders,
+           frozen headers and print settings, which the free SheetJS build cannot. */
+        var EXCELJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
+        var loadExcelJS = function() {
+            if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
+            return new Promise(function (resolve, reject) {
+                var s = document.createElement('script');
+                s.src = EXCELJS_URL;
+                s.onload = function () { window.ExcelJS ? resolve(window.ExcelJS) : reject(new Error('ExcelJS missing')); };
+                s.onerror = function () { reject(new Error('ExcelJS failed to load')); };
+                document.head.appendChild(s);
+            });
+        };
+
+        // Same palette as the app (ARGB)
+        var XC = {
+            navy: 'FF1A2258', accent: 'FF3A4791', text: 'FF17171C', text2: 'FF52525B', text3: 'FF71717A',
+            line: 'FFE4E4E7', tint: 'FFE6E9F5', raised: 'FFF4F4F5', live: 'FFC2410C', white: 'FFFFFFFF'
+        };
+        var XFONT = 'Calibri';
+
         var exportExcel = function(onlyClient) {
             var source = allEntries().filter(function (e) { return !onlyClient || e.client === onlyClient; });
-            if (source.length === 0) {
-                showToast(t('exportEmpty'), 'alert-circle');
-                return;
-            }
+            if (source.length === 0) { showToast(t('exportEmpty'), 'alert-circle'); return; }
 
-            // Group strictly by YYYY-MM
+            var btn = $('#export-btn');
+            var btnHTML = btn ? btn.innerHTML : '';
+            if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>' + t('exportBtn'); }
+            var done = function () { if (btn) { btn.disabled = false; btn.innerHTML = btnHTML; refreshIcons(); } };
+
+            loadExcelJS().then(function (ExcelJS) {
+                return buildWorkbook(ExcelJS, source, onlyClient);
+            }).then(function (out) {
+                var blob = new Blob([out.buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                var a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = out.fileName;
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+                done();
+                showToast(t('exportSuccess'), 'download');
+            }).catch(function (err) {
+                console.error('Export error:', err);
+                done();
+                showInfoModal(t('exportFailed'));
+            });
+        };
+
+        var buildWorkbook = function(ExcelJS, source, onlyClient) {
+            var id = state.lang === 'id';
+            var L = id ? {
+                title: 'Timesheet', recapTitle: 'Rekap pekerjaan per proyek', recapSheet: 'Rekap',
+                cols: ['Tanggal', 'Proyek', 'Pekerjaan', 'Detail pekerjaan', 'Tim', 'Mulai', 'Selesai', 'Jam'],
+                recapCols: ['No', 'Proyek', 'Uraian singkat pekerjaan', 'Total jam'],
+                total: 'Total jam', running: 'Berjalan', rounding: 'Pembulatan ke atas per {r} jam',
+                summary: '{n} aktivitas · {p} proyek', page: 'Halaman &P dari &N', locale: 'id-ID'
+            } : {
+                title: 'Timesheet', recapTitle: 'Work recap by project', recapSheet: 'Recap',
+                cols: ['Date', 'Project', 'Job title', 'Task description', 'Team', 'Start', 'End', 'Hours'],
+                recapCols: ['No', 'Project', 'Brief work description', 'Total hours'],
+                total: 'Total hours', running: 'Running', rounding: 'Rounded up to {r} h',
+                summary: '{n} activities · {p} projects', page: 'Page &P of &N', locale: 'en-GB'
+            };
+            var months = i18n[state.lang].months;
+            var name = state.userName || 'User';
+            var ymd = function (s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? [+m[1], +m[2] - 1, +m[3]] : null; };
+            // Dates written as UTC midnight so Excel shows the same calendar day in every time zone
+            var cellDate = function (p) { return new Date(Date.UTC(p[0], p[1], p[2])); };
+            var hoursOf = function (e) { return (e.noTime || !e.endTime) ? null : bill(e.hours); };
+            var hFmt = settings.rounding === 0.1 ? '0.0' : '0.00';
+
+            var wb = new ExcelJS.Workbook();
+            wb.creator = 'Woker';
+            wb.created = new Date();
+
+            var font = function (o) { return Object.assign({ name: XFONT, size: 10, color: { argb: XC.text } }, o || {}); };
+            var fill = function (argb) { return { type: 'pattern', pattern: 'solid', fgColor: { argb: argb } }; };
+            var hair = { style: 'thin', color: { argb: XC.line } };
+            var setupSheet = function (ws, widths, landscape) {
+                ws.columns = widths.map(function (w) { return { width: w }; });
+                ws.properties.defaultRowHeight = 18;
+                ws.views = [{ showGridLines: false }];
+                ws.pageSetup = {
+                    paperSize: 9, orientation: landscape ? 'landscape' : 'portrait',
+                    fitToPage: true, fitToWidth: 1, fitToHeight: 0,
+                    margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.2, footer: 0.3 }
+                };
+                ws.headerFooter.oddFooter = '&L&8&K71717A' + name + '&R&8&K71717A' + L.page;
+            };
+            var headerRow = function (ws, rowNo, labels, rightCols) {
+                var r = ws.getRow(rowNo);
+                r.values = labels;
+                r.height = 24;
+                r.eachCell(function (c, col) {
+                    c.font = font({ bold: true, color: { argb: XC.white } });
+                    c.fill = fill(XC.navy);
+                    c.alignment = { vertical: 'middle', horizontal: rightCols.indexOf(col) >= 0 ? 'right' : 'left', indent: rightCols.indexOf(col) >= 0 ? 0 : 1 };
+                });
+            };
+            var titleBlock = function (ws, title, sub, meta, lastCol) {
+                ws.getCell('A1').value = title;
+                ws.getCell('A1').font = font({ size: 20, color: { argb: XC.navy } });
+                ws.getRow(1).height = 32;
+                ws.getCell('A2').value = sub;
+                ws.getCell('A2').font = font({ size: 11, color: { argb: XC.text2 } });
+                ws.getCell('A3').value = meta;
+                ws.getCell('A3').font = font({ size: 9, color: { argb: XC.text3 } });
+                ['A1', 'A2', 'A3'].forEach(function (a) { ws.mergeCells(a + ':' + lastCol + a.slice(1)); });
+            };
+
+            /* ---- One sheet per month ---- */
             var grouped = {};
-            source.forEach(function(e) {
-                var d = new Date(e.date);
-                if (isNaN(d)) return;
-                var k = d.getFullYear() + '-' + String(d.getMonth()).padStart(2, '0');
-                if (!grouped[k]) grouped[k] = { entries: [], month: d.getMonth(), year: d.getFullYear() };
+            source.forEach(function (e) {
+                var p = ymd(e.date); if (!p) return;
+                var k = p[0] + '-' + pad(p[1] + 1);
+                if (!grouped[k]) grouped[k] = { y: p[0], m: p[1], entries: [] };
                 grouped[k].entries.push(e);
             });
+            var keys = Object.keys(grouped).sort().reverse();
 
-            var keys = Object.keys(grouped).sort(function(a, b) { return b.localeCompare(a); });
-            if (keys.length === 0) {
-                showToast(t('exportEmpty'), 'alert-circle');
-                return;
-            }
+            keys.forEach(function (k) {
+                var g = grouped[k];
+                var sheetName = (months[g.m] + ' ' + g.y).substring(0, 31);
+                var ws = wb.addWorksheet(sheetName, { properties: { tabColor: { argb: XC.navy } } });
+                setupSheet(ws, [13, 22, 26, 58, 24, 9, 10, 9], true);
 
-            var wb = XLSX.utils.book_new();
-
-            keys.forEach(function(k) {
-                var group = grouped[k];
-                var monthNameIndo = i18n['id'].months[group.month]; 
-                var sheetName = monthNameIndo + ' ' + group.year;
-                var totalHours = getTotalHours(group.entries);
-                var safeUserName = state.userName || 'User';
-
-                var wsData = [
-                    ["TIMESHEET REPORT"],
-                    ["NAMA", ":", safeUserName],
-                    ["BULAN", ":", sheetName],
-                    ["EMAIL", ":", state.accessKey],
-                    [],
-                    ["TANGGAL", "PROYEK", "PEKERJAAN", "DETAIL PEKERJAAN", "TIM", "WAKTU MULAI", "WAKTU SELESAI", "DURASI (JAM)"]
-                ];
-
-                if (settings.rounding) wsData.splice(4, 0, ["PEMBULATAN", ":", "Ke atas per " + String(settings.rounding).replace('.', ',') + " jam"]);
-
-                var sortedEntries = group.entries.sort(function(a, b) { return new Date(b.date) - new Date(a.date); });
-
-                sortedEntries.forEach(function(e) {
-                    wsData.push([
-                        e.date,
-                        e.client,
-                        e.jobTitle || '-',
-                        e.task,
-                        e.associates || '-',
-                        e.noTime ? '-' : (e.startTime || '-'),
-                        e.noTime ? '-' : (e.endTime || 'Masih Berjalan'),
-                        e.noTime ? '-' : bill(e.hours)
-                    ]);
+                var list = g.entries.slice().sort(function (a, b) {
+                    return String(a.date).localeCompare(String(b.date)) || String(a.startTime || '').localeCompare(String(b.startTime || ''));
                 });
+                var projects = {};
+                list.forEach(function (e) { projects[e.client] = true; });
+                var metaParts = [state.accessKey, L.summary.replace('{n}', list.length).replace('{p}', Object.keys(projects).length)];
+                if (settings.rounding) metaParts.push(L.rounding.replace('{r}', String(settings.rounding).replace('.', id ? ',' : '.')));
+                titleBlock(ws, L.title, name + ' · ' + months[g.m] + ' ' + g.y, metaParts.join('  ·  '), 'H');
 
-                wsData.push([]);
-                wsData.push(["", "", "", "", "", "", "TOTAL JAM", totalHours.toFixed(1)]);
+                var HEAD = 5;
+                headerRow(ws, HEAD, L.cols, [8]);
+                ws.views = [{ state: 'frozen', ySplit: HEAD, showGridLines: false }];
+                ws.pageSetup.printTitlesRow = HEAD + ':' + HEAD;
 
-                var ws = XLSX.utils.aoa_to_sheet(wsData);
-                ws['!cols'] = [
-                    { wch: 12 }, { wch: 25 }, { wch: 25 }, { wch: 50 }, { wch: 20 }, { wch: 15 }, { wch: 15 }, { wch: 15 }
-                ];
-                
-                // Keep sheetName under 31 characters limit of Excel
-                XLSX.utils.book_append_sheet(wb, ws, sheetName.substring(0, 31));
-            });
-
-            /* ---------- Recap sheet: work per client across all recorded months ---------- */
-            var recapEntries = source.filter(function (e) { return !isNaN(new Date(e.date)); })
-                .sort(function (a, b) { return new Date(a.date) - new Date(b.date); });
-
-            if (recapEntries.length > 0) {
-                var monthsEn = i18n.en.months;
-                var firstD = new Date(recapEntries[0].date);
-                var lastD = new Date(recapEntries[recapEntries.length - 1].date);
-                var period;
-                if (firstD.getFullYear() !== lastD.getFullYear()) {
-                    period = monthsEn[firstD.getMonth()] + ' ' + firstD.getFullYear() + ' – ' + monthsEn[lastD.getMonth()] + ' ' + lastD.getFullYear();
-                } else if (firstD.getMonth() !== lastD.getMonth()) {
-                    period = monthsEn[firstD.getMonth()] + ' – ' + monthsEn[lastD.getMonth()] + ' ' + lastD.getFullYear();
-                } else {
-                    period = monthsEn[firstD.getMonth()] + ' ' + lastD.getFullYear();
+                var row = HEAD + 1, firstData = row, grand = 0, i = 0;
+                while (i < list.length) {
+                    var day = list[i].date, items = [];
+                    while (i < list.length && list[i].date === day) items.push(list[i++]);
+                    var p = ymd(day);
+                    var dayTotal = items.reduce(function (s, e) { return s + (hoursOf(e) || 0); }, 0);
+                    // Day band, like the day headings in the app
+                    var band = ws.getRow(row);
+                    band.getCell(1).value = cellDate(p).toLocaleDateString(L.locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+                    ws.mergeCells(row, 1, row, 7);
+                    band.height = 20;
+                    for (var c = 1; c <= 8; c++) {
+                        var bc = band.getCell(c);
+                        bc.fill = fill(XC.tint);
+                        bc.font = font({ bold: true });
+                        bc.alignment = { vertical: 'middle', indent: c === 1 ? 1 : 0 };
+                    }
+                    var startRow = row + 1;
+                    row++;
+                    items.forEach(function (e) {
+                        var r = ws.getRow(row);
+                        var h = hoursOf(e);
+                        var running = !e.noTime && !e.endTime;
+                        r.values = [
+                            cellDate(p), e.client || '', (e.jobTitle && e.jobTitle !== '-') ? e.jobTitle : '', e.task || '',
+                            (e.associates && e.associates !== '-') ? e.associates : '',
+                            e.noTime ? '-' : (e.startTime || '-'),
+                            e.noTime ? '-' : (e.endTime || L.running),
+                            h
+                        ];
+                        r.getCell(1).numFmt = 'dd/mm/yyyy';
+                        r.getCell(1).font = font({ color: { argb: XC.text3 } });
+                        r.getCell(2).font = font({ bold: true });
+                        r.getCell(3).font = font();
+                        r.getCell(4).font = font({ color: { argb: XC.text2 } });
+                        r.getCell(5).font = font({ color: { argb: XC.text3 } });
+                        [6, 7].forEach(function (cc) { r.getCell(cc).font = font({ color: { argb: XC.text3 } }); r.getCell(cc).alignment = { vertical: 'top', horizontal: 'center' }; });
+                        if (running) r.getCell(7).font = font({ color: { argb: XC.live } });
+                        r.getCell(8).numFmt = hFmt;
+                        r.getCell(8).font = font({ bold: h != null });
+                        r.getCell(8).alignment = { vertical: 'top', horizontal: 'right' };
+                        [1, 2, 3, 4, 5].forEach(function (cc) { r.getCell(cc).alignment = { vertical: 'top', horizontal: 'left', wrapText: cc === 4 || cc === 3 || cc === 5, indent: cc === 1 ? 1 : 0 }; });
+                        for (var b = 1; b <= 8; b++) r.getCell(b).border = { bottom: hair };
+                        row++;
+                    });
+                    band.getCell(8).value = { formula: 'SUM(H' + startRow + ':H' + (row - 1) + ')', result: Math.round(dayTotal * 100) / 100 };
+                    // Show nothing for a day that only has entries without time
+                    band.getCell(8).numFmt = hFmt + ';-' + hFmt + ';""';
+                    band.getCell(8).alignment = { vertical: 'middle', horizontal: 'right' };
+                    grand += dayTotal;
                 }
 
-                var byClient = {};
-                recapEntries.forEach(function (e) {
-                    var name = e.client || '-';
-                    if (!byClient[name]) byClient[name] = { bullets: [], seen: {}, hours: 0 };
-                    var g = byClient[name];
-                    g.hours += bill(e.hours);
-                    var desc = ((e.jobTitle && e.jobTitle !== '-') ? e.jobTitle + ' — ' : '') + (e.task || '');
-                    desc = desc.trim();
+                // Total: only data rows count (their date column holds a real date, day bands hold text)
+                var tr = ws.getRow(row + 1);
+                tr.getCell(7).value = L.total;
+                tr.getCell(8).value = { formula: 'SUMPRODUCT(ISNUMBER(A' + firstData + ':A' + (row - 1) + ')*H' + firstData + ':H' + (row - 1) + ')', result: Math.round(grand * 100) / 100 };
+                tr.getCell(8).numFmt = hFmt;
+                tr.height = 24;
+                for (var tc = 1; tc <= 8; tc++) tr.getCell(tc).border = { top: { style: 'medium', color: { argb: XC.navy } } };
+                tr.getCell(7).font = font({ bold: true, color: { argb: XC.text2 } });
+                tr.getCell(7).alignment = { vertical: 'middle', horizontal: 'right' };
+                tr.getCell(8).font = font({ bold: true, size: 12, color: { argb: XC.navy } });
+                tr.getCell(8).alignment = { vertical: 'middle', horizontal: 'right' };
+
+                ws.autoFilter = { from: { row: HEAD, column: 1 }, to: { row: row - 1, column: 8 } };
+            });
+
+            /* ---- Recap sheet: work per project across all months ---- */
+            var recap = source.filter(function (e) { return ymd(e.date); })
+                .sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+            if (recap.length) {
+                var first = ymd(recap[0].date), last = ymd(recap[recap.length - 1].date);
+                var to = id ? ' sampai ' : ' to ';
+                var period = first[0] !== last[0] ? months[first[1]] + ' ' + first[0] + to + months[last[1]] + ' ' + last[0]
+                    : first[1] !== last[1] ? months[first[1]] + to + months[last[1]] + ' ' + last[0]
+                    : months[first[1]] + ' ' + last[0];
+                var byProject = {};
+                recap.forEach(function (e) {
+                    var nm = e.client || '-';
+                    if (!byProject[nm]) byProject[nm] = { bullets: [], seen: {}, hours: 0 };
+                    var gp = byProject[nm];
+                    gp.hours += hoursOf(e) || 0;
+                    var desc = (((e.jobTitle && e.jobTitle !== '-') ? e.jobTitle + ': ' : '') + (e.task || '')).trim();
                     var dk = desc.toLowerCase();
-                    if (desc && !g.seen[dk]) { g.seen[dk] = true; g.bullets.push('• ' + desc); }
+                    if (desc && !gp.seen[dk]) { gp.seen[dk] = true; gp.bullets.push('• ' + desc); }
                 });
-
-                var recapData = [
-                    ["WORK RECAP BY PROJECT"],
-                    [(state.userName || 'User') + '  |  ' + state.accessKey + '  |  Period: ' + period],
-                    [],
-                    ["NO", "PROJECT NAME / CODE", "BRIEF WORK DESCRIPTION", "TOTAL HOURS"]
-                ];
-
-                Object.keys(byClient).sort(function (a, b) { return a.localeCompare(b); }).forEach(function (name, idx) {
-                    var g = byClient[name];
-                    if (g.bullets.length === 0) {
-                        recapData.push([idx + 1, name, '-', parseFloat(g.hours.toFixed(2))]);
-                        return;
-                    }
-                    g.bullets.forEach(function (bullet, i) {
-                        recapData.push(i === 0
-                            ? [idx + 1, name, bullet, parseFloat(g.hours.toFixed(2))]
-                            : ["", "", bullet, ""]);
+                var rs = wb.addWorksheet(L.recapSheet, { properties: { tabColor: { argb: XC.accent } } });
+                setupSheet(rs, [6, 28, 90, 12], false);
+                titleBlock(rs, L.recapTitle, name + ' · ' + period, state.accessKey, 'D');
+                var RH = 5;
+                headerRow(rs, RH, L.recapCols, [4]);
+                rs.views = [{ state: 'frozen', ySplit: RH, showGridLines: false }];
+                rs.pageSetup.printTitlesRow = RH + ':' + RH;
+                var rr = RH + 1, recapTotal = 0;
+                Object.keys(byProject).sort(function (a, b) { return a.localeCompare(b); }).forEach(function (nm, idx) {
+                    var gp = byProject[nm];
+                    var bullets = gp.bullets.length ? gp.bullets : ['-'];
+                    var top = rr;
+                    bullets.forEach(function (b, bi) {
+                        var r = rs.getRow(rr);
+                        r.values = bi === 0 ? [idx + 1, nm, b, Math.round(gp.hours * 100) / 100] : ['', '', b, ''];
+                        r.getCell(1).font = font({ color: { argb: XC.text3 } });
+                        r.getCell(1).alignment = { vertical: 'top', horizontal: 'center' };
+                        r.getCell(2).font = font({ bold: true });
+                        r.getCell(2).alignment = { vertical: 'top' };
+                        r.getCell(3).font = font({ color: { argb: XC.text2 } });
+                        r.getCell(3).alignment = { vertical: 'top', wrapText: true };
+                        r.getCell(4).font = font({ bold: true });
+                        r.getCell(4).numFmt = hFmt;
+                        r.getCell(4).alignment = { vertical: 'top', horizontal: 'right' };
+                        rr++;
                     });
+                    // Light band on the first row of each project, hairline under its last row
+                    for (var c = 1; c <= 4; c++) {
+                        rs.getRow(top).getCell(c).fill = fill(XC.tint);
+                        rs.getRow(rr - 1).getCell(c).border = { bottom: hair };
+                    }
+                    recapTotal += gp.hours;
                 });
-
-                var wsRecap = XLSX.utils.aoa_to_sheet(recapData);
-                wsRecap['!cols'] = [{ wch: 5 }, { wch: 32 }, { wch: 90 }, { wch: 12 }];
-                XLSX.utils.book_append_sheet(wb, wsRecap, "Recap");
+                var tr2 = rs.getRow(rr + 1);
+                tr2.getCell(3).value = L.total;
+                tr2.getCell(4).value = Math.round(recapTotal * 100) / 100;
+                tr2.getCell(4).numFmt = hFmt;
+                tr2.height = 24;
+                for (var t2 = 1; t2 <= 4; t2++) tr2.getCell(t2).border = { top: { style: 'medium', color: { argb: XC.navy } } };
+                tr2.getCell(3).font = font({ bold: true, color: { argb: XC.text2 } });
+                tr2.getCell(3).alignment = { vertical: 'middle', horizontal: 'right' };
+                tr2.getCell(4).font = font({ bold: true, size: 12, color: { argb: XC.navy } });
+                tr2.getCell(4).alignment = { vertical: 'middle', horizontal: 'right' };
             }
 
             var today = new Date();
-            var yyyy = today.getFullYear();
-            var mm = String(today.getMonth() + 1).padStart(2, '0');
-            var dd = String(today.getDate()).padStart(2, '0');
-            var safeUserName = state.userName || 'User';
-            var fileName = yyyy + '.' + mm + '.' + dd + ' - [TIMESHEET] ' + safeUserName +
+            var fileName = today.getFullYear() + '.' + pad(today.getMonth() + 1) + '.' + pad(today.getDate()) + ' - [TIMESHEET] ' + name +
                 (onlyClient ? ' - ' + onlyClient.replace(/[\\/:*?"<>|]/g, '') : '') + '.xlsx';
-
-            XLSX.writeFile(wb, fileName);
-            showToast(t('exportSuccess'), 'download');
+            return wb.xlsx.writeBuffer().then(function (buffer) { return { buffer: buffer, fileName: fileName }; });
         };
 
         /* =====================================================
