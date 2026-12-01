@@ -4159,7 +4159,70 @@
                 ws.autoFilter = { from: { row: HEAD, column: 1 }, to: { row: row - 1, column: 8 } };
             });
 
-            /* ---- Recap sheet: work per project across all months ---- */
+            /* ---- Recap sheet: a short summary of what was done per project ----
+               Job titles that mean the same thing ("CONTRACT REVIEW/CONTRACT DRAFTING",
+               "Contract Review & Drafting") are grouped, then each project lists its main
+               kinds of work with activity count and hours, so it can go straight into a
+               slide or a review conversation. */
+            var stem = function (w) {
+                return w.replace(/(ations|ation|ings|ing|ers|er|ed|es|s)$/, '') || w;
+            };
+            var workKey = function (title) {
+                var words = String(title || '').toLowerCase().replace(/[^a-z0-9À-ɏ]+/g, ' ').split(' ')
+                    .filter(function (w) { return w && ['and', 'dan', 'the', 'of', 'to', 'for', 'untuk', 'atas'].indexOf(w) < 0; })
+                    .map(stem);
+                return Array.from(new Set(words)).sort().join(' ');
+            };
+            var niceTitle = function (s) {
+                s = String(s || '').trim().replace(/\s+/g, ' ');
+                var letters = s.replace(/[^A-Za-z]/g, '');
+                if (letters.length > 4 && letters === letters.toUpperCase()) {
+                    // ALL CAPS becomes sentence case; short acronyms such as KPPU, SOW or BANI keep their capitals
+                    var small = ['and', 'for', 'the', 'to', 'of', 'on', 'in', 'with', 'by', 'dan', 'ke', 'di', 'dari', 'atas', 'yang'];
+                    s = s.split(' ').map(function (w) {
+                        var lw = w.toLowerCase();
+                        return (w.replace(/[^A-Za-z]/g, '').length <= 4 && small.indexOf(lw) < 0 && /[A-Z]/.test(w)) ? w : lw;
+                    }).join(' ');
+                    s = s.charAt(0).toUpperCase() + s.slice(1);
+                }
+                return s;
+            };
+            var num = function (h) {
+                var v = Math.round(h * 100) / 100;
+                return id ? String(v).replace('.', ',') : String(v);
+            };
+            var monthSpan = function (a, b) {
+                if (a[0] === b[0] && a[1] === b[1]) return months[a[1]].slice(0, 3) + ' ' + a[0];
+                if (a[0] === b[0]) return months[a[1]].slice(0, 3) + (id ? ' sampai ' : ' to ') + months[b[1]].slice(0, 3) + ' ' + b[0];
+                return months[a[1]].slice(0, 3) + ' ' + a[0] + (id ? ' sampai ' : ' to ') + months[b[1]].slice(0, 3) + ' ' + b[0];
+            };
+            // Broad kinds of legal work, most specific first. The job title decides; when it only says
+            // something generic like "Drafting", the task description can point to a more specific kind.
+            var KINDS = [
+                { k: 'translation', re: /translat|terjemah/, id: 'Penerjemahan dokumen', en: 'Document translation' },
+                { k: 'dd', re: /due diligence|\bdd\b|uji tuntas/, id: 'Due diligence', en: 'Due diligence' },
+                { k: 'memo', re: /memo|opinion|\blo\b|pendapat hukum/, id: 'Legal memorandum dan opini hukum', en: 'Legal memoranda and opinions' },
+                { k: 'contract', re: /contract|kontrak|perjanjian|agreement|\bsow\b|addendum|amandemen|amendment|\bnda\b/, id: 'Review dan drafting kontrak', en: 'Contract review and drafting' },
+                { k: 'litigation', re: /sidang|hearing|court|pengadilan|gugatan|kesimpulan|replik|duplik|arbitra|\bbani\b|somasi|kuasa|\bpoa\b|putusan|eksekusi|mediasi/, id: 'Litigasi dan arbitrase', en: 'Litigation and arbitration' },
+                { k: 'research', re: /research|riset|analisis|analysis|kajian/, id: 'Riset dan analisis hukum', en: 'Legal research and analysis' },
+                { k: 'meeting', re: /meeting|rapat|\bcall\b|briefing|visit|kunjungan|kick.?off|diskusi|discussion|\bmom\b|minutes|presentation|presentasi/, id: 'Rapat, koordinasi, dan presentasi', en: 'Meetings, coordination and presentations' },
+                { k: 'correspondence', re: /e-?mail|correspond|korespond|surat|letter|\bloq\b|update/, id: 'Korespondensi dengan klien', en: 'Client correspondence' },
+                { k: 'documents', re: /document|dokumen|prepar|compil|scan|filing|arsip|checklist|administra/, id: 'Penyiapan dan pengelolaan dokumen', en: 'Document preparation and management' },
+                { k: 'drafting', re: /draft|menyusun|penyusunan/, id: 'Drafting dokumen hukum', en: 'Drafting legal documents' },
+                { k: 'review', re: /review|pemeriksaan|check|cek/, id: 'Review dokumen', en: 'Document review' }
+            ];
+            var GENERIC = { drafting: true, review: true, documents: true };
+            var kindOf = function (e) {
+                var title = String(e.jobTitle || '').toLowerCase();
+                var task = String(e.task || '').toLowerCase();
+                var byTitle = null, byTask = null;
+                for (var i = 0; i < KINDS.length; i++) { if (KINDS[i].re.test(title)) { byTitle = KINDS[i]; break; } }
+                if (byTitle && !GENERIC[byTitle.k]) return byTitle;
+                for (var j = 0; j < KINDS.length; j++) { if (KINDS[j].re.test(task)) { byTask = KINDS[j]; break; } }
+                if (byTask && (!byTitle || !GENERIC[byTask.k])) return byTask;
+                return byTitle || byTask || null;
+            };
+
             var recap = source.filter(function (e) { return ymd(e.date); })
                 .sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
             if (recap.length) {
@@ -4168,59 +4231,105 @@
                 var period = first[0] !== last[0] ? months[first[1]] + ' ' + first[0] + to + months[last[1]] + ' ' + last[0]
                     : first[1] !== last[1] ? months[first[1]] + to + months[last[1]] + ' ' + last[0]
                     : months[first[1]] + ' ' + last[0];
+                var R = id ? {
+                    cols: ['No', 'Proyek', 'Periode', 'Ringkasan pekerjaan', 'Aktivitas', 'Total jam'],
+                    act: 'aktivitas', hrs: 'jam', other: 'Pekerjaan lainnya', untitled: 'Tanpa judul pekerjaan', eg: 'antara lain', act1: 'aktivitas',
+                    meta: '{p} proyek · {n} aktivitas · {h} jam'
+                } : {
+                    cols: ['No', 'Project', 'Period', 'Summary of work', 'Activities', 'Total hours'],
+                    act: 'activities', hrs: 'h', other: 'Other work', untitled: 'No job title', eg: 'e.g.', act1: 'activity',
+                    meta: '{p} projects · {n} activities · {h} hours'
+                };
                 var byProject = {};
                 recap.forEach(function (e) {
                     var nm = e.client || '-';
-                    if (!byProject[nm]) byProject[nm] = { bullets: [], seen: {}, hours: 0 };
-                    var gp = byProject[nm];
-                    gp.hours += hoursOf(e) || 0;
-                    var desc = (((e.jobTitle && e.jobTitle !== '-') ? e.jobTitle + ': ' : '') + (e.task || '')).trim();
-                    var dk = desc.toLowerCase();
-                    if (desc && !gp.seen[dk]) { gp.seen[dk] = true; gp.bullets.push('• ' + desc); }
+                    var gp = byProject[nm] || (byProject[nm] = { hours: 0, count: 0, first: ymd(e.date), last: ymd(e.date), kinds: {} });
+                    var h = hoursOf(e) || 0;
+                    gp.hours += h; gp.count++; gp.last = ymd(e.date);
+                    var raw = (e.jobTitle && e.jobTitle !== '-') ? e.jobTitle : '';
+                    var kind = kindOf(e);
+                    // Known kinds group together; anything else groups by its (normalised) job title
+                    var key = kind ? 'k:' + kind.k : (raw ? 't:' + workKey(raw) : '~');
+                    var kd = gp.kinds[key] || (gp.kinds[key] = { hours: 0, count: 0, names: {}, label: kind ? (id ? kind.id : kind.en) : null, re: kind ? kind.re : null });
+                    kd.hours += h; kd.count++;
+                    // Only job titles that themselves fit the kind become examples
+                    if (raw && (!kd.re || kd.re.test(raw.toLowerCase()))) {
+                        var nt = niceTitle(raw), wk = workKey(raw);
+                        var ex = kd.names[wk] || (kd.names[wk] = { label: nt, n: 0 });
+                        ex.n++;
+                    }
                 });
+                var names = Object.keys(byProject).sort(function (a, b) { return byProject[b].hours - byProject[a].hours || a.localeCompare(b); });
+                var grandH = 0, grandN = 0;
+                names.forEach(function (nm) { grandH += byProject[nm].hours; grandN += byProject[nm].count; });
+
                 var rs = wb.addWorksheet(L.recapSheet, { properties: { tabColor: { argb: XC.accent } } });
-                setupSheet(rs, [6, 28, 90, 12], false);
-                titleBlock(rs, L.recapTitle, name + ' · ' + period, state.accessKey, 'D');
+                setupSheet(rs, [6, 22, 18, 72, 11, 12], true);
+                titleBlock(rs, L.recapTitle, name + ' · ' + period,
+                    state.accessKey + '  ·  ' + R.meta.replace('{p}', names.length).replace('{n}', grandN).replace('{h}', num(grandH)), 'F');
                 var RH = 5;
-                headerRow(rs, RH, L.recapCols, [4]);
+                headerRow(rs, RH, R.cols, [5, 6]);
                 rs.views = [{ state: 'frozen', ySplit: RH, showGridLines: false }];
                 rs.pageSetup.printTitlesRow = RH + ':' + RH;
-                var rr = RH + 1, recapTotal = 0;
-                Object.keys(byProject).sort(function (a, b) { return a.localeCompare(b); }).forEach(function (nm, idx) {
+
+                var rr = RH + 1;
+                names.forEach(function (nm, idx) {
                     var gp = byProject[nm];
-                    var bullets = gp.bullets.length ? gp.bullets : ['-'];
-                    var top = rr;
-                    bullets.forEach(function (b, bi) {
-                        var r = rs.getRow(rr);
-                        r.values = bi === 0 ? [idx + 1, nm, b, Math.round(gp.hours * 100) / 100] : ['', '', b, ''];
-                        r.getCell(1).font = font({ color: { argb: XC.text3 } });
-                        r.getCell(1).alignment = { vertical: 'top', horizontal: 'center' };
-                        r.getCell(2).font = font({ bold: true });
-                        r.getCell(2).alignment = { vertical: 'top' };
-                        r.getCell(3).font = font({ color: { argb: XC.text2 } });
-                        r.getCell(3).alignment = { vertical: 'top', wrapText: true };
-                        r.getCell(4).font = font({ bold: true });
-                        r.getCell(4).numFmt = hFmt;
-                        r.getCell(4).alignment = { vertical: 'top', horizontal: 'right' };
-                        rr++;
+                    var kinds = Object.keys(gp.kinds).map(function (k) {
+                        var kd = gp.kinds[k];
+                        var examples = Object.keys(kd.names).map(function (w) { return kd.names[w]; })
+                            .sort(function (a, b) { return b.n - a.n; }).map(function (x) { return x.label; });
+                        var label = kd.label || examples[0] || R.untitled;
+                        // Up to three job titles as examples, when they add something to the kind's name
+                        var shown = kd.label ? examples.filter(function (x) { return workKey(x) !== workKey(kd.label); }).slice(0, 3)
+                            .map(function (x) { return x.length > 32 ? x.slice(0, 31) + '…' : x; }) : [];
+                        return { label: label, examples: shown, hours: kd.hours, count: kd.count };
+                    }).sort(function (a, b) { return b.hours - a.hours || b.count - a.count; });
+                    var top = kinds.length > 8 ? kinds.slice(0, 7) : kinds;
+                    var rest = kinds.length > 8 ? kinds.slice(7) : [];
+                    var lines = top.map(function (k) {
+                        return '• ' + k.label + ' · ' + k.count + ' ' + (k.count === 1 ? R.act1 : R.act) + (k.hours ? ' · ' + num(k.hours) + ' ' + R.hrs : '') +
+                            (k.examples.length ? '\n   ' + R.eg + ' ' + k.examples.join(', ') : '');
                     });
-                    // Light band on the first row of each project, hairline under its last row
-                    for (var c = 1; c <= 4; c++) {
-                        rs.getRow(top).getCell(c).fill = fill(XC.tint);
-                        rs.getRow(rr - 1).getCell(c).border = { bottom: hair };
+                    if (rest.length) {
+                        var rc = rest.reduce(function (s, k) { return s + k.count; }, 0);
+                        var rh = rest.reduce(function (s, k) { return s + k.hours; }, 0);
+                        lines.push('• ' + R.other + ' · ' + rc + ' ' + (rc === 1 ? R.act1 : R.act) + (rh ? ' · ' + num(rh) + ' ' + R.hrs : ''));
                     }
-                    recapTotal += gp.hours;
+                    var r = rs.getRow(rr);
+                    r.values = [idx + 1, nm, monthSpan(gp.first, gp.last), lines.join('\n'), gp.count, Math.round(gp.hours * 100) / 100];
+                    r.getCell(1).font = font({ color: { argb: XC.text3 } });
+                    r.getCell(1).alignment = { vertical: 'top', horizontal: 'center' };
+                    r.getCell(2).font = font({ bold: true });
+                    r.getCell(2).alignment = { vertical: 'top', wrapText: true };
+                    r.getCell(3).font = font({ color: { argb: XC.text3 } });
+                    r.getCell(3).alignment = { vertical: 'top', wrapText: true };
+                    r.getCell(4).font = font({ color: { argb: XC.text2 } });
+                    r.getCell(4).alignment = { vertical: 'top', wrapText: true };
+                    r.getCell(5).font = font({ color: { argb: XC.text2 } });
+                    r.getCell(5).alignment = { vertical: 'top', horizontal: 'right' };
+                    r.getCell(6).font = font({ bold: true });
+                    r.getCell(6).numFmt = hFmt;
+                    r.getCell(6).alignment = { vertical: 'top', horizontal: 'right' };
+                    // Row height for the bullet lines, so Excel shows every line without resizing
+                    var lineCount = lines.join('\n').split('\n').length;
+                    r.height = Math.max(20, lineCount * 13 + 6);
+                    for (var c = 1; c <= 6; c++) r.getCell(c).border = { bottom: hair };
+                    rr++;
                 });
                 var tr2 = rs.getRow(rr + 1);
-                tr2.getCell(3).value = L.total;
-                tr2.getCell(4).value = Math.round(recapTotal * 100) / 100;
-                tr2.getCell(4).numFmt = hFmt;
+                tr2.getCell(4).value = L.total;
+                tr2.getCell(5).value = grandN;
+                tr2.getCell(6).value = Math.round(grandH * 100) / 100;
+                tr2.getCell(6).numFmt = hFmt;
                 tr2.height = 24;
-                for (var t2 = 1; t2 <= 4; t2++) tr2.getCell(t2).border = { top: { style: 'medium', color: { argb: XC.navy } } };
-                tr2.getCell(3).font = font({ bold: true, color: { argb: XC.text2 } });
-                tr2.getCell(3).alignment = { vertical: 'middle', horizontal: 'right' };
-                tr2.getCell(4).font = font({ bold: true, size: 12, color: { argb: XC.navy } });
+                for (var t2 = 1; t2 <= 6; t2++) tr2.getCell(t2).border = { top: { style: 'medium', color: { argb: XC.navy } } };
+                tr2.getCell(4).font = font({ bold: true, color: { argb: XC.text2 } });
                 tr2.getCell(4).alignment = { vertical: 'middle', horizontal: 'right' };
+                tr2.getCell(5).font = font({ bold: true, color: { argb: XC.text2 } });
+                tr2.getCell(5).alignment = { vertical: 'middle', horizontal: 'right' };
+                tr2.getCell(6).font = font({ bold: true, size: 12, color: { argb: XC.navy } });
+                tr2.getCell(6).alignment = { vertical: 'middle', horizontal: 'right' };
             }
 
             var today = new Date();
