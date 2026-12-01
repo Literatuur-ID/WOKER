@@ -1293,6 +1293,11 @@
                 importInvalid: "Entri yang ditandai merah belum lengkap (Proyek, Tanggal, dan Pekerjaan/Detail wajib diisi). Perbaiki atau hapus centangnya.",
                 assocPh: "Pilih anggota tim",
                 privacyLink: "Kebijakan privasi",
+                shareBtn: "Kirim",
+                shareReady: "File Excel siap dikirim",
+                shareNow: "Kirim sekarang",
+                shareDone: "File terkirim ke aplikasi pilihan Anda",
+                shareFailed: "Gagal membuka menu kirim. Coba unduh file lalu lampirkan ke email.",
                 exportFailed: "Gagal membuat file Excel. Periksa koneksi internet, lalu coba lagi.",
                 notSynced: "Belum tersinkron",
                 offlineNote: "Offline. Catatan disimpan di perangkat ini dan tersinkron saat online lagi.",
@@ -1472,6 +1477,11 @@
                 importInvalid: "Entries marked red are incomplete (Project, Date, and Job/Task are required). Fix or untick them.",
                 assocPh: "Search team",
                 privacyLink: "Privacy policy",
+                shareBtn: "Send",
+                shareReady: "Your Excel file is ready",
+                shareNow: "Send now",
+                shareDone: "File handed to the app you picked",
+                shareFailed: "Couldn't open the share menu. Download the file and attach it to an email instead.",
                 exportFailed: "Couldn't create the Excel file. Check your connection and try again.",
                 notSynced: "Not synced yet",
                 offlineNote: "Offline. Entries are saved on this device and sync when you are back online.",
@@ -2719,6 +2729,7 @@
 
             $('#tab-rekap').addEventListener('click', function (e) {
                 if (e.target.closest('#export-btn')) exportExcel(state.reportClient);
+                if (e.target.closest('#share-btn')) exportExcel(state.reportClient, 'share');
                 var wk = e.target.closest('[data-week]');
                 if (wk && !wk.disabled) {
                     state.weekOffset = Math.min(0, (state.weekOffset || 0) + parseInt(wk.dataset.week, 10));
@@ -3003,7 +3014,9 @@
                 '    <p class="summary-meta">' + metaParts.join(' · ') + '</p>' +
                 '    <div class="summary-actions"><button type="button" id="export-btn" class="btn btn-primary"' + (allEntries().length === 0 ? ' disabled' : '') + '>' +
                 '      <i data-lucide="download"></i>' + t('exportBtn') +
-                '    </button>' + (state.reportClient ? '<span class="summary-note">' + t('exportClient') + '</span>' : '') + '</div>' +
+                '    </button>' +
+                     (canShareFiles() ? '<button type="button" id="share-btn" class="btn btn-ghost"' + (allEntries().length === 0 ? ' disabled' : '') + '><i data-lucide="send"></i>' + t('shareBtn') + '</button>' : '') +
+                     (state.reportClient ? '<span class="summary-note">' + t('exportClient') + '</span>' : '') + '</div>' +
                 '  </div>' +
                 (groups.length ?
                 '  <div class="card summary-clients">' +
@@ -3972,19 +3985,59 @@
         };
         var XFONT = 'Calibri';
 
-        var exportExcel = function(onlyClient) {
+        var XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+        // The share sheet (Mail, Gmail, WhatsApp...) can take files on phones, Safari on Mac and Chrome/Edge on Windows
+        var canShareFiles = function() {
+            try {
+                return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File(['x'], 'test.xlsx', { type: XLSX_TYPE })] }));
+            } catch (e) { return false; }
+        };
+        var shareFile = function(file, onFail) {
+            navigator.share({ files: [file], title: file.name.replace(/\.xlsx$/, ''), text: 'Timesheet ' + (state.userName || '') })
+                .then(function () { showToast(t('shareDone'), 'send'); })
+                .catch(function (err) {
+                    if (err && err.name === 'AbortError') return; // closed the share sheet
+                    onFail(err);
+                });
+        };
+        // Building the file takes a moment, and some browsers then refuse to open the share sheet
+        // without a fresh tap. In that case one more tap on "Send now" opens it.
+        var offerShare = function(file) {
+            var overlay = openModal(
+                '<div class="modal-icon"><i data-lucide="file-spreadsheet"></i></div>' +
+                '<h4 class="modal-title">' + t('shareReady') + '</h4>' +
+                '<p class="modal-sub">' + esc(file.name) + '</p>' +
+                '<div class="modal-actions">' +
+                '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
+                '  <button type="button" class="btn btn-primary" data-modal-ok><i data-lucide="send"></i>' + t('shareNow') + '</button>' +
+                '</div>', true);
+            overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
+            overlay.querySelector('[data-modal-ok]').addEventListener('click', function () {
+                closeModal(overlay);
+                shareFile(file, function (err) { console.error('Share error:', err); showInfoModal(t('shareFailed')); });
+            });
+        };
+
+        var exportExcel = function(onlyClient, mode) {
             var source = allEntries().filter(function (e) { return !onlyClient || e.client === onlyClient; });
             if (source.length === 0) { showToast(t('exportEmpty'), 'alert-circle'); return; }
+            var sharing = mode === 'share' && canShareFiles();
 
-            var btn = $('#export-btn');
+            var btn = $(sharing ? '#share-btn' : '#export-btn');
             var btnHTML = btn ? btn.innerHTML : '';
-            if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>' + t('exportBtn'); }
+            if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>' + (sharing ? t('shareBtn') : t('exportBtn')); }
             var done = function () { if (btn) { btn.disabled = false; btn.innerHTML = btnHTML; refreshIcons(); } };
 
             loadExcelJS().then(function (ExcelJS) {
                 return buildWorkbook(ExcelJS, source, onlyClient);
             }).then(function (out) {
-                var blob = new Blob([out.buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                var blob = new Blob([out.buffer], { type: XLSX_TYPE });
+                if (sharing) {
+                    done();
+                    var file = new File([blob], out.fileName, { type: XLSX_TYPE });
+                    shareFile(file, function () { offerShare(file); });
+                    return;
+                }
                 var a = document.createElement('a');
                 a.href = URL.createObjectURL(blob);
                 a.download = out.fileName;
