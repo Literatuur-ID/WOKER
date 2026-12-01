@@ -4276,6 +4276,57 @@
                 return byTitle || byTask || null;
             };
 
+            /* Summary bullets: for the main kinds of work in a project (most hours first), take the
+               task description that best represents that kind, in the person's own words, and tidy it. */
+            var STOP = ['yang', 'untuk', 'dengan', 'dari', 'dalam', 'pada', 'atas', 'serta', 'para', 'akan', 'telah', 'oleh',
+                'and', 'the', 'for', 'with', 'from', 'that', 'this', 'into', 'regarding', 'related'];
+            var tokens = function (txt) {
+                return Array.from(new Set(String(txt || '').toLowerCase().replace(/[^a-z0-9À-ɏ]+/g, ' ').split(' ')
+                    .filter(function (w) { return w.length >= 4 && STOP.indexOf(w) < 0; })));
+            };
+            var tidy = function (txt) {
+                var t = String(txt || '').replace(/\s+/g, ' ').trim();
+                // Keep the first sentence: cut at ". " before a capital letter or at "; ", never
+                // inside numbers such as "No. 7" or dates such as 2026.08.31
+                var m = t.match(/^(.{40,}?)(\.\s+(?=[A-Z])|;\s)/);
+                if (m) t = m[1];
+                if (t.length > 160) { t = t.slice(0, 160); t = t.slice(0, t.lastIndexOf(' ')) + '…'; }
+                // Drop an unclosed bracket left by the cut
+                var open = t.lastIndexOf('('), close = t.lastIndexOf(')');
+                if (open > close) t = t.slice(0, open).replace(/[\s,;:-]+$/, '') + (t.slice(-1) === '…' ? '…' : '');
+                t = t.replace(/[.;,:\s]+$/, '');
+                return t.charAt(0).toUpperCase() + t.slice(1);
+            };
+            var overlap = function (a, b) {
+                if (!a.length || !b.length) return 0;
+                var n = a.filter(function (w) { return b.indexOf(w) >= 0; }).length;
+                return n / Math.min(a.length, b.length);
+            };
+            var summaryBullets = function (kinds, max) {
+                var chosen = [], chosenTok = [];
+                var pick = function (k) {
+                    var es = (k.entries || []).filter(function (e) { return String(e.task || '').trim().length > 8; });
+                    if (!es.length) return null;
+                    var df = {};
+                    var toks = es.map(function (e) { var tk = tokens(e.task); tk.forEach(function (w) { df[w] = (df[w] || 0) + 1; }); return tk; });
+                    var best = null, bestScore = -1;
+                    es.forEach(function (e, i) {
+                        var tk = toks[i];
+                        if (!tk.length) return;
+                        if (chosenTok.some(function (c) { return overlap(c, tk) > 0.6; })) return;
+                        var typical = tk.reduce(function (s, w) { return s + df[w]; }, 0) / tk.length;
+                        var score = typical * (1 + Math.log(1 + (hoursOf(e) || 0))) * Math.min(1, tk.length / 5);
+                        if (score > bestScore) { bestScore = score; best = i; }
+                    });
+                    return best == null ? null : { text: tidy(es[best].task), tok: toks[best] };
+                };
+                for (var i = 0; i < kinds.length && chosen.length < max; i++) {
+                    var b = pick(kinds[i]);
+                    if (b && chosen.indexOf(b.text) < 0) { chosen.push(b.text); chosenTok.push(b.tok); }
+                }
+                return chosen;
+            };
+
             var recap = source.filter(function (e) { return ymd(e.date); })
                 .sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
             if (recap.length) {
@@ -4285,13 +4336,13 @@
                     : first[1] !== last[1] ? months[first[1]] + to + months[last[1]] + ' ' + last[0]
                     : months[first[1]] + ' ' + last[0];
                 var R = id ? {
-                    cols: ['No', 'Proyek', 'Periode', 'Ringkasan pekerjaan', 'Aktivitas', 'Total jam'],
+                    cols: ['No', 'Proyek', 'Periode', 'Ringkasan pekerjaan', 'Total jam'],
                     act: 'aktivitas', hrs: 'jam', other: 'Pekerjaan lainnya', untitled: 'Tanpa judul pekerjaan', eg: 'antara lain', act1: 'aktivitas',
-                    meta: '{p} proyek · {n} aktivitas · {h} jam'
+                    meta: '{p} proyek · {h} jam'
                 } : {
-                    cols: ['No', 'Project', 'Period', 'Summary of work', 'Activities', 'Total hours'],
+                    cols: ['No', 'Project', 'Period', 'Summary of work', 'Total hours'],
                     act: 'activities', hrs: 'h', other: 'Other work', untitled: 'No job title', eg: 'e.g.', act1: 'activity',
-                    meta: '{p} projects · {n} activities · {h} hours'
+                    meta: '{p} projects · {h} hours'
                 };
                 var byProject = {};
                 recap.forEach(function (e) {
@@ -4305,6 +4356,7 @@
                     var key = kind ? 'k:' + kind.k : (raw ? 't:' + workKey(raw) : '~');
                     var kd = gp.kinds[key] || (gp.kinds[key] = { hours: 0, count: 0, names: {}, label: kind ? (id ? kind.id : kind.en) : null, re: kind ? kind.re : null });
                     kd.hours += h; kd.count++;
+                    (kd.entries || (kd.entries = [])).push(e);
                     // Only job titles that themselves fit the kind become examples
                     if (raw && (!kd.re || kd.re.test(raw.toLowerCase()))) {
                         var nt = niceTitle(raw), wk = workKey(raw);
@@ -4317,11 +4369,11 @@
                 names.forEach(function (nm) { grandH += byProject[nm].hours; grandN += byProject[nm].count; });
 
                 var rs = wb.addWorksheet(L.recapSheet, { properties: { tabColor: { argb: XC.accent } } });
-                setupSheet(rs, [6, 22, 18, 72, 11, 12], true);
+                setupSheet(rs, [6, 22, 18, 84, 12], true);
                 titleBlock(rs, L.recapTitle, name + ' · ' + period,
-                    state.accessKey + '  ·  ' + R.meta.replace('{p}', names.length).replace('{n}', grandN).replace('{h}', num(grandH)), 'F');
+                    state.accessKey + '  ·  ' + R.meta.replace('{p}', names.length).replace('{h}', num(grandH)), 'E');
                 var RH = 5;
-                headerRow(rs, RH, R.cols, [5, 6]);
+                headerRow(rs, RH, R.cols, [5]);
                 rs.views = [{ state: 'frozen', ySplit: RH, showGridLines: false }];
                 rs.pageSetup.printTitlesRow = RH + ':' + RH;
 
@@ -4336,21 +4388,12 @@
                         // Up to three job titles as examples, when they add something to the kind's name
                         var shown = kd.label ? examples.filter(function (x) { return workKey(x) !== workKey(kd.label); }).slice(0, 3)
                             .map(function (x) { return x.length > 32 ? x.slice(0, 31) + '…' : x; }) : [];
-                        return { label: label, examples: shown, hours: kd.hours, count: kd.count };
+                        return { label: label, examples: shown, hours: kd.hours, count: kd.count, entries: kd.entries || [] };
                     }).sort(function (a, b) { return b.hours - a.hours || b.count - a.count; });
-                    var top = kinds.length > 8 ? kinds.slice(0, 7) : kinds;
-                    var rest = kinds.length > 8 ? kinds.slice(7) : [];
-                    var lines = top.map(function (k) {
-                        return '• ' + k.label + ' · ' + k.count + ' ' + (k.count === 1 ? R.act1 : R.act) + (k.hours ? ' · ' + num(k.hours) + ' ' + R.hrs : '') +
-                            (k.examples.length ? '\n   ' + R.eg + ' ' + k.examples.join(', ') : '');
-                    });
-                    if (rest.length) {
-                        var rc = rest.reduce(function (s, k) { return s + k.count; }, 0);
-                        var rh = rest.reduce(function (s, k) { return s + k.hours; }, 0);
-                        lines.push('• ' + R.other + ' · ' + rc + ' ' + (rc === 1 ? R.act1 : R.act) + (rh ? ' · ' + num(rh) + ' ' + R.hrs : ''));
-                    }
+                    var lines = summaryBullets(kinds, 4).map(function (b) { return '• ' + b; });
+                    if (!lines.length) lines = ['-'];
                     var r = rs.getRow(rr);
-                    r.values = [idx + 1, nm, monthSpan(gp.first, gp.last), lines.join('\n'), gp.count, Math.round(gp.hours * 100) / 100];
+                    r.values = [idx + 1, nm, monthSpan(gp.first, gp.last), lines.join('\n'), Math.round(gp.hours * 100) / 100];
                     r.getCell(1).font = font({ color: { argb: XC.text3 } });
                     r.getCell(1).alignment = { vertical: 'top', horizontal: 'center' };
                     r.getCell(2).font = font({ bold: true });
@@ -4359,30 +4402,26 @@
                     r.getCell(3).alignment = { vertical: 'top', wrapText: true };
                     r.getCell(4).font = font({ color: { argb: XC.text2 } });
                     r.getCell(4).alignment = { vertical: 'top', wrapText: true };
-                    r.getCell(5).font = font({ color: { argb: XC.text2 } });
+                    r.getCell(5).font = font({ bold: true });
+                    r.getCell(5).numFmt = hFmt;
                     r.getCell(5).alignment = { vertical: 'top', horizontal: 'right' };
-                    r.getCell(6).font = font({ bold: true });
-                    r.getCell(6).numFmt = hFmt;
-                    r.getCell(6).alignment = { vertical: 'top', horizontal: 'right' };
                     // Row height for the bullet lines, so Excel shows every line without resizing
-                    var lineCount = lines.join('\n').split('\n').length;
-                    r.height = Math.max(20, lineCount * 13 + 6);
-                    for (var c = 1; c <= 6; c++) r.getCell(c).border = { bottom: hair };
+                    // About 95 characters fit on one line of the summary column
+                    var lineCount = lines.reduce(function (n, l) { return n + Math.max(1, Math.ceil(l.length / 95)); }, 0);
+                    r.height = Math.max(20, lineCount * 13 + 8);
+                    for (var c = 1; c <= 5; c++) r.getCell(c).border = { bottom: hair };
                     rr++;
                 });
                 var tr2 = rs.getRow(rr + 1);
                 tr2.getCell(4).value = L.total;
-                tr2.getCell(5).value = grandN;
-                tr2.getCell(6).value = Math.round(grandH * 100) / 100;
-                tr2.getCell(6).numFmt = hFmt;
+                tr2.getCell(5).value = Math.round(grandH * 100) / 100;
+                tr2.getCell(5).numFmt = hFmt;
                 tr2.height = 24;
-                for (var t2 = 1; t2 <= 6; t2++) tr2.getCell(t2).border = { top: { style: 'medium', color: { argb: XC.navy } } };
+                for (var t2 = 1; t2 <= 5; t2++) tr2.getCell(t2).border = { top: { style: 'medium', color: { argb: XC.navy } } };
                 tr2.getCell(4).font = font({ bold: true, color: { argb: XC.text2 } });
                 tr2.getCell(4).alignment = { vertical: 'middle', horizontal: 'right' };
-                tr2.getCell(5).font = font({ bold: true, color: { argb: XC.text2 } });
+                tr2.getCell(5).font = font({ bold: true, size: 12, color: { argb: XC.navy } });
                 tr2.getCell(5).alignment = { vertical: 'middle', horizontal: 'right' };
-                tr2.getCell(6).font = font({ bold: true, size: 12, color: { argb: XC.navy } });
-                tr2.getCell(6).alignment = { vertical: 'middle', horizontal: 'right' };
             }
 
             var today = new Date();
