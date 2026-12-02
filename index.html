@@ -583,6 +583,11 @@
         .entry-meta.is-running { color: var(--live); }
         .run-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--live); flex-shrink: 0; }
 
+        .entry-project { font-weight: 500; color: var(--text-2); }
+        .cell-project { display: block; font-size: 12px; color: var(--text-3); }
+        .label-opt { font-weight: 400; color: var(--text-3); }
+        .import-spacer { display: block; }
+        @media (max-width: 560px) { .import-spacer { display: none; } }
         .entry-job { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: var(--text); }
         .entry-task { margin: 2px 0 0; font-size: 14px; line-height: 22px; color: var(--text-2); }
         .entry-assoc { margin: var(--sp-2) 0 0; display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--text-3); }
@@ -1132,7 +1137,7 @@
 
     <!-- Plain link to the privacy policy, readable without JavaScript (required for Google sign-in branding) -->
     <footer class="site-foot">
-        <p>Woker: a timesheet app for logging work by project and downloading monthly Excel timesheets.</p>
+        <p>Woker: a timesheet app for logging work by client and downloading monthly Excel timesheets.</p>
         <p><a href="privacy.html">Privacy Policy</a> · <a href="privacy.html#id">Kebijakan Privasi</a></p>
     </footer>
 
@@ -1195,7 +1200,7 @@
         var i18n = {
             id: {
                 appTag: "Timesheet kerja",
-                loginPitch: "Catat pekerjaan per proyek. Unduh timesheet bulanan dalam Excel.",
+                loginPitch: "Catat pekerjaan per klien. Unduh timesheet bulanan dalam Excel.",
                 previewTotal: "Total jam, November",
                 loginFoot: "Satu akun, semua perangkat Anda",
                 loginTitle: "Masuk ke Woker",
@@ -1216,8 +1221,11 @@
                 tabWork: "Pekerjaan",
                 tabReport: "Laporan",
                 formTitle: "Catatan baru",
-                fClient: "Proyek",
-                fClientPh: "Contoh: Proyek Atlas",
+                fClient: "Klien",
+                fClientPh: "Contoh: PT Atlas",
+                fProject: "Proyek",
+                fProjectOpt: "opsional",
+                fProjectPh: "Contoh: Arbitrase BANI",
                 fDate: "Tanggal",
                 fStart: "Waktu mulai",
                 fEnd: "Waktu selesai",
@@ -1239,15 +1247,15 @@
                 emptyReportSub: "Tambahkan catatan pekerjaan di tab Pekerjaan untuk melihat laporan bulan ini.",
                 totalHours: "Total jam",
                 activities: "Aktivitas",
-                clients: "Proyek",
+                clients: "Klien",
                 running: "Berjalan",
-                byClient: "Jam per proyek",
-                moreClients: "{count} proyek lainnya di tabel",
+                byClient: "Jam per klien",
+                moreClients: "{count} klien lainnya di tabel",
                 exportBtn: "Unduh Excel",
                 exportEmpty: "Tidak ada data untuk diunduh",
                 exportSuccess: "Timesheet diunduh",
                 thDate: "Tgl",
-                thClient: "Proyek",
+                thClient: "Klien",
                 thJob: "Pekerjaan",
                 thTask: "Detail pekerjaan",
                 thAssoc: "Tim",
@@ -1284,13 +1292,13 @@
                 btnImport: "Impor Excel",
                 importTitle: "Impor dari Excel",
                 importSub: "{count} entri terdeteksi dari “{file}”. Periksa, ubah, atau hapus centang sebelum disimpan.",
-                importNone: "Tidak ada tabel timesheet yang dikenali dalam file ini. Pastikan terdapat kolom Tanggal, Proyek (atau Klien), dan Pekerjaan/Detail Pekerjaan.",
+                importNone: "Tidak ada tabel timesheet yang dikenali dalam file ini. Pastikan terdapat kolom Tanggal, Klien, dan Pekerjaan/Detail Pekerjaan.",
                 importReadErr: "Gagal membaca file Excel.",
                 importConfirm: "Impor {count} entri",
                 importing: "Mengimpor…",
                 importDone: "{count} entri berhasil diimpor",
                 importDup: "Kemungkinan duplikat",
-                importInvalid: "Entri yang ditandai merah belum lengkap (Proyek, Tanggal, dan Pekerjaan/Detail wajib diisi). Perbaiki atau hapus centangnya.",
+                importInvalid: "Entri yang ditandai merah belum lengkap (Klien, Tanggal, dan Pekerjaan/Detail wajib diisi). Perbaiki atau hapus centangnya.",
                 assocPh: "Pilih anggota tim",
                 privacyLink: "Kebijakan privasi",
                 shareBtn: "Kirim",
@@ -1350,10 +1358,10 @@
                 assocRemove: "Hapus “{name}” dari daftar",
                 assocRemoved: "“{name}” dihapus dari daftar",
                 activityOne: "aktivitas",
-                clientOne: "proyek",
+                clientOne: "klien",
                 assocAdd: "Tambah “{name}”",
                 btnStart: "Mulai timer",
-                searchPh: "Cari proyek, pekerjaan, atau detail",
+                searchPh: "Cari klien, proyek, pekerjaan, atau detail",
                 matches: "{count} hasil",
                 emptySearch: "Tidak ada catatan yang cocok dengan “{q}”.",
                 btnDuplicate: "Duplikat",
@@ -1373,13 +1381,13 @@
                 scMonth: "Bulan sebelum atau berikutnya",
                 scSave: "Simpan catatan",
                 scHelp: "Tampilkan pengaturan dan pintasan",
-                allClients: "Semua proyek",
-                exportClient: "Unduhan memuat semua bulan untuk proyek ini",
+                allClients: "Semua klien",
+                exportClient: "Unduhan memuat semua bulan untuk klien ini",
                 months: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
             },
             en: {
                 appTag: "Work timesheet",
-                loginPitch: "Log your work by project. Download the month as an Excel timesheet.",
+                loginPitch: "Log your work by client. Download the month as an Excel timesheet.",
                 previewTotal: "Total hours, November",
                 loginFoot: "One account, all your devices",
                 loginTitle: "Log in to Woker",
@@ -1400,8 +1408,11 @@
                 tabWork: "Work",
                 tabReport: "Report",
                 formTitle: "New entry",
-                fClient: "Project",
-                fClientPh: "e.g. Project Atlas",
+                fClient: "Client",
+                fClientPh: "e.g. PT Atlas",
+                fProject: "Project",
+                fProjectOpt: "optional",
+                fProjectPh: "e.g. BANI Arbitration",
                 fDate: "Date",
                 fStart: "Start time",
                 fEnd: "End time",
@@ -1423,15 +1434,15 @@
                 emptyReportSub: "Add work records in the Work tab to view this month's report.",
                 totalHours: "Total hours",
                 activities: "Activities",
-                clients: "Projects",
+                clients: "Clients",
                 running: "Running",
-                byClient: "Hours by project",
-                moreClients: "{count} more projects in the table",
+                byClient: "Hours by client",
+                moreClients: "{count} more clients in the table",
                 exportBtn: "Download Excel",
                 exportEmpty: "No data to download",
                 exportSuccess: "Timesheet downloaded",
                 thDate: "Date",
-                thClient: "Project",
+                thClient: "Client",
                 thJob: "Job title",
                 thTask: "Task description",
                 thAssoc: "Team",
@@ -1468,13 +1479,13 @@
                 btnImport: "Import Excel",
                 importTitle: "Import from Excel",
                 importSub: "{count} entries detected from “{file}”. Review, edit, or untick before saving.",
-                importNone: "No recognizable timesheet table found in this file. Make sure it has Date, Project (or Client), and Job/Task columns.",
+                importNone: "No recognizable timesheet table found in this file. Make sure it has Date, Client, and Job/Task columns.",
                 importReadErr: "Failed to read the Excel file.",
                 importConfirm: "Import {count} entries",
                 importing: "Importing…",
                 importDone: "{count} entries imported",
                 importDup: "Possible duplicate",
-                importInvalid: "Entries marked red are incomplete (Project, Date, and Job/Task are required). Fix or untick them.",
+                importInvalid: "Entries marked red are incomplete (Client, Date, and Job/Task are required). Fix or untick them.",
                 assocPh: "Search team",
                 privacyLink: "Privacy policy",
                 shareBtn: "Send",
@@ -1534,10 +1545,10 @@
                 assocRemove: "Remove “{name}” from the list",
                 assocRemoved: "Removed “{name}” from the list",
                 activityOne: "activity",
-                clientOne: "project",
+                clientOne: "client",
                 assocAdd: "Add “{name}”",
                 btnStart: "Start timer",
-                searchPh: "Search project, job or task",
+                searchPh: "Search client, project, job or task",
                 matches: "{count} matches",
                 emptySearch: "No entries match “{q}”.",
                 btnDuplicate: "Duplicate",
@@ -1557,8 +1568,8 @@
                 scMonth: "Previous or next month",
                 scSave: "Save entry",
                 scHelp: "Show settings and shortcuts",
-                allClients: "All projects",
-                exportClient: "The download includes every month for this project",
+                allClients: "All clients",
+                exportClient: "The download includes every month for this client",
                 months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
             }
         };
@@ -1700,7 +1711,7 @@
                 .filter(function (s) { return s && s !== '-'; });
         };
         /* Saved and removed names live in the account's profile document, so they match on every device */
-        var LIST_FIELDS = { saved: 'savedAssoc', assoc: 'hiddenAssoc', client: 'hiddenClient', job: 'hiddenJob' };
+        var LIST_FIELDS = { saved: 'savedAssoc', assoc: 'hiddenAssoc', client: 'hiddenClient', project: 'hiddenProject', job: 'hiddenJob' };
         var legacyKey = function(kind) {
             var k = safeCollectionKey(state.accessKey || 'anon');
             return kind === 'saved' ? 'woker_roster_' + k : kind === 'assoc' ? 'woker_hidden_' + k : 'woker_hidden_' + kind + '_' + k;
@@ -2073,9 +2084,9 @@
                 '    <div class="auth-pitch">' +
                 '      <h1>' + t('loginPitch') + '</h1>' +
                 '      <div class="auth-preview" aria-hidden="true">' +
-                '        <div class="auth-preview-row"><span class="auth-preview-day">28</span><span><span class="auth-preview-client">PROJECT ATLAS</span><span class="auth-preview-task">Legal Memorandum</span></span><span class="auth-preview-hours">3.50h</span></div>' +
-                '        <div class="auth-preview-row"><span class="auth-preview-day">27</span><span><span class="auth-preview-client">PROJECT BOREALIS</span><span class="auth-preview-task">Contract Drafting</span></span><span class="auth-preview-hours">2.25h</span></div>' +
-                '        <div class="auth-preview-row"><span class="auth-preview-day">26</span><span><span class="auth-preview-client">PROJECT CENDANA</span><span class="auth-preview-task">Legal Opinion</span></span><span class="auth-preview-hours">3.25h</span></div>' +
+                '        <div class="auth-preview-row"><span class="auth-preview-day">28</span><span><span class="auth-preview-client">PT ATLAS</span><span class="auth-preview-task">Legal Memorandum</span></span><span class="auth-preview-hours">3.50h</span></div>' +
+                '        <div class="auth-preview-row"><span class="auth-preview-day">27</span><span><span class="auth-preview-client">PT BOREALIS</span><span class="auth-preview-task">Contract Drafting</span></span><span class="auth-preview-hours">2.25h</span></div>' +
+                '        <div class="auth-preview-row"><span class="auth-preview-day">26</span><span><span class="auth-preview-client">PT CENDANA</span><span class="auth-preview-task">Legal Opinion</span></span><span class="auth-preview-hours">3.25h</span></div>' +
                 '        <div class="auth-preview-total"><span>' + t('previewTotal') + '</span><strong>142.5h</strong></div>' +
                 '      </div>' +
                 '    </div>' +
@@ -2204,11 +2215,14 @@
             if (isHidden !== !!hide) toggleInList(kind, value, hide);
         };
         // Values used before, most used first, minus the ones removed from the list
-        var valueRoster = function(kind) {
-            var field = kind === 'client' ? 'client' : 'jobTitle';
+        var valueRoster = function(kind, scopeClient) {
+            var field = kind === 'client' ? 'client' : kind === 'project' ? 'project' : 'jobTitle';
+            var scope = String(scopeClient || '').trim().toUpperCase();
             var count = {}, display = {}, hidden = {};
             hiddenOf(kind).forEach(function (n) { hidden[n.toLowerCase()] = true; });
             allEntries().forEach(function (e) {
+                // Projects are suggested for the client already typed, when there is one
+                if (scope && kind === 'project' && String(e.client || '').toUpperCase() !== scope) return;
                 var v = String(e[field] || '').trim();
                 if (!v || v === '-') return;
                 var k = v.toLowerCase();
@@ -2225,14 +2239,14 @@
                 (placeholder ? ' placeholder="' + placeholder + '"' : '') + (value ? ' value="' + esc(value) + '"' : '') + '>' +
                 '<ul class="assoc-menu" role="listbox" hidden></ul></div>';
         };
-        var mountCombo = function(wrap, kind) {
+        var mountCombo = function(wrap, kind, scopeInput) {
             var input = wrap.querySelector('input');
             var menu = wrap.querySelector('.assoc-menu');
             var options = [], active = -1, filtering = false, inMenu = false;
             var close = function () { menu.hidden = true; input.setAttribute('aria-expanded', 'false'); };
             var render = function () {
                 var q = filtering ? input.value.trim().toLowerCase() : '';
-                options = valueRoster(kind).filter(function (n) { return !q || n.toLowerCase().indexOf(q) >= 0; });
+                options = valueRoster(kind, scopeInput ? scopeInput.value : '').filter(function (n) { return !q || n.toLowerCase().indexOf(q) >= 0; });
                 if (!options.length) { close(); return; }
                 if (active >= options.length) active = options.length - 1;
                 menu.innerHTML = options.map(function (o, i) {
@@ -2542,6 +2556,16 @@
                                  comboHTML('f-client', t('fClientPh')) +
                 '              </div>' +
                 '              <div class="field">' +
+                '                <label class="label" for="f-project">' + t('fProject') + ' <span class="label-opt">' + t('fProjectOpt') + '</span></label>' +
+                                 comboHTML('f-project', t('fProjectPh')) +
+                '              </div>' +
+                '            </div>' +
+                '            <div class="field-row">' +
+                '              <div class="field">' +
+                '                <label class="label" for="f-job">' + t('fJob') + '</label>' +
+                                 comboHTML('f-job', t('fJobPh')) +
+                '              </div>' +
+                '              <div class="field">' +
                 '                <label class="label" for="f-date">' + t('fDate') + '</label>' +
                 '                <input id="f-date" type="date" required value="' + getToday() + '">' +
                 '              </div>' +
@@ -2561,15 +2585,9 @@
                 '                <p class="hint-optional">' + t('fEndHint') + '</p>' +
                 '              </div>' +
                 '            </div>' +
-                '            <div class="field-row">' +
-                '              <div class="field">' +
-                '                <label class="label" for="f-assoc">' + t('fAssoc') + '</label>' +
-                                 pickerHTML('f-assoc') +
-                '              </div>' +
-                '              <div class="field">' +
-                '                <label class="label" for="f-job">' + t('fJob') + '</label>' +
-                                 comboHTML('f-job', t('fJobPh')) +
-                '              </div>' +
+                '            <div class="field">' +
+                '              <label class="label" for="f-assoc">' + t('fAssoc') + '</label>' +
+                               pickerHTML('f-assoc') +
                 '            </div>' +
                 '            <div class="field field-task">' +
                 '              <label class="label" for="f-task">' + t('fTask') + '</label>' +
@@ -2588,6 +2606,7 @@
                 '          </form>' +
                 '          <input type="file" id="import-file" accept=".xlsx,.xls,.csv" hidden>' +
                 '          <datalist id="dl-client"></datalist>' +
+                '          <datalist id="dl-project"></datalist>' +
                 '          <datalist id="dl-assoc"></datalist>' +
                 '          <datalist id="dl-job"></datalist>' +
                 '        </div>' +
@@ -2671,6 +2690,7 @@
             $('#f-client').required = true;
             $('#f-job').required = true;
             mountCombo($('[data-combo="f-client"]'), 'client');
+            mountCombo($('[data-combo="f-project"]'), 'project', $('#f-client'));
             mountCombo($('[data-combo="f-job"]'), 'job');
 
             $('#settings-btn').addEventListener('click', openSettings);
@@ -2816,7 +2836,7 @@
                 '  <div class="entry-left">' + figureHTML + '</div>' +
                 '  <div class="entry-body">' +
                 '    <div class="entry-top">' +
-                '      <span class="entry-client">' + esc(entry.client) + '</span>' +
+                '      <span class="entry-client">' + esc(entry.client) + (entry.project ? '<span class="entry-project"> · ' + esc(entry.project) + '</span>' : '') + '</span>' +
                        metaHTML + pendingHTML +
                 '    </div>' +
                      (entry.jobTitle ? '<p class="entry-job">' + esc(entry.jobTitle) + '</p>' : '') +
@@ -2868,7 +2888,7 @@
             var q = (state.query || '').toLowerCase();
             var filtered = q
                 ? allEntries().filter(function (e) {
-                    return [e.client, e.jobTitle, e.task, e.associates].join(' ').toLowerCase().indexOf(q) >= 0;
+                    return [e.client, e.project, e.jobTitle, e.task, e.associates].join(' ').toLowerCase().indexOf(q) >= 0;
                   }).sort(function (a, b) { return new Date(b.date) - new Date(a.date); })
                 : getFilteredEntries();
             $('#entry-count').textContent = q ? t('matches', { count: filtered.length }) : filtered.length + ' ' + t('itemCount');
@@ -3076,7 +3096,7 @@
                     rows +=
                         '<tr class="data-row">' +
                         '  <td class="cell-date">' + dateLabel + '</td>' +
-                        '  <td class="cell-client">' + esc(e.client) + '</td>' +
+                        '  <td class="cell-client">' + esc(e.client) + (e.project ? '<span class="cell-project">' + esc(e.project) + '</span>' : '') + '</td>' +
                         '  <td class="cell-job">' + esc(e.jobTitle || '-') + '</td>' +
                         '  <td class="cell-task">' + esc(e.task) + '</td>' +
                         '  <td class="cell-assoc">' + (e.associates && e.associates !== '-' ? '<i data-lucide="users"></i>' + esc(e.associates) : '<span class="cell-empty">-</span>') + '</td>' +
@@ -3119,6 +3139,7 @@
                 return out.sort(function (a, b) { return a.localeCompare(b); });
             };
             fill('#dl-client', uniqueValues(function (e) { return e.client; }));
+            fill('#dl-project', uniqueValues(function (e) { return e.project; }));
             fill('#dl-assoc', uniqueValues(function (e) { return e.associates; }));
             fill('#dl-job', uniqueValues(function (e) { return e.jobTitle; }));
         };
@@ -3165,6 +3186,7 @@
             }
 
             var client = $('#f-client').value.trim();
+            var project = $('#f-project').value.trim();
             var date = $('#f-date').value;
             var trackTime = $('#f-track').checked;
             var endTime = trackTime ? $('#f-end').value : '';
@@ -3177,6 +3199,7 @@
 
             var newEntry = {
                 client: client.toUpperCase(),
+                project: project,
                 jobTitle: jobTitle,
                 task: task,
                 date: date,
@@ -3191,12 +3214,14 @@
             };
 
             setHiddenOf('client', newEntry.client, false);
+            setHiddenOf('project', newEntry.project, false);
             setHiddenOf('job', newEntry.jobTitle, false);
             setSubmitting(true);
             var fs = window.FirebaseServices;
             try {
                 await writeLocal(fs.addDoc(entriesCol(), newEntry));
                 $('#f-client').value = '';
+                $('#f-project').value = '';
                 $('#f-job').value = '';
                 $('#f-task').value = '';
                 if (pickers['f-assoc']) pickers['f-assoc'].set('');
@@ -3252,6 +3277,7 @@
         var duplicateEntry = function(entry) {
             setActiveTab('input');
             $('#f-client').value = entry.client || '';
+            $('#f-project').value = entry.project || '';
             $('#f-job').value = entry.jobTitle || '';
             $('#f-task').value = entry.task || '';
             if (pickers['f-assoc']) pickers['f-assoc'].set(entry.associates);
@@ -3361,7 +3387,7 @@
         // Action sheet for an entry on phones: Duplicate, Edit, Delete
         var openRowActions = function(entry) {
             var overlay = openModal(
-                '<p class="sheet-title">' + esc(entry.client) + (entry.jobTitle ? ' · ' + esc(entry.jobTitle) : '') + '</p>' +
+                '<p class="sheet-title">' + esc(entry.client) + (entry.project ? ' · ' + esc(entry.project) : '') + (entry.jobTitle ? ' · ' + esc(entry.jobTitle) : '') + '</p>' +
                 '<div class="sheet-actions">' +
                 '  <button type="button" data-sheet="duplicate"><i data-lucide="copy"></i>' + t('btnDuplicate') + '</button>' +
                 '  <button type="button" data-sheet="edit"><i data-lucide="pencil-line"></i>' + t('modalEdit') + '</button>' +
@@ -3603,9 +3629,15 @@
                 '<div class="modal-icon"><i data-lucide="pencil-line"></i></div>' +
                 '<h4 class="modal-title">' + t('modalEdit') + '</h4>' +
                 '<div class="modal-fields">' +
-                '  <div class="field">' +
-                '    <label class="label" for="me-client">' + t('fClient') + '</label>' +
-                     comboHTML('me-client', '', entry.client) +
+                '  <div class="field-row">' +
+                '    <div class="field">' +
+                '      <label class="label" for="me-client">' + t('fClient') + '</label>' +
+                       comboHTML('me-client', '', entry.client) +
+                '    </div>' +
+                '    <div class="field">' +
+                '      <label class="label" for="me-project">' + t('fProject') + ' <span class="label-opt">' + t('fProjectOpt') + '</span></label>' +
+                       comboHTML('me-project', '', entry.project || '') +
+                '    </div>' +
                 '  </div>' +
                 '  <div class="field-row">' +
                 '    <div class="field"><label class="label">' + t('fDate') + '</label><input id="me-date" type="date" value="' + esc(entry.date) + '"></div>' +
@@ -3636,6 +3668,7 @@
 
             var assocPicker = mountPicker(overlay.querySelector('[data-picker="me-assoc"]'), entry.associates);
             mountCombo(overlay.querySelector('[data-combo="me-client"]'), 'client');
+            mountCombo(overlay.querySelector('[data-combo="me-project"]'), 'project', overlay.querySelector('#me-client'));
             mountCombo(overlay.querySelector('[data-combo="me-job"]'), 'job');
             overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
             overlay.querySelector('#me-track').addEventListener('change', function () {
@@ -3643,6 +3676,7 @@
             });
             overlay.querySelector('[data-modal-save]').addEventListener('click', async function () {
                 var client = overlay.querySelector('#me-client').value.trim();
+                var project = overlay.querySelector('#me-project').value.trim();
                 var date = overlay.querySelector('#me-date').value;
                 var associates = assocPicker.get();
                 var track = overlay.querySelector('#me-track').checked;
@@ -3671,8 +3705,10 @@
                 var fs = window.FirebaseServices;
                 try {
                     var docRef = entryRef(entry.id);
+                    if (project) setHiddenOf('project', project, false);
                     await writeLocal(fs.updateDoc(docRef, {
                         client: client.toUpperCase(),
+                        project: project,
                         date: date,
                         associates: associates || '-',
                         startTime: startTime,
@@ -3752,7 +3788,8 @@
         var IMPORT_COL_DEFS = [
             { key: 'task',   re: /detail|desc|uraian/i },
             { key: 'date',   re: /tanggal|tgl|date/i },
-            { key: 'client', re: /proyek|project|klien|client/i },
+            { key: 'client', re: /klien|client|customer|pelanggan/i },
+            { key: 'project', re: /proyek|project|matter|perkara/i },
             { key: 'assoc',  re: /assoc|team|\btim\b/i },
             { key: 'start',  re: /mulai|start/i },
             { key: 'end',    re: /selesai|end|finish/i },
@@ -3772,6 +3809,8 @@
                         if (map[def.key] == null && def.re.test(cell)) { map[def.key] = c; break; }
                     }
                 }
+                // Older files had only a "Project" (Proyek) column, which held the client
+                if (map.client == null && map.project != null) { map.client = map.project; delete map.project; }
                 if (map.date != null && map.client != null && (map.task != null || map.job != null)) {
                     return { row: r, map: map };
                 }
@@ -3793,6 +3832,7 @@
                 for (var r = hdr.row + 1; r < rows.length; r++) {
                     var row = rows[r] || [];
                     var client = String(row[map.client] == null ? '' : row[map.client]).trim();
+                    var project = map.project != null ? String(row[map.project] == null ? '' : row[map.project]).trim() : '';
                     var date = parseImportDate(row[map.date]);
                     var job = map.job != null ? String(row[map.job] || '').trim() : '';
                     var task = map.task != null ? String(row[map.task] || '').trim() : '';
@@ -3800,14 +3840,16 @@
                     var start = map.start != null ? parseImportTime(row[map.start]) : '';
                     var end = map.end != null ? parseImportTime(row[map.end]) : '';
 
-                    if (!client && !date && !job && !task) continue;
+                    // Rows with only a date are day headings in Woker's own export, not entries
+                    if (!client && !job && !task) continue;
                     if (/^total/i.test(client)) continue;
                     if (job === '-') job = '';
                     if (task === '-') task = '';
                     if (assoc === '-') assoc = '';
+                    if (project === '-') project = '';
 
                     items.push({
-                        client: client, date: date, jobTitle: job, task: task,
+                        client: client, project: project, date: date, jobTitle: job, task: task,
                         associates: assoc, startTime: start, endTime: end
                     });
                 }
@@ -3847,6 +3889,8 @@
                     '  <div class="import-grid">' +
                     '    <input type="date" data-f="date" value="' + esc(it.date) + '">' +
                     '    <input type="text" data-f="client" list="dl-client" placeholder="' + t('fClient') + '" value="' + esc(it.client) + '">' +
+                    '    <input type="text" data-f="project" list="dl-project" placeholder="' + t('fProject') + ' (' + t('fProjectOpt') + ')" value="' + esc(it.project || '') + '">' +
+                    '    <span class="import-spacer" aria-hidden="true"></span>' +
                     '    <input type="time" data-f="start" value="' + esc(it.startTime) + '">' +
                     '    <input type="time" data-f="end" value="' + esc(it.endTime) + '">' +
                     '    <input type="text" data-f="job" list="dl-job" placeholder="' + t('fJob') + '" value="' + esc(it.jobTitle) + '">' +
@@ -3903,7 +3947,7 @@
                         return el ? el.value.trim() : '';
                     };
                     var item = {
-                        client: get('client'), date: get('date'), startTime: get('start'),
+                        client: get('client'), project: get('project'), date: get('date'), startTime: get('start'),
                         endTime: get('end'), jobTitle: get('job'), associates: get('assoc'), task: get('task')
                     };
                     if (!item.client || !item.date || (!item.jobTitle && !item.task)) {
@@ -3927,6 +3971,7 @@
                     await writeLocal(Promise.all(selected.map(function (it) {
                         return fs.addDoc(colRef, {
                             client: it.client.toUpperCase(),
+                            project: it.project || '',
                             jobTitle: it.jobTitle,
                             task: it.task,
                             date: it.date,
@@ -4056,17 +4101,15 @@
         var buildWorkbook = function(ExcelJS, source, onlyClient) {
             var id = state.lang === 'id';
             var L = id ? {
-                title: 'Timesheet', recapTitle: 'Rekap pekerjaan per proyek', recapSheet: 'Rekap',
-                cols: ['Tanggal', 'Proyek', 'Pekerjaan', 'Detail pekerjaan', 'Tim', 'Mulai', 'Selesai', 'Jam'],
-                recapCols: ['No', 'Proyek', 'Uraian singkat pekerjaan', 'Total jam'],
+                title: 'Timesheet', recapSheet: 'Rekap',
+                cols: ['Tanggal', 'Klien', 'Proyek', 'Pekerjaan', 'Detail pekerjaan', 'Tim', 'Mulai', 'Selesai', 'Jam'],
                 total: 'Total jam', running: 'Berjalan', rounding: 'Pembulatan ke atas per {r} jam',
-                summary: '{n} aktivitas · {p} proyek', page: 'Halaman &P dari &N', locale: 'id-ID'
+                summary: '{n} aktivitas · {p} klien', page: 'Halaman &P dari &N', locale: 'id-ID'
             } : {
-                title: 'Timesheet', recapTitle: 'Work recap by project', recapSheet: 'Recap',
-                cols: ['Date', 'Project', 'Job title', 'Task description', 'Team', 'Start', 'End', 'Hours'],
-                recapCols: ['No', 'Project', 'Brief work description', 'Total hours'],
+                title: 'Timesheet', recapSheet: 'Recap',
+                cols: ['Date', 'Client', 'Project', 'Job title', 'Task description', 'Team', 'Start', 'End', 'Hours'],
                 total: 'Total hours', running: 'Running', rounding: 'Rounded up to {r} h',
-                summary: '{n} activities · {p} projects', page: 'Page &P of &N', locale: 'en-GB'
+                summary: '{n} activities · {p} client(s)', page: 'Page &P of &N', locale: 'en-GB'
             };
             var months = i18n[state.lang].months;
             var name = state.userName || 'User';
@@ -4129,19 +4172,19 @@
                 var g = grouped[k];
                 var sheetName = (months[g.m] + ' ' + g.y).substring(0, 31);
                 var ws = wb.addWorksheet(sheetName, { properties: { tabColor: { argb: XC.navy } } });
-                setupSheet(ws, [13, 22, 26, 58, 24, 9, 10, 9], true);
+                setupSheet(ws, [13, 20, 20, 24, 54, 22, 9, 10, 9], true);
 
                 var list = g.entries.slice().sort(function (a, b) {
                     return String(a.date).localeCompare(String(b.date)) || String(a.startTime || '').localeCompare(String(b.startTime || ''));
                 });
-                var projects = {};
-                list.forEach(function (e) { projects[e.client] = true; });
-                var metaParts = [state.accessKey, L.summary.replace('{n}', list.length).replace('{p}', Object.keys(projects).length)];
+                var clientsSeen = {};
+                list.forEach(function (e) { clientsSeen[e.client] = true; });
+                var metaParts = [state.accessKey, L.summary.replace('{n}', list.length).replace('{p}', Object.keys(clientsSeen).length)];
                 if (settings.rounding) metaParts.push(L.rounding.replace('{r}', String(settings.rounding).replace('.', id ? ',' : '.')));
-                titleBlock(ws, L.title, name + ' · ' + months[g.m] + ' ' + g.y, metaParts.join('  ·  '), 'H');
+                titleBlock(ws, L.title, name + ' · ' + months[g.m] + ' ' + g.y, metaParts.join('  ·  '), 'I');
 
                 var HEAD = 5;
-                headerRow(ws, HEAD, L.cols, [8]);
+                headerRow(ws, HEAD, L.cols, [9]);
                 ws.views = [{ state: 'frozen', ySplit: HEAD, showGridLines: false }];
                 ws.pageSetup.printTitlesRow = HEAD + ':' + HEAD;
 
@@ -4154,9 +4197,9 @@
                     // Day band, like the day headings in the app
                     var band = ws.getRow(row);
                     band.getCell(1).value = cellDate(p).toLocaleDateString(L.locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-                    ws.mergeCells(row, 1, row, 7);
+                    ws.mergeCells(row, 1, row, 8);
                     band.height = 20;
-                    for (var c = 1; c <= 8; c++) {
+                    for (var c = 1; c <= 9; c++) {
                         var bc = band.getCell(c);
                         bc.fill = fill(XC.tint);
                         bc.font = font({ bold: true });
@@ -4169,7 +4212,7 @@
                         var h = hoursOf(e);
                         var running = !e.noTime && !e.endTime;
                         r.values = [
-                            cellDate(p), e.client || '', (e.jobTitle && e.jobTitle !== '-') ? e.jobTitle : '', e.task || '',
+                            cellDate(p), e.client || '', e.project || '', (e.jobTitle && e.jobTitle !== '-') ? e.jobTitle : '', e.task || '',
                             (e.associates && e.associates !== '-') ? e.associates : '',
                             e.noTime ? '-' : (e.startTime || '-'),
                             e.noTime ? '-' : (e.endTime || L.running),
@@ -4178,45 +4221,46 @@
                         r.getCell(1).numFmt = 'dd/mm/yyyy';
                         r.getCell(1).font = font({ color: { argb: XC.text3 } });
                         r.getCell(2).font = font({ bold: true });
-                        r.getCell(3).font = font();
-                        r.getCell(4).font = font({ color: { argb: XC.text2 } });
-                        r.getCell(5).font = font({ color: { argb: XC.text3 } });
-                        [6, 7].forEach(function (cc) { r.getCell(cc).font = font({ color: { argb: XC.text3 } }); r.getCell(cc).alignment = { vertical: 'top', horizontal: 'center' }; });
-                        if (running) r.getCell(7).font = font({ color: { argb: XC.live } });
-                        r.getCell(8).numFmt = hFmt;
-                        r.getCell(8).font = font({ bold: h != null });
-                        r.getCell(8).alignment = { vertical: 'top', horizontal: 'right' };
-                        [1, 2, 3, 4, 5].forEach(function (cc) { r.getCell(cc).alignment = { vertical: 'top', horizontal: 'left', wrapText: cc === 4 || cc === 3 || cc === 5, indent: cc === 1 ? 1 : 0 }; });
-                        for (var b = 1; b <= 8; b++) r.getCell(b).border = { bottom: hair };
+                        r.getCell(3).font = font({ color: { argb: XC.text2 } });
+                        r.getCell(4).font = font();
+                        r.getCell(5).font = font({ color: { argb: XC.text2 } });
+                        r.getCell(6).font = font({ color: { argb: XC.text3 } });
+                        [7, 8].forEach(function (cc) { r.getCell(cc).font = font({ color: { argb: XC.text3 } }); r.getCell(cc).alignment = { vertical: 'top', horizontal: 'center' }; });
+                        if (running) r.getCell(8).font = font({ color: { argb: XC.live } });
+                        r.getCell(9).numFmt = hFmt;
+                        r.getCell(9).font = font({ bold: h != null });
+                        r.getCell(9).alignment = { vertical: 'top', horizontal: 'right' };
+                        [1, 2, 3, 4, 5, 6].forEach(function (cc) { r.getCell(cc).alignment = { vertical: 'top', horizontal: 'left', wrapText: cc >= 2, indent: cc === 1 ? 1 : 0 }; });
+                        for (var b = 1; b <= 9; b++) r.getCell(b).border = { bottom: hair };
                         row++;
                     });
-                    band.getCell(8).value = { formula: 'SUM(H' + startRow + ':H' + (row - 1) + ')', result: Math.round(dayTotal * 100) / 100 };
+                    band.getCell(9).value = { formula: 'SUM(I' + startRow + ':I' + (row - 1) + ')', result: Math.round(dayTotal * 100) / 100 };
                     // Show nothing for a day that only has entries without time
-                    band.getCell(8).numFmt = hFmt + ';-' + hFmt + ';""';
-                    band.getCell(8).alignment = { vertical: 'middle', horizontal: 'right' };
+                    band.getCell(9).numFmt = hFmt + ';-' + hFmt + ';""';
+                    band.getCell(9).alignment = { vertical: 'middle', horizontal: 'right' };
                     grand += dayTotal;
                 }
 
                 // Total: only data rows count (their date column holds a real date, day bands hold text)
                 var tr = ws.getRow(row + 1);
-                tr.getCell(7).value = L.total;
-                tr.getCell(8).value = { formula: 'SUMPRODUCT(ISNUMBER(A' + firstData + ':A' + (row - 1) + ')*H' + firstData + ':H' + (row - 1) + ')', result: Math.round(grand * 100) / 100 };
-                tr.getCell(8).numFmt = hFmt;
+                tr.getCell(8).value = L.total;
+                tr.getCell(9).value = { formula: 'SUMPRODUCT(ISNUMBER(A' + firstData + ':A' + (row - 1) + ')*I' + firstData + ':I' + (row - 1) + ')', result: Math.round(grand * 100) / 100 };
+                tr.getCell(9).numFmt = hFmt;
                 tr.height = 24;
-                for (var tc = 1; tc <= 8; tc++) tr.getCell(tc).border = { top: { style: 'medium', color: { argb: XC.navy } } };
-                tr.getCell(7).font = font({ bold: true, color: { argb: XC.text2 } });
-                tr.getCell(7).alignment = { vertical: 'middle', horizontal: 'right' };
-                tr.getCell(8).font = font({ bold: true, size: 12, color: { argb: XC.navy } });
+                for (var tc = 1; tc <= 9; tc++) tr.getCell(tc).border = { top: { style: 'medium', color: { argb: XC.navy } } };
+                tr.getCell(8).font = font({ bold: true, color: { argb: XC.text2 } });
                 tr.getCell(8).alignment = { vertical: 'middle', horizontal: 'right' };
+                tr.getCell(9).font = font({ bold: true, size: 12, color: { argb: XC.navy } });
+                tr.getCell(9).alignment = { vertical: 'middle', horizontal: 'right' };
 
-                ws.autoFilter = { from: { row: HEAD, column: 1 }, to: { row: row - 1, column: 8 } };
+                ws.autoFilter = { from: { row: HEAD, column: 1 }, to: { row: row - 1, column: 9 } };
             });
 
-            /* ---- Recap sheet: a short summary of what was done per project ----
-               Job titles that mean the same thing ("CONTRACT REVIEW/CONTRACT DRAFTING",
-               "Contract Review & Drafting") are grouped, then each project lists its main
-               kinds of work with activity count and hours, so it can go straight into a
-               slide or a review conversation. */
+            /* ---- Recap sheet: the firm's "List of Projects" form ----
+               Same table as the HR form (No., Client, Matter, Starting Month, Completion Month,
+               Your Role), one row per client and project. Matter is the Project field; without
+               one, it names the main kinds of work. Your Role summarises the work in the
+               person's own words, taken from their task descriptions. */
             var stem = function (w) {
                 return w.replace(/(ations|ation|ings|ing|ers|er|ed|es|s)$/, '') || w;
             };
@@ -4240,15 +4284,6 @@
                 }
                 return s;
             };
-            var num = function (h) {
-                var v = Math.round(h * 100) / 100;
-                return id ? String(v).replace('.', ',') : String(v);
-            };
-            var monthSpan = function (a, b) {
-                if (a[0] === b[0] && a[1] === b[1]) return months[a[1]].slice(0, 3) + ' ' + a[0];
-                if (a[0] === b[0]) return months[a[1]].slice(0, 3) + (id ? ' sampai ' : ' to ') + months[b[1]].slice(0, 3) + ' ' + b[0];
-                return months[a[1]].slice(0, 3) + ' ' + a[0] + (id ? ' sampai ' : ' to ') + months[b[1]].slice(0, 3) + ' ' + b[0];
-            };
             // Broad kinds of legal work, most specific first. The job title decides; when it only says
             // something generic like "Drafting", the task description can point to a more specific kind.
             var KINDS = [
@@ -4256,7 +4291,7 @@
                 { k: 'dd', re: /due diligence|\bdd\b|uji tuntas/, id: 'Due diligence', en: 'Due diligence' },
                 { k: 'memo', re: /memo|opinion|\blo\b|pendapat hukum/, id: 'Legal memorandum dan opini hukum', en: 'Legal memoranda and opinions' },
                 { k: 'contract', re: /contract|kontrak|perjanjian|agreement|\bsow\b|addendum|amandemen|amendment|\bnda\b/, id: 'Review dan drafting kontrak', en: 'Contract review and drafting' },
-                { k: 'litigation', re: /sidang|hearing|court|pengadilan|gugatan|kesimpulan|replik|duplik|arbitra|\bbani\b|somasi|kuasa|\bpoa\b|putusan|eksekusi|mediasi/, id: 'Litigasi dan arbitrase', en: 'Litigation and arbitration' },
+                { k: 'litigation', re: /sidang|hearing|court|pengadilan|gugatan|kesimpulan|replik|duplik|arbitra|\bbani\b|somasi|kuasa|\bpoa\b|putusan|eksekusi|mediasi|defen[cs]e|counterclaim|statement of claim|eksepsi|rekonvensi|memori|banding|kasasi|pkpu|kepailitan/, id: 'Litigasi dan arbitrase', en: 'Litigation and arbitration' },
                 { k: 'research', re: /research|riset|analisis|analysis|kajian/, id: 'Riset dan analisis hukum', en: 'Legal research and analysis' },
                 { k: 'meeting', re: /meeting|rapat|\bcall\b|briefing|visit|kunjungan|kick.?off|diskusi|discussion|\bmom\b|minutes|presentation|presentasi/, id: 'Rapat, koordinasi, dan presentasi', en: 'Meetings, coordination and presentations' },
                 { k: 'correspondence', re: /e-?mail|correspond|korespond|surat|letter|\bloq\b|update/, id: 'Korespondensi dengan klien', en: 'Client correspondence' },
@@ -4328,100 +4363,82 @@
             };
 
             var recap = source.filter(function (e) { return ymd(e.date); })
-                .sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+                .sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || String(a.startTime || '').localeCompare(String(b.startTime || '')); });
             if (recap.length) {
-                var first = ymd(recap[0].date), last = ymd(recap[recap.length - 1].date);
-                var to = id ? ' sampai ' : ' to ';
-                var period = first[0] !== last[0] ? months[first[1]] + ' ' + first[0] + to + months[last[1]] + ' ' + last[0]
-                    : first[1] !== last[1] ? months[first[1]] + to + months[last[1]] + ' ' + last[0]
-                    : months[first[1]] + ' ' + last[0];
-                var R = id ? {
-                    cols: ['No', 'Proyek', 'Periode', 'Ringkasan pekerjaan', 'Total jam'],
-                    act: 'aktivitas', hrs: 'jam', other: 'Pekerjaan lainnya', untitled: 'Tanpa judul pekerjaan', eg: 'antara lain', act1: 'aktivitas',
-                    meta: '{p} proyek · {h} jam'
-                } : {
-                    cols: ['No', 'Project', 'Period', 'Summary of work', 'Total hours'],
-                    act: 'activities', hrs: 'h', other: 'Other work', untitled: 'No job title', eg: 'e.g.', act1: 'activity',
-                    meta: '{p} projects · {h} hours'
+                var firstY = ymd(recap[0].date)[0], lastY = ymd(recap[recap.length - 1].date)[0];
+                var yearLabel = firstY === lastY ? String(firstY) : firstY + '-' + lastY;
+                var monthName = function (p) { return months[p[1]] + ' ' + p[0]; };
+                var R = {
+                    title: 'List of Projects ' + yearLabel,
+                    nameLabel: 'Name of Employee: ',
+                    ask: 'Please write down the projects you are working on in ' + yearLabel + ':',
+                    cols: ['No.', 'Client', 'Matter', 'Starting Month', 'Completion Month', 'Your Role']
                 };
-                var byProject = {};
+                var byMatter = {}, order = [];
                 recap.forEach(function (e) {
-                    var nm = e.client || '-';
-                    var gp = byProject[nm] || (byProject[nm] = { hours: 0, count: 0, first: ymd(e.date), last: ymd(e.date), kinds: {} });
-                    var h = hoursOf(e) || 0;
-                    gp.hours += h; gp.count++; gp.last = ymd(e.date);
+                    var cl = String(e.client || '-').trim() || '-';
+                    var pj = String(e.project || '').trim();
+                    var key = cl.toUpperCase() + '|' + pj.toLowerCase();
+                    var gp = byMatter[key];
+                    if (!gp) { gp = byMatter[key] = { client: cl, project: pj, first: ymd(e.date), last: ymd(e.date), kinds: {} }; order.push(key); }
+                    gp.last = ymd(e.date);
                     var raw = (e.jobTitle && e.jobTitle !== '-') ? e.jobTitle : '';
                     var kind = kindOf(e);
                     // Known kinds group together; anything else groups by its (normalised) job title
-                    var key = kind ? 'k:' + kind.k : (raw ? 't:' + workKey(raw) : '~');
-                    var kd = gp.kinds[key] || (gp.kinds[key] = { hours: 0, count: 0, names: {}, label: kind ? (id ? kind.id : kind.en) : null, re: kind ? kind.re : null });
-                    kd.hours += h; kd.count++;
-                    (kd.entries || (kd.entries = [])).push(e);
-                    // Only job titles that themselves fit the kind become examples
-                    if (raw && (!kd.re || kd.re.test(raw.toLowerCase()))) {
-                        var nt = niceTitle(raw), wk = workKey(raw);
-                        var ex = kd.names[wk] || (kd.names[wk] = { label: nt, n: 0 });
-                        ex.n++;
-                    }
+                    var kkey = kind ? 'k:' + kind.k : (raw ? 't:' + workKey(raw) : '~');
+                    var kd = gp.kinds[kkey] || (gp.kinds[kkey] = { hours: 0, count: 0, label: kind ? (id ? kind.id : kind.en) : (raw ? niceTitle(raw) : null), entries: [] });
+                    kd.hours += hoursOf(e) || 0; kd.count++;
+                    kd.entries.push(e);
                 });
-                var names = Object.keys(byProject).sort(function (a, b) { return byProject[b].hours - byProject[a].hours || a.localeCompare(b); });
-                var grandH = 0, grandN = 0;
-                names.forEach(function (nm) { grandH += byProject[nm].hours; grandN += byProject[nm].count; });
+                // Oldest matter first, the way the form lists a year of work
+                order.sort(function (a, b) {
+                    var A = byMatter[a], B = byMatter[b];
+                    return (A.first[0] - B.first[0]) || (A.first[1] - B.first[1]) || (A.first[2] - B.first[2]) || A.client.localeCompare(B.client) || A.project.localeCompare(B.project);
+                });
 
                 var rs = wb.addWorksheet(L.recapSheet, { properties: { tabColor: { argb: XC.accent } } });
-                setupSheet(rs, [6, 22, 18, 84, 12], true);
-                titleBlock(rs, L.recapTitle, name + ' · ' + period,
-                    state.accessKey + '  ·  ' + R.meta.replace('{p}', names.length).replace('{h}', num(grandH)), 'E');
+                setupSheet(rs, [6, 24, 34, 15, 15, 72], true);
+                rs.getCell('A1').value = R.title;
+                rs.getCell('A1').font = font({ size: 16, bold: true, color: { argb: XC.navy } });
+                rs.getRow(1).height = 28;
+                rs.getCell('A2').value = { richText: [{ text: R.nameLabel, font: font({ size: 11 }) }, { text: name, font: font({ size: 11, bold: true }) }] };
+                rs.getCell('A3').value = R.ask;
+                rs.getCell('A3').font = font({ size: 11 });
+                ['A1', 'A2', 'A3'].forEach(function (a) { rs.mergeCells(a + ':F' + a.slice(1)); });
                 var RH = 5;
-                headerRow(rs, RH, R.cols, [5]);
+                headerRow(rs, RH, R.cols, []);
+                rs.getRow(RH).eachCell(function (c, col) { c.alignment = { vertical: 'middle', horizontal: col === 1 ? 'center' : 'left', indent: col === 1 ? 0 : 1, wrapText: true }; });
                 rs.views = [{ state: 'frozen', ySplit: RH, showGridLines: false }];
                 rs.pageSetup.printTitlesRow = RH + ':' + RH;
 
                 var rr = RH + 1;
-                names.forEach(function (nm, idx) {
-                    var gp = byProject[nm];
-                    var kinds = Object.keys(gp.kinds).map(function (k) {
-                        var kd = gp.kinds[k];
-                        var examples = Object.keys(kd.names).map(function (w) { return kd.names[w]; })
-                            .sort(function (a, b) { return b.n - a.n; }).map(function (x) { return x.label; });
-                        var label = kd.label || examples[0] || R.untitled;
-                        // Up to three job titles as examples, when they add something to the kind's name
-                        var shown = kd.label ? examples.filter(function (x) { return workKey(x) !== workKey(kd.label); }).slice(0, 3)
-                            .map(function (x) { return x.length > 32 ? x.slice(0, 31) + '…' : x; }) : [];
-                        return { label: label, examples: shown, hours: kd.hours, count: kd.count, entries: kd.entries || [] };
-                    }).sort(function (a, b) { return b.hours - a.hours || b.count - a.count; });
+                var wrapLines = function (txt, width) {
+                    return String(txt || '').split('\n').reduce(function (n, l) { return n + Math.max(1, Math.ceil(l.length / width)); }, 0);
+                };
+                order.forEach(function (key, idx) {
+                    var gp = byMatter[key];
+                    var kinds = Object.keys(gp.kinds).map(function (k) { return gp.kinds[k]; })
+                        .sort(function (a, b) { return b.hours - a.hours || b.count - a.count; });
+                    var matter = gp.project || kinds.map(function (k) { return k.label; }).filter(Boolean).slice(0, 2).join(id ? ' serta ' : ' and ') || '-';
                     var lines = summaryBullets(kinds, 4).map(function (b) { return '• ' + b; });
-                    if (!lines.length) lines = ['-'];
+                    var role = lines.length ? lines.join('\n') : '-';
                     var r = rs.getRow(rr);
-                    r.values = [idx + 1, nm, monthSpan(gp.first, gp.last), lines.join('\n'), Math.round(gp.hours * 100) / 100];
-                    r.getCell(1).font = font({ color: { argb: XC.text3 } });
+                    r.values = [idx + 1, gp.client, matter, monthName(gp.first), monthName(gp.last), role];
+                    r.getCell(1).font = font();
                     r.getCell(1).alignment = { vertical: 'top', horizontal: 'center' };
                     r.getCell(2).font = font({ bold: true });
-                    r.getCell(2).alignment = { vertical: 'top', wrapText: true };
-                    r.getCell(3).font = font({ color: { argb: XC.text3 } });
-                    r.getCell(3).alignment = { vertical: 'top', wrapText: true };
-                    r.getCell(4).font = font({ color: { argb: XC.text2 } });
-                    r.getCell(4).alignment = { vertical: 'top', wrapText: true };
-                    r.getCell(5).font = font({ bold: true });
-                    r.getCell(5).numFmt = hFmt;
-                    r.getCell(5).alignment = { vertical: 'top', horizontal: 'right' };
-                    // Row height for the bullet lines, so Excel shows every line without resizing
-                    // About 95 characters fit on one line of the summary column
-                    var lineCount = lines.reduce(function (n, l) { return n + Math.max(1, Math.ceil(l.length / 95)); }, 0);
+                    r.getCell(3).font = font();
+                    r.getCell(4).font = font();
+                    r.getCell(5).font = font();
+                    r.getCell(6).font = font({ color: { argb: XC.text2 } });
+                    [2, 3, 4, 5, 6].forEach(function (c) { r.getCell(c).alignment = { vertical: 'top', horizontal: 'left', wrapText: true, indent: 1 }; });
+                    // Row height for the wrapped lines, so Excel shows every line without resizing
+                    var lineCount = Math.max(wrapLines(role, 80), wrapLines(matter, 34), wrapLines(gp.client, 22));
                     r.height = Math.max(20, lineCount * 13 + 8);
-                    for (var c = 1; c <= 5; c++) r.getCell(c).border = { bottom: hair };
+                    for (var c = 1; c <= 6; c++) r.getCell(c).border = { top: hair, bottom: hair, left: hair, right: hair };
                     rr++;
                 });
-                var tr2 = rs.getRow(rr + 1);
-                tr2.getCell(4).value = L.total;
-                tr2.getCell(5).value = Math.round(grandH * 100) / 100;
-                tr2.getCell(5).numFmt = hFmt;
-                tr2.height = 24;
-                for (var t2 = 1; t2 <= 5; t2++) tr2.getCell(t2).border = { top: { style: 'medium', color: { argb: XC.navy } } };
-                tr2.getCell(4).font = font({ bold: true, color: { argb: XC.text2 } });
-                tr2.getCell(4).alignment = { vertical: 'middle', horizontal: 'right' };
-                tr2.getCell(5).font = font({ bold: true, size: 12, color: { argb: XC.navy } });
-                tr2.getCell(5).alignment = { vertical: 'middle', horizontal: 'right' };
+                rs.autoFilter = { from: { row: RH, column: 1 }, to: { row: rr - 1, column: 6 } };
             }
 
             var today = new Date();
