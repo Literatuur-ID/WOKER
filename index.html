@@ -1100,12 +1100,13 @@
         }
 
         /* ---------- Phones: bottom navigation with a raised + button; New Entry opens as a sheet ---------- */
-        .bottom-nav, .entry-backdrop, .form-close { display: none; }
+        .bottom-nav, .entry-backdrop, .form-close, .sheet-grabber { display: none; }
         .form-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
-        .account-list { margin: var(--sp-2) 0 var(--sp-2); display: flex; flex-direction: column; gap: var(--sp-3); }
-        .account-list div { display: flex; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-3) var(--sp-4); background: var(--raised); border-radius: var(--r-md); }
-        .account-list dt { color: var(--text-3); }
-        .account-list dd { margin: 0; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; }
+        .account-list { margin: var(--sp-4) 0 0; background: var(--raised); border-radius: var(--r-md); overflow: hidden; }
+        .account-list div { display: flex; justify-content: space-between; gap: var(--sp-4); min-height: 48px; align-items: center; padding: 0 var(--sp-4); border-bottom: 1px solid var(--line); }
+        .account-list div:last-child { border-bottom: none; }
+        .account-list dt { color: var(--text-2); }
+        .account-list dd { margin: 0; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         @media (max-width: 767px) {
             .tabs, .header-actions { display: none !important; }
             .header-inner { grid-template-areas: "brand . ." "month month month"; }
@@ -1115,38 +1116,39 @@
             .bottom-nav {
                 position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
                 display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
-                padding: 6px max(var(--sp-2), env(safe-area-inset-left, 0px)) calc(6px + env(safe-area-inset-bottom, 0px));
+                padding: var(--sp-1) max(var(--sp-2), env(safe-area-inset-left, 0px)) calc(var(--sp-1) + env(safe-area-inset-bottom, 0px));
                 background: var(--card);
                 border-top: 1px solid var(--line);
-                border-radius: 20px 20px 0 0;
-                box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.12);
+                border-radius: var(--r-lg) var(--r-lg) 0 0;
+                box-shadow: 0 -1px 8px rgba(0, 0, 0, 0.04);
             }
+            [data-theme="dark"] .bottom-nav { box-shadow: none; }
             .bnav-btn {
-                display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;
-                min-height: 56px; padding: 4px 0; min-width: 0;
-                background: none; border: none; cursor: pointer;
-                font-size: 11px; line-height: 14px; font-weight: 500; color: var(--text-3);
+                display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--sp-1);
+                min-height: 56px; padding: var(--sp-1) 0; min-width: 0;
+                background: none; border: none; border-radius: var(--r-sm); cursor: pointer;
+                font-size: 11px; line-height: 16px; font-weight: 500; color: var(--text-3);
                 transition: color var(--t-fast) var(--ease);
             }
             .bnav-btn span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-            .bnav-btn .lucide { width: 24px; height: 24px; }
+            .bnav-btn .lucide { width: 24px; height: 24px; stroke-width: 1.5; }
             .bnav-btn.active { color: var(--accent); }
             .bnav-btn.active .lucide { stroke-width: 2; }
-            .bnav-btn:active { color: var(--text); }
-            .bnav-new { position: relative; color: var(--text); }
+            .bnav-new { position: relative; color: var(--text-2); }
+            /* The one raised element: a rounded square on a ring cut from the bar */
             .bnav-fab {
-                position: absolute; left: 50%; top: -30px;
-                width: 58px; height: 58px; margin-left: -29px;
+                position: absolute; left: 50%; top: -28px;
+                width: 56px; height: 56px; margin-left: -28px;
                 display: flex; align-items: center; justify-content: center;
-                background: var(--accent); color: #ffffff;
-                border-radius: 18px; transform: rotate(45deg);
-                box-shadow: 0 0 0 5px var(--card), 0 8px 18px rgba(0, 0, 0, 0.28);
-                transition: transform var(--t-fast) var(--ease);
+                background: var(--brand); color: var(--on-brand);
+                border-radius: var(--r-lg);
+                box-shadow: 0 0 0 4px var(--card), 0 4px 12px rgba(0, 0, 0, 0.16);
+                transition: transform var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
             }
-            .bnav-fab .lucide { width: 28px; height: 28px; stroke-width: 2.25; transform: rotate(-45deg); }
-            .bnav-new:active .bnav-fab { transform: rotate(45deg) scale(0.94); }
-            [data-theme="dark"] .bnav-fab { color: #141415; }
-            .bnav-new > span:last-child { margin-top: 30px; }
+            [data-theme="dark"] .bnav-fab { box-shadow: 0 0 0 4px var(--card); }
+            .bnav-fab .lucide { width: 28px; height: 28px; stroke-width: 2; }
+            .bnav-new:active .bnav-fab { transform: scale(0.94); background: var(--brand-hover); }
+            .bnav-new > span:last-child { margin-top: 28px; }
 
             /* Work tab shows only the history; the form lives in a sheet */
             .work-grid { gap: 0; }
@@ -1161,7 +1163,9 @@
                 border-radius: 16px 16px 0 0; border-bottom: none;
                 padding: var(--sp-5) max(var(--sp-5), env(safe-area-inset-left, 0px)) calc(var(--sp-6) + env(safe-area-inset-bottom, 0px));
             }
-            .form-close { display: inline-flex; margin: -8px -10px -8px 0; }
+            .form-close { display: inline-flex; margin: -8px -12px -8px 0; }
+            .sheet-grabber { display: block; width: 36px; height: 4px; margin: calc(var(--sp-2) * -1) auto 0; border-radius: 2px; background: var(--line-strong); }
+            .form-col.is-dragging { transition: none; }
             .form-title { font-size: 18px; }
             .entry-backdrop {
                 display: block; position: fixed; inset: 0; z-index: 899;
@@ -1487,7 +1491,7 @@
                 nameBtn: "Save",
                 tabWork: "Work",
                 tabReport: "Report",
-                navSetting: "Setting",
+                navSetting: "Settings",
                 navAccount: "Account",
                 navNew: "New",
                 accountTitle: "Account",
@@ -2636,6 +2640,7 @@
                 '      <div class="work-grid">' +
                 '        <div class="form-col">' +
                 '          <form id="entry-form" class="card entry-form" autocomplete="off">' +
+                '            <span class="sheet-grabber" aria-hidden="true"></span>' +
                 '            <div class="form-head">' +
                 '              <h3 class="form-title">' + t('formTitle') + '</h3>' +
                 '              <button type="button" class="icon-btn form-close" id="form-close" aria-label="' + t('closeForm') + '"><i data-lucide="x"></i></button>' +
@@ -2774,6 +2779,27 @@
             $('#bnav-account').addEventListener('click', function () { closeEntrySheet(); openAccount(); });
             $('#form-close').addEventListener('click', function () { closeEntrySheet(); });
             $('#entry-backdrop').addEventListener('click', function () { closeEntrySheet(); });
+            // Swipe the sheet down by its top edge to close it; typed values stay in the form
+            (function () {
+                var col = document.querySelector('.form-col'), y0 = null, dy = 0;
+                col.addEventListener('touchstart', function (e) {
+                    if (!isPhone() || !document.querySelector('.app.entry-open') || col.scrollTop > 0) return;
+                    if (!e.target.closest('.form-head, .sheet-grabber') || e.target.closest('button')) return;
+                    y0 = e.touches[0].clientY; dy = 0; col.classList.add('is-dragging');
+                }, { passive: true });
+                col.addEventListener('touchmove', function (e) {
+                    if (y0 === null) return;
+                    dy = Math.max(0, e.touches[0].clientY - y0);
+                    col.style.transform = 'translateY(' + dy + 'px)';
+                }, { passive: true });
+                var end = function () {
+                    if (y0 === null) return;
+                    y0 = null; col.classList.remove('is-dragging'); col.style.transform = '';
+                    if (dy > 96) closeEntrySheet();
+                };
+                col.addEventListener('touchend', end);
+                col.addEventListener('touchcancel', end);
+            })();
 
             $('#logout-btn-top').addEventListener('click', function () { handleLogout(); });
 
@@ -2881,6 +2907,8 @@
             $('#tab-btn-rekap').classList.toggle('active', tab === 'rekap');
             $('#bnav-work').classList.toggle('active', tab === 'input');
             $('#bnav-report').classList.toggle('active', tab === 'rekap');
+            if (tab === 'input') { $('#bnav-work').setAttribute('aria-current', 'page'); $('#bnav-report').removeAttribute('aria-current'); }
+            else { $('#bnav-report').setAttribute('aria-current', 'page'); $('#bnav-work').removeAttribute('aria-current'); }
         };
 
         /* ---------- Phones: the New Entry form opens as a sheet from the + button ---------- */
@@ -2921,7 +2949,6 @@
 
         var openAccount = function() {
             var overlay = openModal(
-                '<div class="modal-icon"><i data-lucide="circle-user-round"></i></div>' +
                 '<h4 class="modal-title">' + t('accountTitle') + '</h4>' +
                 '<dl class="account-list">' +
                 '  <div><dt>' + t('accountName') + '</dt><dd>' + esc(state.userName || '-') + '</dd></div>' +
