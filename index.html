@@ -1099,6 +1099,79 @@
             .modal-actions { position: sticky; bottom: calc(-1 * (var(--sp-5) + env(safe-area-inset-bottom, 0px))); background: var(--card); padding-top: var(--sp-3); margin-top: var(--sp-4); }
         }
 
+        /* ---------- Phones: bottom navigation with a raised + button; New Entry opens as a sheet ---------- */
+        .bottom-nav, .entry-backdrop, .form-close { display: none; }
+        .form-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+        .account-list { margin: var(--sp-2) 0 var(--sp-2); display: flex; flex-direction: column; gap: var(--sp-3); }
+        .account-list div { display: flex; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-3) var(--sp-4); background: var(--raised); border-radius: var(--r-md); }
+        .account-list dt { color: var(--text-3); }
+        .account-list dd { margin: 0; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; }
+        @media (max-width: 767px) {
+            .tabs, .header-actions { display: none !important; }
+            .header-inner { grid-template-areas: "brand . ." "month month month"; }
+            .app { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+            #toast-root { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+
+            .bottom-nav {
+                position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+                display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
+                padding: 6px max(var(--sp-2), env(safe-area-inset-left, 0px)) calc(6px + env(safe-area-inset-bottom, 0px));
+                background: var(--card);
+                border-top: 1px solid var(--line);
+                border-radius: 20px 20px 0 0;
+                box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.12);
+            }
+            .bnav-btn {
+                display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;
+                min-height: 56px; padding: 4px 0; min-width: 0;
+                background: none; border: none; cursor: pointer;
+                font-size: 11px; line-height: 14px; font-weight: 500; color: var(--text-3);
+                transition: color var(--t-fast) var(--ease);
+            }
+            .bnav-btn span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .bnav-btn .lucide { width: 24px; height: 24px; }
+            .bnav-btn.active { color: var(--accent); }
+            .bnav-btn.active .lucide { stroke-width: 2; }
+            .bnav-btn:active { color: var(--text); }
+            .bnav-new { position: relative; color: var(--text); }
+            .bnav-fab {
+                position: absolute; left: 50%; top: -30px;
+                width: 58px; height: 58px; margin-left: -29px;
+                display: flex; align-items: center; justify-content: center;
+                background: var(--accent); color: #ffffff;
+                border-radius: 18px; transform: rotate(45deg);
+                box-shadow: 0 0 0 5px var(--card), 0 8px 18px rgba(0, 0, 0, 0.28);
+                transition: transform var(--t-fast) var(--ease);
+            }
+            .bnav-fab .lucide { width: 28px; height: 28px; stroke-width: 2.25; transform: rotate(-45deg); }
+            .bnav-new:active .bnav-fab { transform: rotate(45deg) scale(0.94); }
+            [data-theme="dark"] .bnav-fab { color: #141415; }
+            .bnav-new > span:last-child { margin-top: 30px; }
+
+            /* Work tab shows only the history; the form lives in a sheet */
+            .work-grid { gap: 0; }
+            .form-col {
+                position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+                max-height: 92vh; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain;
+                transform: translateY(100%); visibility: hidden;
+                transition: transform 280ms var(--ease), visibility 0s linear 280ms;
+            }
+            .app.entry-open .form-col { transform: translateY(0); visibility: visible; transition: transform 280ms var(--ease); }
+            .form-col .entry-form {
+                border-radius: 16px 16px 0 0; border-bottom: none;
+                padding: var(--sp-5) max(var(--sp-5), env(safe-area-inset-left, 0px)) calc(var(--sp-6) + env(safe-area-inset-bottom, 0px));
+            }
+            .form-close { display: inline-flex; margin: -8px -10px -8px 0; }
+            .form-title { font-size: 18px; }
+            .entry-backdrop {
+                display: block; position: fixed; inset: 0; z-index: 899;
+                background: rgba(10, 10, 14, 0.48);
+                opacity: 0; transition: opacity 280ms var(--ease);
+            }
+            .app.entry-open .entry-backdrop { opacity: 1; }
+            body.sheet-open { overflow: hidden; }
+        }
+
         /* ---------- Offline ---------- */
         .form-status.is-offline { display: inline-flex; align-items: center; gap: 6px; color: var(--live); }
         .form-status .lucide { width: 14px; height: 14px; }
@@ -1220,6 +1293,13 @@
                 nameBtn: "Simpan",
                 tabWork: "Pekerjaan",
                 tabReport: "Laporan",
+                navSetting: "Pengaturan",
+                navAccount: "Akun",
+                navNew: "Catat",
+                accountTitle: "Akun",
+                accountName: "Nama",
+                accountCode: "Kode akses",
+                closeForm: "Tutup",
                 formTitle: "Catatan baru",
                 fClient: "Klien",
                 fClientPh: "Contoh: PT Atlas",
@@ -1407,6 +1487,13 @@
                 nameBtn: "Save",
                 tabWork: "Work",
                 tabReport: "Report",
+                navSetting: "Setting",
+                navAccount: "Account",
+                navNew: "New",
+                accountTitle: "Account",
+                accountName: "Name",
+                accountCode: "Access code",
+                closeForm: "Close",
                 formTitle: "New entry",
                 fClient: "Client",
                 fClientPh: "e.g. PT Atlas",
@@ -2549,7 +2636,10 @@
                 '      <div class="work-grid">' +
                 '        <div class="form-col">' +
                 '          <form id="entry-form" class="card entry-form" autocomplete="off">' +
-                '            <h3 class="form-title">' + t('formTitle') + '</h3>' +
+                '            <div class="form-head">' +
+                '              <h3 class="form-title">' + t('formTitle') + '</h3>' +
+                '              <button type="button" class="icon-btn form-close" id="form-close" aria-label="' + t('closeForm') + '"><i data-lucide="x"></i></button>' +
+                '            </div>' +
                 '            <div class="field-row">' +
                 '              <div class="field">' +
                 '                <label class="label" for="f-client">' + t('fClient') + '</label>' +
@@ -2636,6 +2726,14 @@
                 '    </section>' +
                 '  </main>' +
 
+                '  <div class="entry-backdrop" id="entry-backdrop" hidden></div>' +
+                '  <nav class="bottom-nav" aria-label="Menu">' +
+                '    <button type="button" class="bnav-btn" id="bnav-work"><i data-lucide="briefcase"></i><span>' + t('tabWork') + '</span></button>' +
+                '    <button type="button" class="bnav-btn" id="bnav-report"><i data-lucide="bar-chart-3"></i><span>' + t('tabReport') + '</span></button>' +
+                '    <button type="button" class="bnav-btn bnav-new" id="bnav-new" aria-label="' + t('formTitle') + '"><span class="bnav-fab"><i data-lucide="plus"></i></span><span>' + t('navNew') + '</span></button>' +
+                '    <button type="button" class="bnav-btn" id="bnav-settings"><i data-lucide="settings-2"></i><span>' + t('navSetting') + '</span></button>' +
+                '    <button type="button" class="bnav-btn" id="bnav-account"><i data-lucide="circle-user-round"></i><span>' + t('navAccount') + '</span></button>' +
+                '  </nav>' +
                 '  <footer class="app-footer">Woker · ' + t('appTag') + '</footer>' +
                 '</div>';
 
@@ -2667,6 +2765,15 @@
 
             $('#tab-btn-input').addEventListener('click', function () { setActiveTab('input'); });
             $('#tab-btn-rekap').addEventListener('click', function () { setActiveTab('rekap'); });
+
+            // Phone bottom navigation
+            $('#bnav-work').addEventListener('click', function () { closeEntrySheet(); setActiveTab('input'); });
+            $('#bnav-report').addEventListener('click', function () { closeEntrySheet(); setActiveTab('rekap'); });
+            $('#bnav-new').addEventListener('click', function () { openEntrySheet(); });
+            $('#bnav-settings').addEventListener('click', function () { closeEntrySheet(); openSettings(); });
+            $('#bnav-account').addEventListener('click', function () { closeEntrySheet(); openAccount(); });
+            $('#form-close').addEventListener('click', function () { closeEntrySheet(); });
+            $('#entry-backdrop').addEventListener('click', function () { closeEntrySheet(); });
 
             $('#logout-btn-top').addEventListener('click', function () { handleLogout(); });
 
@@ -2772,6 +2879,60 @@
             $('#tab-rekap').hidden = tab !== 'rekap';
             $('#tab-btn-input').classList.toggle('active', tab === 'input');
             $('#tab-btn-rekap').classList.toggle('active', tab === 'rekap');
+            $('#bnav-work').classList.toggle('active', tab === 'input');
+            $('#bnav-report').classList.toggle('active', tab === 'rekap');
+        };
+
+        /* ---------- Phones: the New Entry form opens as a sheet from the + button ---------- */
+        var isPhone = function() { return !!(window.matchMedia && window.matchMedia('(max-width: 767px)').matches); };
+        var openEntrySheet = function(focusEl) {
+            setActiveTab('input');
+            var appEl = document.querySelector('.app');
+            if (!appEl) return;
+            if (isPhone()) {
+                $('#entry-backdrop').hidden = false;
+                document.body.classList.add('sheet-open');
+                requestAnimationFrame(function () { appEl.classList.add('entry-open'); });
+                var fc = document.querySelector('.form-col');
+                if (fc) fc.scrollTop = 0;
+            }
+            if (focusEl) focusEl.focus();
+        };
+        var closeEntrySheet = function() {
+            var appEl = document.querySelector('.app');
+            if (!appEl || !appEl.classList.contains('entry-open')) return;
+            appEl.classList.remove('entry-open');
+            document.body.classList.remove('sheet-open');
+            if (document.activeElement && appEl.querySelector('.form-col').contains(document.activeElement)) document.activeElement.blur();
+            setTimeout(function () { var b = $('#entry-backdrop'); if (b && !appEl.classList.contains('entry-open')) b.hidden = true; }, 280);
+        };
+        // Leaving phone width closes the sheet so the desktop layout stays as it was
+        if (window.matchMedia) {
+            var phoneMq = window.matchMedia('(max-width: 767px)');
+            var onPhoneChange = function () { if (!phoneMq.matches) closeEntrySheet(); };
+            if (phoneMq.addEventListener) phoneMq.addEventListener('change', onPhoneChange); else if (phoneMq.addListener) phoneMq.addListener(onPhoneChange);
+        }
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape' || document.querySelector('.modal-overlay')) return;
+            var appEl = document.querySelector('.app.entry-open');
+            if (!appEl) return;
+            closeEntrySheet();
+        });
+
+        var openAccount = function() {
+            var overlay = openModal(
+                '<div class="modal-icon"><i data-lucide="circle-user-round"></i></div>' +
+                '<h4 class="modal-title">' + t('accountTitle') + '</h4>' +
+                '<dl class="account-list">' +
+                '  <div><dt>' + t('accountName') + '</dt><dd>' + esc(state.userName || '-') + '</dd></div>' +
+                '  <div><dt>' + t('accountCode') + '</dt><dd class="mono">' + esc(state.accessKey || '-') + '</dd></div>' +
+                '</dl>' +
+                '<button type="button" class="btn btn-ghost btn-block settings-logout" id="account-logout"><i data-lucide="log-out"></i>' + (state.lang === 'id' ? 'Keluar' : 'Log out') + '</button>' +
+                '<div class="modal-actions"><button type="button" class="btn btn-primary" data-modal-close>' + (state.lang === 'id' ? 'Tutup' : 'Close') + '</button></div>',
+                true
+            );
+            overlay.querySelector('[data-modal-close]').addEventListener('click', function () { closeModal(overlay); });
+            overlay.querySelector('#account-logout').addEventListener('click', function () { closeModal(overlay); handleLogout(); });
         };
 
         var updateMonthLabel = function() {
@@ -3229,6 +3390,7 @@
                 $('#f-start').value = getCurrentTime();
                 $('#f-date').value = getToday();
                 state.startTouched = false;
+                closeEntrySheet();
                 showToast(t('toastSaved'));
             } catch (err) {
                 console.error('Submit Error:', err);
@@ -3289,8 +3451,9 @@
             state.startTouched = false;
             updateSubmitLabel();
             var form = $('#entry-form');
-            if (form.getBoundingClientRect().top < 0) form.scrollIntoView({ block: 'start', behavior: 'smooth' });
             var task = $('#f-task');
+            if (isPhone()) openEntrySheet();
+            else if (form.getBoundingClientRect().top < 0) form.scrollIntoView({ block: 'start', behavior: 'smooth' });
             task.focus();
             task.setSelectionRange(task.value.length, task.value.length);
         };
@@ -3488,7 +3651,7 @@
             var tag = (e.target.tagName || '').toLowerCase();
             if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
             if (e.key === 'n' || e.key === 'N') {
-                e.preventDefault(); setActiveTab('input'); $('#f-client').focus();
+                e.preventDefault(); openEntrySheet($('#f-client'));
             } else if (e.key === '/') {
                 e.preventDefault(); setActiveTab('input'); $('#history-search').focus();
             } else if (e.key === 'ArrowLeft') {
