@@ -555,7 +555,6 @@
         /* ---------- Ongoing work: running timers above the history ---------- */
         .ongoing { margin-bottom: var(--sp-6); }
         .ongoing .list-title { display: inline-flex; align-items: center; gap: var(--sp-2); }
-        .ongoing .list-title .run-dot { width: 8px; height: 8px; }
 
         /* ---------- Entry list ---------- */
         .entry-list {
@@ -588,7 +587,6 @@
         .entry-meta { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 12px; line-height: 16px; color: var(--text-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
         .entry-meta .lucide { width: 14px; height: 14px; }
         .entry-meta.is-running { color: var(--live); }
-        .run-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--live); flex-shrink: 0; }
 
         .entry-project { font-weight: 500; color: var(--text-2); }
         .cell-project { display: block; font-size: 12px; color: var(--text-3); }
@@ -1408,6 +1406,7 @@
                 importing: "Mengimpor…",
                 importDone: "{count} entri berhasil diimpor",
                 importDup: "Kemungkinan duplikat",
+                importInclude: "Ikut diimpor",
                 importInvalid: "Entri yang ditandai merah belum lengkap (Klien, Tanggal, dan Pekerjaan/Detail wajib diisi). Perbaiki atau hapus centangnya.",
                 assocPh: "Pilih anggota tim",
                 privacyLink: "Kebijakan privasi",
@@ -1606,6 +1605,7 @@
                 importing: "Importing…",
                 importDone: "{count} entries imported",
                 importDup: "Possible duplicate",
+                importInclude: "Include in import",
                 importInvalid: "Entries marked red are incomplete (Client, Date, and Job/Task are required). Fix or untick them.",
                 assocPh: "Search team",
                 privacyLink: "Privacy policy",
@@ -2016,7 +2016,6 @@
         var showInfoModal = function(message, customTitle) {
             var title = customTitle || 'Info';
             var overlay = openModal(
-                '<div class="modal-icon"><i data-lucide="info"></i></div>' +
                 '<h4 class="modal-title">' + esc(title) + '</h4>' +
                 '<p class="modal-sub">' + esc(message) + '</p>' +
                 '<div class="modal-actions"><button class="btn btn-primary" data-modal-close>' + (state.lang==='id'?'Tutup':'Close') + '</button></div>',
@@ -2795,7 +2794,7 @@
                 '        <div class="list-col">' +
                 '          <section class="ongoing" id="ongoing" aria-labelledby="ongoing-title" hidden>' +
                 '            <div class="list-head">' +
-                '              <h3 class="list-title" id="ongoing-title"><span class="run-dot" aria-hidden="true"></span>' + t('ongoingTitle') + '</h3>' +
+                '              <h3 class="list-title" id="ongoing-title">' + t('ongoingTitle') + '</h3>' +
                 '              <div class="list-actions">' +
                 '                <button type="button" id="finish-all-btn" class="btn btn-ghost btn-sm" hidden>' +
                 '                  <i data-lucide="check-check"></i>' + t('btnFinishAll') +
@@ -3142,14 +3141,13 @@
                 figureHTML = '<span class="entry-figure is-muted"><i data-lucide="timer-off"></i></span><span class="entry-sub">' + t('badgeNoTime') + '</span>';
                 metaHTML = '';
             } else if (running) {
-                figureHTML = '<span class="entry-figure is-live js-elapsed" data-date="' + esc(entry.date) + '" data-start="' + esc(entry.startTime) + '">' + elapsedLabel(entry.date, entry.startTime) + '</span>' +
-                    '<span class="entry-sub is-live">' + t('running') + '</span>';
+                figureHTML = '<span class="entry-figure is-live js-elapsed" data-date="' + esc(entry.date) + '" data-start="' + esc(entry.startTime) + '">' + elapsedLabel(entry.date, entry.startTime) + '</span>';
                 var since = esc(entry.startTime);
                 if (withDate && entry.date !== isoDate(new Date())) {
                     var sd = new Date(entry.date + 'T00:00:00');
                     if (!isNaN(sd)) since = esc(sd.toLocaleDateString(state.lang === 'id' ? 'id-ID' : 'en-US', { weekday: 'short', day: 'numeric', month: 'short' })) + ' ' + since;
                 }
-                metaHTML = '<span class="entry-meta is-running"><span class="run-dot"></span>' + t('badgeRun', { time: since }) + '</span>';
+                metaHTML = '<span class="entry-meta is-running">' + t('badgeRun', { time: since }) + '</span>';
             } else {
                 figureHTML = '<span class="entry-figure">' + fmtH(entry.hours) + 'h</span>';
                 metaHTML = '<span class="entry-meta">' + esc(entry.startTime) + ' – ' + esc(entry.endTime) + '</span>';
@@ -3652,7 +3650,6 @@
         /* ---------- One-time move of entries saved under an old unique code ---------- */
         var openMigrateModal = function() {
             var overlay = openModal(
-                '<div class="modal-icon"><i data-lucide="folder-input"></i></div>' +
                 '<h4 class="modal-title">' + t('migrateTitle') + '</h4>' +
                 '<p class="modal-sub">' + t('migrateSub') + '</p>' +
                 '<div class="modal-fields">' +
@@ -3841,20 +3838,19 @@
 
         var openFinishModal = function(entry) {
             var overlay = openModal(
-                '<div class="modal-icon"><i data-lucide="check-circle-2"></i></div>' +
                 '<h4 class="modal-title">' + t('modalFinish') + '</h4>' +
                 '<p class="modal-sub">' + esc(entry.jobTitle || entry.client) + '</p>' +
                 '<div class="modal-fields">' +
                 '  <div class="field">' +
-                '    <label class="label">' + t('fDate') + '</label>' +
+                '    <label class="label" for="fm-date">' + t('fDate') + '</label>' +
                 '    <input id="fm-date" type="date" value="' + esc(entry.date) + '">' +
                 '  </div>' +
                 '  <div class="field">' +
-                '    <label class="label">' + t('fStart') + '</label>' +
+                '    <label class="label" for="fm-start">' + t('fStart') + '</label>' +
                 '    <input id="fm-start" type="time" value="' + esc(entry.startTime) + '">' +
                 '  </div>' +
                 '  <div class="field">' +
-                '    <label class="label">' + t('fEnd') + '</label>' +
+                '    <label class="label" for="fm-end">' + t('fEnd') + '</label>' +
                 '    <input id="fm-end" type="time" value="' + getCurrentTime() + '">' +
                 '  </div>' +
                 '  <p class="modal-hint">' + t('modalHint') + '</p>' +
@@ -3909,7 +3905,6 @@
             var now = getCurrentTime();
 
             var overlay = openModal(
-                '<div class="modal-icon"><i data-lucide="check-check"></i></div>' +
                 '<h4 class="modal-title">' + t('btnFinishAll') + '</h4>' +
                 '<p class="modal-sub">' + t('modalFinishAllTxt', { count: running.length }) + '</p>' +
                 '<div class="modal-fields">' +
@@ -3918,7 +3913,7 @@
                 '    <span>' + t('fTrackTime') + '</span>' +
                 '  </label>' +
                 '  <div class="field" id="fa-end-field">' +
-                '    <label class="label">' + t('fEnd') + '</label>' +
+                '    <label class="label" for="fa-end">' + t('fEnd') + '</label>' +
                 '    <input id="fa-end" type="time" value="' + now + '">' +
                 '  </div>' +
                 '</div>' +
@@ -3965,7 +3960,6 @@
 
         var openEditModal = function(entry) {
             var overlay = openModal(
-                '<div class="modal-icon"><i data-lucide="pencil-line"></i></div>' +
                 '<h4 class="modal-title">' + t('modalEdit') + '</h4>' +
                 '<div class="modal-fields">' +
                 '  <div class="field-row">' +
@@ -3979,7 +3973,7 @@
                 '    </div>' +
                 '  </div>' +
                 '  <div class="field-row">' +
-                '    <div class="field"><label class="label">' + t('fDate') + '</label><input id="me-date" type="date" value="' + esc(entry.date) + '"></div>' +
+                '    <div class="field"><label class="label" for="me-date">' + t('fDate') + '</label><input id="me-date" type="date" value="' + esc(entry.date) + '"></div>' +
                 '    <div class="field"><label class="label" for="me-assoc">' + t('fAssoc') + '</label>' + pickerHTML('me-assoc') + '</div>' +
                 '  </div>' +
                 '  <label class="track-toggle">' +
@@ -3987,15 +3981,15 @@
                 '    <span>' + t('fTrackTime') + '</span>' +
                 '  </label>' +
                 '  <div class="field-row" id="me-time-row"' + (entry.noTime ? ' hidden' : '') + '>' +
-                '    <div class="field"><label class="label">' + t('fStart') + '</label><input id="me-start" type="time" value="' + esc(entry.startTime) + '"></div>' +
-                '    <div class="field"><label class="label">' + t('fEnd') + '</label><input id="me-end" type="time" value="' + esc(entry.endTime || '') + '"></div>' +
+                '    <div class="field"><label class="label" for="me-start">' + t('fStart') + '</label><input id="me-start" type="time" value="' + esc(entry.startTime) + '"></div>' +
+                '    <div class="field"><label class="label" for="me-end">' + t('fEnd') + '</label><input id="me-end" type="time" value="' + esc(entry.endTime || '') + '"></div>' +
                 '  </div>' +
                 '  <div class="field">' +
                 '    <label class="label" for="me-job">' + t('fJob') + '</label>' +
                      comboHTML('me-job', '', entry.jobTitle || '') +
                 '  </div>' +
                 '  <div class="field">' +
-                '    <label class="label">' + t('fTask') + '</label>' +
+                '    <label class="label" for="me-task">' + t('fTask') + '</label>' +
                 '    <textarea id="me-task">' + esc(entry.task) + '</textarea>' +
                 '  </div>' +
                 '</div>' +
@@ -4224,17 +4218,17 @@
                 var dup = !!existing[(it.date || '') + '|' + it.client.toUpperCase() + '|' + it.task.toLowerCase()];
                 return (
                     '<div class="import-row' + (dup ? ' excluded' : '') + '" data-idx="' + i + '">' +
-                    '  <input type="checkbox" class="import-include"' + (dup ? '' : ' checked') + '>' +
+                    '  <input type="checkbox" class="import-include" aria-label="' + t('importInclude') + '"' + (dup ? '' : ' checked') + '>' +
                     '  <div class="import-grid">' +
-                    '    <input type="date" data-f="date" value="' + esc(it.date) + '">' +
-                    '    <input type="text" data-f="client" list="dl-client" placeholder="' + t('fClient') + '" value="' + esc(it.client) + '">' +
-                    '    <input type="text" data-f="project" list="dl-project" placeholder="' + t('fProject') + ' (' + t('fProjectOpt') + ')" value="' + esc(it.project || '') + '">' +
+                    '    <input type="date" data-f="date" aria-label="' + t('fDate') + '" value="' + esc(it.date) + '">' +
+                    '    <input type="text" data-f="client" list="dl-client" aria-label="' + t('fClient') + '" placeholder="' + t('fClient') + '" value="' + esc(it.client) + '">' +
+                    '    <input type="text" data-f="project" list="dl-project" aria-label="' + t('fProject') + '" placeholder="' + t('fProject') + ' (' + t('fProjectOpt') + ')" value="' + esc(it.project || '') + '">' +
                     '    <span class="import-spacer" aria-hidden="true"></span>' +
-                    '    <input type="time" data-f="start" value="' + esc(it.startTime) + '">' +
-                    '    <input type="time" data-f="end" value="' + esc(it.endTime) + '">' +
-                    '    <input type="text" data-f="job" list="dl-job" placeholder="' + t('fJob') + '" value="' + esc(it.jobTitle) + '">' +
-                    '    <input type="text" data-f="assoc" list="dl-assoc" placeholder="' + t('fAssoc') + '" value="' + esc(it.associates) + '">' +
-                    '    <textarea data-f="task" rows="2" placeholder="' + t('fTask') + '">' + esc(it.task) + '</textarea>' +
+                    '    <input type="time" data-f="start" aria-label="' + t('fStart') + '" value="' + esc(it.startTime) + '">' +
+                    '    <input type="time" data-f="end" aria-label="' + t('fEnd') + '" value="' + esc(it.endTime) + '">' +
+                    '    <input type="text" data-f="job" list="dl-job" aria-label="' + t('fJob') + '" placeholder="' + t('fJob') + '" value="' + esc(it.jobTitle) + '">' +
+                    '    <input type="text" data-f="assoc" list="dl-assoc" aria-label="' + t('fAssoc') + '" placeholder="' + t('fAssoc') + '" value="' + esc(it.associates) + '">' +
+                    '    <textarea data-f="task" rows="2" aria-label="' + t('fTask') + '" placeholder="' + t('fTask') + '">' + esc(it.task) + '</textarea>' +
                          (dup ? '<span class="badge-dup">' + t('importDup') + '</span>' : '') +
                     '  </div>' +
                     '</div>'
@@ -4242,7 +4236,6 @@
             }).join('');
 
             var overlay = openModal(
-                '<div class="modal-icon"><i data-lucide="file-up"></i></div>' +
                 '<h4 class="modal-title">' + t('importTitle') + '</h4>' +
                 '<p class="modal-sub">' + t('importSub', { count: items.length, file: esc(fileName) }) + '</p>' +
                 '<div class="import-list">' + rowsHTML + '</div>' +
@@ -4388,7 +4381,6 @@
         // without a fresh tap. In that case one more tap on "Send now" opens it.
         var offerShare = function(file) {
             var overlay = openModal(
-                '<div class="modal-icon"><i data-lucide="file-spreadsheet"></i></div>' +
                 '<h4 class="modal-title">' + t('shareReady') + '</h4>' +
                 '<p class="modal-sub">' + esc(file.name) + '</p>' +
                 '<div class="modal-actions">' +
