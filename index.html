@@ -503,6 +503,8 @@
                 min-height: 0;
             }
             .list-col .entry-list { flex: 1; min-height: 0; overflow-y: auto; }
+            .list-col .ongoing { flex: none; }
+            .list-col .ongoing-list { flex: none; max-height: 40vh; }
         }
 
         .entry-form { padding: var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-4); }
@@ -549,6 +551,11 @@
         .list-title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--text); }
         .list-actions { display: flex; align-items: center; gap: var(--sp-3); }
         .count-badge { font-family: var(--mono); font-size: 12px; color: var(--text-3); }
+
+        /* ---------- Ongoing work: running timers above the history ---------- */
+        .ongoing { margin-bottom: var(--sp-6); }
+        .ongoing .list-title { display: inline-flex; align-items: center; gap: var(--sp-2); }
+        .ongoing .list-title .run-dot { width: 8px; height: 8px; }
 
         /* ---------- Entry list ---------- */
         .entry-list {
@@ -1099,6 +1106,98 @@
             .modal-actions { position: sticky; bottom: calc(-1 * (var(--sp-5) + env(safe-area-inset-bottom, 0px))); background: var(--card); padding-top: var(--sp-3); margin-top: var(--sp-4); }
         }
 
+        /* ---------- Phones: bottom navigation with a raised + button; New Entry opens as a sheet ---------- */
+        .bottom-nav, .entry-backdrop, .form-close, .sheet-grabber { display: none; }
+        .modal-panel.is-sheet { position: relative; }
+        .modal-panel.is-sheet .modal-title { padding-right: var(--sp-10); }
+        .sheet-close { position: absolute; top: var(--sp-4); right: var(--sp-4); }
+        .form-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+        .account-list { margin: var(--sp-4) 0 0; background: var(--raised); border-radius: var(--r-md); overflow: hidden; }
+        .account-list div { display: flex; justify-content: space-between; gap: var(--sp-4); min-height: 48px; align-items: center; padding: 0 var(--sp-4); border-bottom: 1px solid var(--line); }
+        .account-list div:last-child { border-bottom: none; }
+        .account-list dt { color: var(--text-2); }
+        .account-list dd { margin: 0; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; text-align: right; }
+        .account-list dt { flex: none; }
+        .account-input { width: 100%; min-height: 44px; padding: 0; background: none; border: none; text-align: right; font-weight: 500; color: var(--text); }
+        .account-input::placeholder { color: var(--text-3); font-weight: 400; }
+        .account-input:focus-visible { box-shadow: none; outline: none; }
+        .account-list div:focus-within { box-shadow: inset 0 0 0 2px var(--accent); border-radius: var(--r-md); }
+        .account-hint { margin-top: var(--sp-2); }
+        .account-actions { display: flex; flex-direction: column; gap: var(--sp-2); margin-top: var(--sp-5); }
+        .account-actions .btn { justify-content: flex-start; }
+        .account-actions .settings-logout { margin-top: 0; }
+        @media (pointer: coarse) { .account-input { font-size: 17px; } }
+        @media (max-width: 767px) {
+            .tabs, .header-actions { display: none !important; }
+            .header-inner { grid-template-areas: "brand . ." "month month month"; }
+            .app { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+            #toast-root { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+
+            .bottom-nav {
+                position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+                display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
+                padding: var(--sp-1) max(var(--sp-2), env(safe-area-inset-left, 0px)) calc(var(--sp-1) + env(safe-area-inset-bottom, 0px));
+                background: var(--card);
+                border-top: 1px solid var(--line);
+                border-radius: var(--r-lg) var(--r-lg) 0 0;
+                box-shadow: 0 -1px 8px rgba(0, 0, 0, 0.04);
+            }
+            [data-theme="dark"] .bottom-nav { box-shadow: none; }
+            .bnav-btn {
+                display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--sp-1);
+                min-height: 56px; padding: var(--sp-1) 0; min-width: 0;
+                background: none; border: none; border-radius: var(--r-sm); cursor: pointer;
+                font-size: 11px; line-height: 16px; font-weight: 500; color: var(--text-3);
+                transition: color var(--t-fast) var(--ease);
+            }
+            .bnav-btn span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .bnav-btn .lucide { width: 24px; height: 24px; stroke-width: 1.5; }
+            .bnav-btn.active { color: var(--accent); }
+            .bnav-btn.active .lucide { stroke-width: 2; }
+            .bnav-new { position: relative; color: var(--text-2); }
+            /* The one raised element: a rounded square on a ring cut from the bar */
+            .bnav-fab {
+                position: absolute; left: 50%; top: -28px;
+                width: 56px; height: 56px; margin-left: -28px;
+                display: flex; align-items: center; justify-content: center;
+                background: var(--brand); color: var(--on-brand);
+                border-radius: var(--r-lg);
+                box-shadow: 0 0 0 4px var(--card), 0 4px 12px rgba(0, 0, 0, 0.16);
+                transition: transform var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+            }
+            [data-theme="dark"] .bnav-fab { box-shadow: 0 0 0 4px var(--card); }
+            .bnav-fab .lucide { width: 28px; height: 28px; stroke-width: 2; }
+            .bnav-new:active .bnav-fab { transform: scale(0.94); background: var(--brand-hover); }
+            .bnav-new > span:last-child { margin-top: 28px; }
+
+            /* Work tab shows only the history; the form lives in a sheet */
+            .work-grid { gap: 0; }
+            .form-col {
+                position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+                max-height: 92vh; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain;
+                transform: translateY(100%); visibility: hidden;
+                transition: transform 280ms var(--ease), visibility 0s linear 280ms;
+            }
+            .app.entry-open .form-col { transform: translateY(0); visibility: visible; transition: transform 280ms var(--ease); }
+            .form-col .entry-form {
+                border-radius: 16px 16px 0 0; border-bottom: none;
+                padding: var(--sp-5) max(var(--sp-5), env(safe-area-inset-left, 0px)) calc(var(--sp-6) + env(safe-area-inset-bottom, 0px));
+            }
+            .form-close { display: inline-flex; margin: -8px -12px -8px 0; }
+            .sheet-grabber { display: block; width: 36px; height: 4px; margin: calc(var(--sp-2) * -1) auto 0; border-radius: 2px; background: var(--line-strong); }
+            .modal-panel.is-sheet .sheet-grabber { margin: calc(var(--sp-2) * -1) auto var(--sp-4); }
+            .modal-panel.is-sheet .sheet-close { top: var(--sp-6); right: max(var(--sp-2), env(safe-area-inset-right, 0px)); }
+            .form-col.is-dragging { transition: none; }
+            .form-title { font-size: 18px; }
+            .entry-backdrop {
+                display: block; position: fixed; inset: 0; z-index: 899;
+                background: rgba(10, 10, 14, 0.48);
+                opacity: 0; transition: opacity 280ms var(--ease);
+            }
+            .app.entry-open .entry-backdrop { opacity: 1; }
+            body.sheet-open { overflow: hidden; }
+        }
+
         /* ---------- Offline ---------- */
         .form-status.is-offline { display: inline-flex; align-items: center; gap: 6px; color: var(--live); }
         .form-status .lucide { width: 14px; height: 14px; }
@@ -1220,6 +1319,16 @@
                 nameBtn: "Simpan",
                 tabWork: "Pekerjaan",
                 tabReport: "Laporan",
+                navSetting: "Pengaturan",
+                navAccount: "Akun",
+                navNew: "Catat",
+                accountTitle: "Akun",
+                accountName: "Nama",
+                accountCode: "Kode akses",
+                switchAccount: "Ganti akun",
+                accountNameHint: "Nama baru dipakai untuk catatan berikutnya dan file Excel. Catatan lama tidak berubah.",
+                nameSaved: "Nama disimpan",
+                closeForm: "Tutup",
                 formTitle: "Catatan baru",
                 fClient: "Klien",
                 fClientPh: "Contoh: PT Atlas",
@@ -1240,6 +1349,7 @@
                 btnSaving: "Menyimpan…",
                 kbdSave: "untuk simpan",
                 listTitle: "Riwayat pekerjaan",
+                ongoingTitle: "Sedang berjalan",
                 itemCount: "entri",
                 emptyData: "Belum ada catatan",
                 emptyDataSub: "Catatan pekerjaan untuk {month} {year} akan muncul di sini.",
@@ -1407,6 +1517,16 @@
                 nameBtn: "Save",
                 tabWork: "Work",
                 tabReport: "Report",
+                navSetting: "Settings",
+                navAccount: "Account",
+                navNew: "New",
+                accountTitle: "Account",
+                accountName: "Name",
+                accountCode: "Access code",
+                switchAccount: "Switch account",
+                accountNameHint: "The new name is used on new entries and Excel files. Earlier entries keep their name.",
+                nameSaved: "Name saved",
+                closeForm: "Close",
                 formTitle: "New entry",
                 fClient: "Client",
                 fClientPh: "e.g. PT Atlas",
@@ -1427,6 +1547,7 @@
                 btnSaving: "Saving…",
                 kbdSave: "to save",
                 listTitle: "Work history",
+                ongoingTitle: "Ongoing work",
                 itemCount: "entries",
                 emptyData: "No entries yet",
                 emptyDataSub: "Work records for {month} {year} will appear here.",
@@ -1859,6 +1980,37 @@
         var closeModal = function(overlay) {
             overlay.classList.remove('open');
             setTimeout(function () { overlay.remove(); }, 200);
+        };
+
+        // A dialog that behaves as a sheet: an × to close, and on phones a grabber to swipe it down
+        var makeSheet = function(overlay) {
+            var panel = overlay.querySelector('.modal-panel');
+            panel.classList.add('is-sheet');
+            panel.insertAdjacentHTML('afterbegin',
+                '<span class="sheet-grabber" aria-hidden="true"></span>' +
+                '<button type="button" class="icon-btn sheet-close" aria-label="' + t('closeForm') + '"><i data-lucide="x"></i></button>');
+            refreshIcons();
+            panel.querySelector('.sheet-close').addEventListener('click', function () { closeModal(overlay); });
+            var y0 = null, dy = 0;
+            panel.addEventListener('touchstart', function (e) {
+                if (panel.scrollTop > 0 || e.target.closest('button, input, select, textarea, a')) return;
+                var top = panel.getBoundingClientRect().top;
+                if (e.touches[0].clientY - top > 72) return;
+                y0 = e.touches[0].clientY; dy = 0; panel.style.transition = 'none';
+            }, { passive: true });
+            panel.addEventListener('touchmove', function (e) {
+                if (y0 === null) return;
+                dy = Math.max(0, e.touches[0].clientY - y0);
+                panel.style.transform = 'translateY(' + dy + 'px)';
+            }, { passive: true });
+            var end = function () {
+                if (y0 === null) return;
+                y0 = null; panel.style.transition = ''; panel.style.transform = '';
+                if (dy > 96) closeModal(overlay);
+            };
+            panel.addEventListener('touchend', end);
+            panel.addEventListener('touchcancel', end);
+            return overlay;
         };
 
         var showInfoModal = function(message, customTitle) {
@@ -2549,7 +2701,11 @@
                 '      <div class="work-grid">' +
                 '        <div class="form-col">' +
                 '          <form id="entry-form" class="card entry-form" autocomplete="off">' +
-                '            <h3 class="form-title">' + t('formTitle') + '</h3>' +
+                '            <span class="sheet-grabber" aria-hidden="true"></span>' +
+                '            <div class="form-head">' +
+                '              <h3 class="form-title">' + t('formTitle') + '</h3>' +
+                '              <button type="button" class="icon-btn form-close" id="form-close" aria-label="' + t('closeForm') + '"><i data-lucide="x"></i></button>' +
+                '            </div>' +
                 '            <div class="field-row">' +
                 '              <div class="field">' +
                 '                <label class="label" for="f-client">' + t('fClient') + '</label>' +
@@ -2611,12 +2767,21 @@
                 '          <datalist id="dl-job"></datalist>' +
                 '        </div>' +
                 '        <div class="list-col">' +
+                '          <section class="ongoing" id="ongoing" aria-labelledby="ongoing-title" hidden>' +
+                '            <div class="list-head">' +
+                '              <h3 class="list-title" id="ongoing-title"><span class="run-dot" aria-hidden="true"></span>' + t('ongoingTitle') + '</h3>' +
+                '              <div class="list-actions">' +
+                '                <button type="button" id="finish-all-btn" class="btn btn-ghost btn-sm" hidden>' +
+                '                  <i data-lucide="check-check"></i>' + t('btnFinishAll') +
+                '                </button>' +
+                '                <span class="count-badge" id="ongoing-count"></span>' +
+                '              </div>' +
+                '            </div>' +
+                '            <div id="ongoing-list" class="entry-list ongoing-list"></div>' +
+                '          </section>' +
                 '          <div class="list-head">' +
                 '            <h3 class="list-title">' + t('listTitle') + '</h3>' +
                 '            <div class="list-actions">' +
-                '              <button type="button" id="finish-all-btn" class="btn btn-ghost btn-sm" hidden>' +
-                '                <i data-lucide="check-check"></i>' + t('btnFinishAll') +
-                '              </button>' +
                 '              <span class="count-badge" id="entry-count">0 ' + t('itemCount') + '</span>' +
                 '            </div>' +
                 '          </div>' +
@@ -2636,6 +2801,14 @@
                 '    </section>' +
                 '  </main>' +
 
+                '  <div class="entry-backdrop" id="entry-backdrop" hidden></div>' +
+                '  <nav class="bottom-nav" aria-label="Menu">' +
+                '    <button type="button" class="bnav-btn" id="bnav-work"><i data-lucide="briefcase"></i><span>' + t('tabWork') + '</span></button>' +
+                '    <button type="button" class="bnav-btn" id="bnav-report"><i data-lucide="bar-chart-3"></i><span>' + t('tabReport') + '</span></button>' +
+                '    <button type="button" class="bnav-btn bnav-new" id="bnav-new" aria-label="' + t('formTitle') + '"><span class="bnav-fab"><i data-lucide="plus"></i></span><span>' + t('navNew') + '</span></button>' +
+                '    <button type="button" class="bnav-btn" id="bnav-settings"><i data-lucide="settings-2"></i><span>' + t('navSetting') + '</span></button>' +
+                '    <button type="button" class="bnav-btn" id="bnav-account"><i data-lucide="circle-user-round"></i><span>' + t('navAccount') + '</span></button>' +
+                '  </nav>' +
                 '  <footer class="app-footer">Woker · ' + t('appTag') + '</footer>' +
                 '</div>';
 
@@ -2667,6 +2840,36 @@
 
             $('#tab-btn-input').addEventListener('click', function () { setActiveTab('input'); });
             $('#tab-btn-rekap').addEventListener('click', function () { setActiveTab('rekap'); });
+
+            // Phone bottom navigation
+            $('#bnav-work').addEventListener('click', function () { closeEntrySheet(); setActiveTab('input'); });
+            $('#bnav-report').addEventListener('click', function () { closeEntrySheet(); setActiveTab('rekap'); });
+            $('#bnav-new').addEventListener('click', function () { openEntrySheet(); });
+            $('#bnav-settings').addEventListener('click', function () { closeEntrySheet(); openSettings(); });
+            $('#bnav-account').addEventListener('click', function () { closeEntrySheet(); openAccount(); });
+            $('#form-close').addEventListener('click', function () { closeEntrySheet(); });
+            $('#entry-backdrop').addEventListener('click', function () { closeEntrySheet(); });
+            // Swipe the sheet down by its top edge to close it; typed values stay in the form
+            (function () {
+                var col = document.querySelector('.form-col'), y0 = null, dy = 0;
+                col.addEventListener('touchstart', function (e) {
+                    if (!isPhone() || !document.querySelector('.app.entry-open') || col.scrollTop > 0) return;
+                    if (!e.target.closest('.form-head, .sheet-grabber') || e.target.closest('button')) return;
+                    y0 = e.touches[0].clientY; dy = 0; col.classList.add('is-dragging');
+                }, { passive: true });
+                col.addEventListener('touchmove', function (e) {
+                    if (y0 === null) return;
+                    dy = Math.max(0, e.touches[0].clientY - y0);
+                    col.style.transform = 'translateY(' + dy + 'px)';
+                }, { passive: true });
+                var end = function () {
+                    if (y0 === null) return;
+                    y0 = null; col.classList.remove('is-dragging'); col.style.transform = '';
+                    if (dy > 96) closeEntrySheet();
+                };
+                col.addEventListener('touchend', end);
+                col.addEventListener('touchcancel', end);
+            })();
 
             $('#logout-btn-top').addEventListener('click', function () { handleLogout(); });
 
@@ -2716,7 +2919,7 @@
                 if (file) handleImportFile(file);
             });
 
-            $('#entry-list').addEventListener('click', function (e) {
+            var onListClick = function (e) {
                 var finishBtn = e.target.closest('[data-action="finish"]');
                 var editBtn = e.target.closest('[data-action="edit"]');
                 var delBtn = e.target.closest('[data-action="delete"]');
@@ -2745,7 +2948,9 @@
                     return;
                 }
                 if (delBtn) handleDelete(delBtn.dataset.id);
-            });
+            };
+            $('#entry-list').addEventListener('click', onListClick);
+            $('#ongoing-list').addEventListener('click', onListClick);
 
             $('#tab-rekap').addEventListener('click', function (e) {
                 if (e.target.closest('#export-btn')) exportExcel(state.reportClient);
@@ -2772,6 +2977,95 @@
             $('#tab-rekap').hidden = tab !== 'rekap';
             $('#tab-btn-input').classList.toggle('active', tab === 'input');
             $('#tab-btn-rekap').classList.toggle('active', tab === 'rekap');
+            $('#bnav-work').classList.toggle('active', tab === 'input');
+            $('#bnav-report').classList.toggle('active', tab === 'rekap');
+            if (tab === 'input') { $('#bnav-work').setAttribute('aria-current', 'page'); $('#bnav-report').removeAttribute('aria-current'); }
+            else { $('#bnav-report').setAttribute('aria-current', 'page'); $('#bnav-work').removeAttribute('aria-current'); }
+        };
+
+        /* ---------- Phones: the New Entry form opens as a sheet from the + button ---------- */
+        var isPhone = function() { return !!(window.matchMedia && window.matchMedia('(max-width: 767px)').matches); };
+        var openEntrySheet = function(focusEl) {
+            setActiveTab('input');
+            var appEl = document.querySelector('.app');
+            if (!appEl) return;
+            if (isPhone()) {
+                $('#entry-backdrop').hidden = false;
+                document.body.classList.add('sheet-open');
+                requestAnimationFrame(function () { appEl.classList.add('entry-open'); });
+                var fc = document.querySelector('.form-col');
+                if (fc) fc.scrollTop = 0;
+            }
+            if (focusEl) focusEl.focus();
+        };
+        var closeEntrySheet = function() {
+            var appEl = document.querySelector('.app');
+            if (!appEl || !appEl.classList.contains('entry-open')) return;
+            appEl.classList.remove('entry-open');
+            document.body.classList.remove('sheet-open');
+            if (document.activeElement && appEl.querySelector('.form-col').contains(document.activeElement)) document.activeElement.blur();
+            setTimeout(function () { var b = $('#entry-backdrop'); if (b && !appEl.classList.contains('entry-open')) b.hidden = true; }, 280);
+        };
+        // Leaving phone width closes the sheet so the desktop layout stays as it was
+        if (window.matchMedia) {
+            var phoneMq = window.matchMedia('(max-width: 767px)');
+            var onPhoneChange = function () { if (!phoneMq.matches) closeEntrySheet(); };
+            if (phoneMq.addEventListener) phoneMq.addEventListener('change', onPhoneChange); else if (phoneMq.addListener) phoneMq.addListener(onPhoneChange);
+        }
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape' || document.querySelector('.modal-overlay')) return;
+            var appEl = document.querySelector('.app.entry-open');
+            if (!appEl) return;
+            closeEntrySheet();
+        });
+
+        var openAccount = function() {
+            var overlay = openModal(
+                '<h4 class="modal-title">' + t('accountTitle') + '</h4>' +
+                '<dl class="account-list">' +
+                '  <div><dt><label for="acc-name">' + t('accountName') + '</label></dt><dd><input id="acc-name" class="account-input" type="text" autocomplete="name" enterkeyhint="done" maxlength="60" value="' + esc(state.userName || '') + '" placeholder="' + esc(t('namePh')) + '"></dd></div>' +
+                '  <div><dt>' + t('accountCode') + '</dt><dd class="mono">' + esc(state.accessKey || '-') + '</dd></div>' +
+                '</dl>' +
+                '<p class="modal-hint account-hint">' + t('accountNameHint') + '</p>' +
+                '<div class="account-actions">' +
+                '  <button type="button" class="btn btn-ghost btn-block" id="account-switch"><i data-lucide="repeat-2"></i>' + t('switchAccount') + '</button>' +
+                '  <button type="button" class="btn btn-ghost btn-block settings-logout" id="account-logout"><i data-lucide="log-out"></i>' + (state.lang === 'id' ? 'Keluar' : 'Log out') + '</button>' +
+                '</div>' +
+                '<div class="modal-actions">' +
+                '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
+                '  <button type="button" class="btn btn-primary" data-modal-save>' + t('btnSave') + '</button>' +
+                '</div>',
+                true
+            );
+            makeSheet(overlay);
+            var nameInput = overlay.querySelector('#acc-name');
+            var saveName = function () {
+                var name = nameInput.value.trim();
+                if (name === state.userName) { closeModal(overlay); return; }
+                if (name.length < 2) { showInfoModal(t('errLength')); return; }
+                state.userName = name;
+                if (state.user) {
+                    lsSet('woker_name_' + state.user.uid, name);
+                    var fsn = window.FirebaseServices;
+                    if (fsn && fsn.updateProfile && fsn.auth && fsn.auth.currentUser) fsn.updateProfile(fsn.auth.currentUser, { displayName: name }).catch(function () {});
+                }
+                var top = $('#logout-btn-top');
+                if (top) top.title = (state.lang === 'id' ? 'Keluar' : 'Log out') + ' (' + name + ' · ' + state.accessKey + ')';
+                closeModal(overlay);
+                showToast(t('nameSaved'));
+            };
+            nameInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); saveName(); } });
+            overlay.querySelector('[data-modal-save]').addEventListener('click', saveName);
+            overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
+            overlay.querySelector('#account-logout').addEventListener('click', function () { closeModal(overlay); handleLogout(); });
+            // Switch account: sign out straight to the sign-in screen, where Google asks which account to use
+            overlay.querySelector('#account-switch').addEventListener('click', function () {
+                closeModal(overlay);
+                flushDeletes();
+                state.authMode = 'login';
+                var fs = window.FirebaseServices;
+                if (fs && fs.signOut) fs.signOut(fs.auth).catch(function (err) { console.error(err); });
+            });
         };
 
         var updateMonthLabel = function() {
@@ -2813,7 +3107,7 @@
             return Math.floor(mins / 60) + 'h ' + pad(mins % 60) + 'm';
         };
 
-        var entryCardHTML = function(entry) {
+        var entryCardHTML = function(entry, withDate) {
             var running = !entry.endTime && !entry.noTime;
             var hasAssoc = entry.associates && entry.associates !== '-';
 
@@ -2824,7 +3118,12 @@
             } else if (running) {
                 figureHTML = '<span class="entry-figure is-live js-elapsed" data-date="' + esc(entry.date) + '" data-start="' + esc(entry.startTime) + '">' + elapsedLabel(entry.date, entry.startTime) + '</span>' +
                     '<span class="entry-sub is-live">' + t('running') + '</span>';
-                metaHTML = '<span class="entry-meta is-running"><span class="run-dot"></span>' + t('badgeRun', { time: esc(entry.startTime) }) + '</span>';
+                var since = esc(entry.startTime);
+                if (withDate && entry.date !== isoDate(new Date())) {
+                    var sd = new Date(entry.date + 'T00:00:00');
+                    if (!isNaN(sd)) since = esc(sd.toLocaleDateString(state.lang === 'id' ? 'id-ID' : 'en-US', { weekday: 'short', day: 'numeric', month: 'short' })) + ' ' + since;
+                }
+                metaHTML = '<span class="entry-meta is-running"><span class="run-dot"></span>' + t('badgeRun', { time: since }) + '</span>';
             } else {
                 figureHTML = '<span class="entry-figure">' + fmtH(entry.hours) + 'h</span>';
                 metaHTML = '<span class="entry-meta">' + esc(entry.startTime) + ' – ' + esc(entry.endTime) + '</span>';
@@ -2886,15 +3185,26 @@
             var listEl = $('#entry-list');
             if (!listEl) return;
             var q = (state.query || '').toLowerCase();
-            var filtered = q
+            var isRun = function (e) { return !e.endTime && !e.noTime; };
+            // Running work sits in its own Ongoing section and stays out of the history
+            var filtered = (q
                 ? allEntries().filter(function (e) {
                     return [e.client, e.project, e.jobTitle, e.task, e.associates].join(' ').toLowerCase().indexOf(q) >= 0;
                   }).sort(function (a, b) { return new Date(b.date) - new Date(a.date); })
-                : getFilteredEntries();
+                : getFilteredEntries()).filter(function (e) { return !isRun(e); });
             $('#entry-count').textContent = q ? t('matches', { count: filtered.length }) : filtered.length + ' ' + t('itemCount');
 
+            var running = state.hasLoadedOnce ? getRunningEntries().sort(function (a, b) {
+                return (b.date + ' ' + (b.startTime || '')).localeCompare(a.date + ' ' + (a.startTime || ''));
+            }) : [];
+            var ongoingEl = $('#ongoing');
+            if (ongoingEl) {
+                ongoingEl.hidden = running.length === 0;
+                $('#ongoing-count').textContent = running.length + ' ' + t('itemCount');
+                $('#ongoing-list').innerHTML = running.map(function (e) { return entryCardHTML(e, true); }).join('');
+            }
             var finishAllBtn = $('#finish-all-btn');
-            if (finishAllBtn) finishAllBtn.hidden = getRunningEntries().length === 0;
+            if (finishAllBtn) finishAllBtn.hidden = running.length < 2;
 
             if (!state.hasLoadedOnce && !state.cloudError) {
                 var skeleton =
@@ -3229,6 +3539,7 @@
                 $('#f-start').value = getCurrentTime();
                 $('#f-date').value = getToday();
                 state.startTouched = false;
+                closeEntrySheet();
                 showToast(t('toastSaved'));
             } catch (err) {
                 console.error('Submit Error:', err);
@@ -3289,8 +3600,9 @@
             state.startTouched = false;
             updateSubmitLabel();
             var form = $('#entry-form');
-            if (form.getBoundingClientRect().top < 0) form.scrollIntoView({ block: 'start', behavior: 'smooth' });
             var task = $('#f-task');
+            if (isPhone()) openEntrySheet();
+            else if (form.getBoundingClientRect().top < 0) form.scrollIntoView({ block: 'start', behavior: 'smooth' });
             task.focus();
             task.setSelectionRange(task.value.length, task.value.length);
         };
@@ -3453,6 +3765,7 @@
                 '</div>',
                 true
             );
+            makeSheet(overlay);
             overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
             // Appearance and language apply straight away
             overlay.addEventListener('click', function (e) {
@@ -3488,7 +3801,7 @@
             var tag = (e.target.tagName || '').toLowerCase();
             if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
             if (e.key === 'n' || e.key === 'N') {
-                e.preventDefault(); setActiveTab('input'); $('#f-client').focus();
+                e.preventDefault(); openEntrySheet($('#f-client'));
             } else if (e.key === '/') {
                 e.preventDefault(); setActiveTab('input'); $('#history-search').focus();
             } else if (e.key === 'ArrowLeft') {
