@@ -1243,7 +1243,7 @@
     <!-- Firebase bootstrap -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, onAuthStateChanged, GoogleAuthProvider, OAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
+        import { getAuth, onAuthStateChanged, GoogleAuthProvider, OAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCredential,
                  signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
                  collection, doc, addDoc, deleteDoc, updateDoc, onSnapshot, query, getDocs, getDoc, setDoc, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -1279,7 +1279,7 @@
             window.FirebaseServices = {
                 db, auth, appId, collection, doc, addDoc, deleteDoc, updateDoc, onSnapshot, query,
                 getDocs, getDoc, setDoc, writeBatch,
-                onAuthStateChanged, GoogleAuthProvider, OAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
+                onAuthStateChanged, GoogleAuthProvider, OAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCredential,
                 signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut
             };
             window.dispatchEvent(new Event('firebase-ready'));
@@ -2071,9 +2071,7 @@
             if (state.authStarted) return;
             state.authStarted = true;
             var fs = window.FirebaseServices;
-            fs.getRedirectResult(fs.auth).catch(function (err) {
-                if (!err || err.code !== 'auth/network-request-failed') showAuthError(err);
-            });
+            finishGoogleRedirect(fs);
             fs.onAuthStateChanged(fs.auth, function (u) {
                 var wasLoggedIn = state.isLoggedIn;
                 var real = u && !u.isAnonymous ? u : null;
@@ -2206,21 +2204,49 @@
             if (el) { el.textContent = authErrorText(err); el.hidden = false; }
             else showInfoModal(authErrorText(err));
         };
+        // Google sign-in without Firebase's sign-in page. Google sends the person straight back to
+        // this address with a signed token, and Firebase signs in with that token. Nothing is shared
+        // across sites, so it works on iPhone Safari and other browsers that block cross-site storage.
+        var GOOGLE_CLIENT_ID = '481506351045-tefqafuiaijr3mek0oopis3b09fjjh22.apps.googleusercontent.com';
+        var appHomeUrl = function() {
+            return location.origin + location.pathname.replace(/index\.html$/, '');
+        };
+        var randomToken = function() {
+            var a = new Uint8Array(16);
+            (window.crypto || window.msCrypto).getRandomValues(a);
+            return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+        };
         var signInWith = function(kind) {
             var fs = window.FirebaseServices;
             if (!fs) { showInfoModal(t('errConnect')); return; }
-            var provider = new fs.GoogleAuthProvider();
-            provider.setCustomParameters({ prompt: 'select_account' });
-            // Always use the popup. Redirect sign-in fails on iPhone and other browsers that block
-            // cross-site storage when the app isn't hosted on Firebase (Firebase's documented fix).
-            fs.signInWithPopup(fs.auth, provider).catch(function (err) {
-                if (err && err.code === 'auth/popup-blocked') {
-                    var el = $('#auth-error');
-                    if (el) { el.textContent = t('errPopup'); el.hidden = false; }
-                } else {
-                    showAuthError(err);
-                }
-            });
+            var st = randomToken(), nonce = randomToken();
+            try { sessionStorage.setItem('woker_g_state', st); sessionStorage.setItem('woker_g_nonce', nonce); } catch (e) {}
+            var params = {
+                client_id: GOOGLE_CLIENT_ID,
+                redirect_uri: appHomeUrl(),
+                response_type: 'id_token',
+                scope: 'openid email profile',
+                prompt: 'select_account',
+                state: st,
+                nonce: nonce
+            };
+            location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + Object.keys(params).map(function (k) {
+                return k + '=' + encodeURIComponent(params[k]);
+            }).join('&'));
+        };
+        var finishGoogleRedirect = function(fs) {
+            var hash = location.hash.replace(/^#/, '');
+            if (!/(^|&)(id_token|error)=/.test(hash)) return;
+            var p = {};
+            hash.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); });
+            history.replaceState(null, '', location.pathname + location.search);
+            var st = null, nonce = null;
+            try { st = sessionStorage.getItem('woker_g_state'); nonce = sessionStorage.getItem('woker_g_nonce'); sessionStorage.removeItem('woker_g_state'); sessionStorage.removeItem('woker_g_nonce'); } catch (e) {}
+            if (p.error) { if (p.error !== 'access_denied') showAuthError({ code: 'auth/' + p.error, message: p.error }); return; }
+            var claims = {};
+            try { claims = JSON.parse(decodeURIComponent(escape(atob(p.id_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) {}
+            if (!st || p.state !== st || !nonce || claims.nonce !== nonce) { showAuthError({ code: 'auth/google-state-mismatch', message: 'state mismatch' }); return; }
+            fs.signInWithCredential(fs.auth, fs.GoogleAuthProvider.credential(p.id_token)).catch(showAuthError);
         };
 
         var renderSplash = function() {
