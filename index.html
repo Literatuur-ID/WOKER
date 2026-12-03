@@ -1120,6 +1120,9 @@
         .account-input:focus-visible { box-shadow: none; outline: none; }
         .account-list div:focus-within { box-shadow: inset 0 0 0 2px var(--accent); border-radius: var(--r-md); }
         .account-hint { margin-top: var(--sp-2); }
+        .account-actions { display: flex; flex-direction: column; gap: var(--sp-2); margin-top: var(--sp-5); }
+        .account-actions .btn { justify-content: flex-start; }
+        .account-actions .settings-logout { margin-top: 0; }
         @media (pointer: coarse) { .account-input { font-size: 17px; } }
         @media (max-width: 767px) {
             .tabs, .header-actions { display: none !important; }
@@ -1317,6 +1320,7 @@
                 accountTitle: "Akun",
                 accountName: "Nama",
                 accountCode: "Kode akses",
+                switchAccount: "Ganti akun",
                 accountNameHint: "Nama baru dipakai untuk catatan berikutnya dan file Excel. Catatan lama tidak berubah.",
                 nameSaved: "Nama disimpan",
                 closeForm: "Tutup",
@@ -1514,6 +1518,7 @@
                 accountTitle: "Account",
                 accountName: "Name",
                 accountCode: "Access code",
+                switchAccount: "Switch account",
                 accountNameHint: "The new name is used on new entries and Excel files. Earlier entries keep their name.",
                 nameSaved: "Name saved",
                 closeForm: "Close",
@@ -2985,8 +2990,11 @@
                 '  <div><dt><label for="acc-name">' + t('accountName') + '</label></dt><dd><input id="acc-name" class="account-input" type="text" autocomplete="name" enterkeyhint="done" maxlength="60" value="' + esc(state.userName || '') + '" placeholder="' + esc(t('namePh')) + '"></dd></div>' +
                 '  <div><dt>' + t('accountCode') + '</dt><dd class="mono">' + esc(state.accessKey || '-') + '</dd></div>' +
                 '</dl>' +
-                '<button type="button" class="btn btn-ghost btn-block settings-logout" id="account-logout"><i data-lucide="log-out"></i>' + (state.lang === 'id' ? 'Keluar' : 'Log out') + '</button>' +
                 '<p class="modal-hint account-hint">' + t('accountNameHint') + '</p>' +
+                '<div class="account-actions">' +
+                '  <button type="button" class="btn btn-ghost btn-block" id="account-switch"><i data-lucide="repeat-2"></i>' + t('switchAccount') + '</button>' +
+                '  <button type="button" class="btn btn-ghost btn-block settings-logout" id="account-logout"><i data-lucide="log-out"></i>' + (state.lang === 'id' ? 'Keluar' : 'Log out') + '</button>' +
+                '</div>' +
                 '<div class="modal-actions">' +
                 '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
                 '  <button type="button" class="btn btn-primary" data-modal-save>' + t('btnSave') + '</button>' +
@@ -3013,6 +3021,14 @@
             overlay.querySelector('[data-modal-save]').addEventListener('click', saveName);
             overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
             overlay.querySelector('#account-logout').addEventListener('click', function () { closeModal(overlay); handleLogout(); });
+            // Switch account: sign out straight to the sign-in screen, where Google asks which account to use
+            overlay.querySelector('#account-switch').addEventListener('click', function () {
+                closeModal(overlay);
+                flushDeletes();
+                state.authMode = 'login';
+                var fs = window.FirebaseServices;
+                if (fs && fs.signOut) fs.signOut(fs.auth).catch(function (err) { console.error(err); });
+            });
         };
 
         var updateMonthLabel = function() {
