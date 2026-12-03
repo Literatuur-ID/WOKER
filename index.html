@@ -35,7 +35,11 @@
                 if (!mode) { var old = localStorage.getItem('woker_dark'); mode = old === null ? 'system' : (old === 'true' ? 'dark' : 'light'); }
             } catch (e) { mode = 'system'; }
             var dark = mode === 'dark' || (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-            if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+            if (dark) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                var tc = document.querySelector('meta[name="theme-color"]');
+                if (tc) tc.setAttribute('content', '#19191b');
+            }
         })();
     </script>
 
@@ -237,14 +241,14 @@
         .btn:disabled { cursor: not-allowed; opacity: 0.45; }
 
         .btn-primary { background: var(--brand); color: var(--on-brand); }
-        .btn-primary:hover:not(:disabled) { background: var(--brand-hover); }
+        @media (hover: hover) and (pointer: fine) { .btn-primary:hover:not(:disabled) { background: var(--brand-hover); } }
         [data-theme="dark"] .btn-primary { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3); }
 
         .btn-ghost { background: var(--card); color: var(--text); border-color: var(--line-strong); }
-        .btn-ghost:hover:not(:disabled) { background: var(--raised); }
+        @media (hover: hover) and (pointer: fine) { .btn-ghost:hover:not(:disabled) { background: var(--raised); } }
 
         .btn-danger { background: var(--negative); color: #fff; }
-        .btn-danger:hover:not(:disabled) { filter: brightness(0.94); }
+        @media (hover: hover) and (pointer: fine) { .btn-danger:hover:not(:disabled) { filter: brightness(0.94); } }
 
         .btn-sm { height: 32px; padding: 0 var(--sp-3); font-size: 13px; }
         .btn-block { width: 100%; height: 44px; }
@@ -254,7 +258,7 @@
             font-size: 14px; font-weight: 500; color: var(--accent);
             border-radius: var(--r-xs);
         }
-        .btn-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+        @media (hover: hover) and (pointer: fine) { .btn-link:hover { text-decoration: underline; text-underline-offset: 3px; } }
 
         .icon-btn {
             display: inline-flex;
@@ -271,7 +275,7 @@
             font-weight: 500;
             transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
         }
-        .icon-btn:hover { color: var(--text); background: var(--raised); }
+        @media (hover: hover) and (pointer: fine) { .icon-btn:hover { color: var(--text); background: var(--raised); } }
 
         .spinner {
             width: 14px; height: 14px;
@@ -408,7 +412,7 @@
             cursor: pointer;
             transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
         }
-        .lang-toggle-btn:hover { background: var(--raised); color: var(--text); }
+        @media (hover: hover) and (pointer: fine) { .lang-toggle-btn:hover { background: var(--raised); color: var(--text); } }
 
         .name-screen { flex-direction: column; justify-content: center; align-items: center; padding: var(--sp-6); }
         .name-screen .auth-body .brand { margin-bottom: var(--sp-10); }
@@ -416,7 +420,7 @@
         /* =====================================================
            APP SHELL AND HEADER
            ===================================================== */
-        .app { min-height: 100vh; display: flex; flex-direction: column; padding-bottom: calc(var(--sp-10) + env(safe-area-inset-bottom)); }
+        .app { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding-bottom: calc(var(--sp-10) + env(safe-area-inset-bottom)); }
 
         .app-header {
             position: sticky;
@@ -451,7 +455,7 @@
             font-size: 14px; font-weight: 500; color: var(--text-2);
             transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
         }
-        .tab-btn:hover { color: var(--text); background: var(--raised); }
+        @media (hover: hover) and (pointer: fine) { .tab-btn:hover { color: var(--text); background: var(--raised); } }
         .tab-btn.active { color: var(--text); background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); }
         .tab-btn .lucide { color: var(--text-3); }
         .tab-btn.active .lucide { color: var(--accent); }
@@ -464,10 +468,10 @@
             cursor: pointer; color: var(--text-3);
             transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
         }
-        .month-btn:hover { background: var(--raised); color: var(--text); }
+        @media (hover: hover) and (pointer: fine) { .month-btn:hover { background: var(--raised); color: var(--text); } }
         .month-label { min-width: 128px; text-align: center; font-size: 14px; font-weight: 500; color: var(--text); white-space: nowrap; }
         .month-year { font-family: var(--mono); font-weight: 400; color: var(--text-2); }
-        .logout-top:hover { color: var(--negative); background: var(--negative-soft); }
+        @media (hover: hover) and (pointer: fine) { .logout-top:hover { color: var(--negative); background: var(--negative-soft); } }
 
         @media (max-width: 420px) {
             .tab-btn .lucide { display: none; }
@@ -572,7 +576,7 @@
             transition: background-color var(--t-fast) var(--ease);
         }
         .entry-card:last-child { border-bottom: none; }
-        .entry-card:hover { background: var(--raised); }
+        @media (hover: hover) and (pointer: fine) { .entry-card:hover { background: var(--raised); } }
         .entry-card:first-child { border-top-left-radius: var(--r-lg); border-top-right-radius: var(--r-lg); }
         .entry-card:last-child { border-bottom-left-radius: var(--r-lg); border-bottom-right-radius: var(--r-lg); }
 
@@ -593,15 +597,15 @@
         .label-opt { font-weight: 400; color: var(--text-3); }
         .import-spacer { display: block; }
         @media (max-width: 560px) { .import-spacer { display: none; } }
-        .entry-job { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: var(--text); }
-        .entry-task { margin: 2px 0 0; font-size: 14px; line-height: 22px; color: var(--text-2); }
+        .entry-job { overflow-wrap: anywhere; margin: 2px 0 0; font-size: 14px; line-height: 20px; color: var(--text); }
+        .entry-task { overflow-wrap: anywhere; margin: 2px 0 0; font-size: 14px; line-height: 22px; color: var(--text-2); }
         .entry-assoc { margin: var(--sp-2) 0 0; display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--text-3); }
         .entry-assoc .lucide { width: 14px; height: 14px; }
         .entry-running-row { margin-top: var(--sp-3); }
 
         .entry-actions { display: flex; gap: 2px; align-self: flex-start; }
-        .edit-btn:hover { color: var(--text); }
-        .delete-btn:hover { color: var(--negative); background: var(--negative-soft); }
+        @media (hover: hover) and (pointer: fine) { .edit-btn:hover { color: var(--text); } }
+        @media (hover: hover) and (pointer: fine) { .delete-btn:hover { color: var(--negative); background: var(--negative-soft); } }
         @media (hover: hover) and (min-width: 1024px) {
             .entry-actions { opacity: 0; transition: opacity var(--t-fast) var(--ease); }
             .entry-card:hover .entry-actions, .entry-card:focus-within .entry-actions { opacity: 1; }
@@ -625,8 +629,8 @@
         /* =====================================================
            REPORT TAB
            ===================================================== */
-        .report-summary { display: grid; grid-template-columns: 1fr; gap: var(--sp-4); margin-bottom: var(--sp-6); }
-        @media (min-width: 1024px) { .report-summary { grid-template-columns: minmax(320px, 5fr) 7fr; } }
+        .report-summary { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); margin-bottom: var(--sp-6); }
+        @media (min-width: 1024px) { .report-summary { grid-template-columns: minmax(320px, 5fr) minmax(0, 7fr); } }
 
         .summary-total { padding: var(--sp-6); display: flex; flex-direction: column; }
         .summary-label { margin: 0; font-size: 13px; line-height: 16px; font-weight: 500; color: var(--text-2); }
@@ -649,7 +653,7 @@
         .summary-clients { padding: var(--sp-6); }
         .client-bars { list-style: none; margin: var(--sp-4) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
         .client-bar-head { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: 13px; line-height: 20px; }
-        .client-bar-name { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .client-bar-name { min-width: 0; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .client-bar-hours { font-family: var(--mono); color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
         .client-bar-track { height: 6px; margin-top: 6px; border-radius: 3px; background: var(--raised); overflow: hidden; }
         .client-bar-fill { height: 100%; border-radius: 3px; background: var(--text-3); opacity: 0.55; }
@@ -675,8 +679,8 @@
             font-size: 13px; font-weight: 600; color: var(--text);
             border-bottom-color: var(--line-strong);
         }
-        .client-row .client-total { font-family: var(--mono); font-weight: 500; color: var(--text); }
-        .data-row:hover td { background: var(--raised); }
+        .client-row .client-total { white-space: nowrap; font-family: var(--mono); font-weight: 500; color: var(--text); }
+        @media (hover: hover) and (pointer: fine) { .data-row:hover td { background: var(--raised); } }
         .cell-date { font-family: var(--mono); color: var(--text-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
         .cell-client { color: var(--text-2); max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .cell-job { color: var(--text); white-space: nowrap; }
@@ -827,7 +831,7 @@
             width: 20px; height: 20px; padding: 0; border: none; background: none; cursor: pointer;
             color: var(--text-3); border-radius: 4px;
         }
-        .assoc-chip button:hover { color: var(--text); background: var(--line); }
+        @media (hover: hover) and (pointer: fine) { .assoc-chip button:hover { color: var(--text); background: var(--line); } }
         .assoc-chip .lucide { width: 12px; height: 12px; }
         .assoc-menu {
             position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20;
@@ -838,7 +842,8 @@
         }
         .assoc-menu { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
         .assoc-menu li { display: flex; align-items: center; border-radius: var(--r-xs); }
-        .assoc-menu li.is-active, .assoc-menu li:hover { background: var(--raised); }
+        .assoc-menu li.is-active { background: var(--raised); }
+        @media (hover: hover) and (pointer: fine) { .assoc-menu li:hover { background: var(--raised); } }
         .assoc-opt {
             flex: 1; min-width: 0; min-height: 36px; padding: 0 10px;
             background: none; border: none; text-align: left; cursor: pointer;
@@ -852,7 +857,7 @@
             background: none; border: none; border-radius: var(--r-xs); cursor: pointer;
             color: var(--text-3); opacity: 0.6;
         }
-        .assoc-del:hover { opacity: 1; color: var(--negative); background: var(--negative-soft); }
+        @media (hover: hover) and (pointer: fine) { .assoc-del:hover { opacity: 1; color: var(--negative); background: var(--negative-soft); } }
         .assoc-del .lucide { width: 14px; height: 14px; }
 
         /* ---------- Selects, report filter, settings ---------- */
@@ -865,6 +870,8 @@
         .field select:focus, .select-sm:focus { border-color: var(--accent); box-shadow: var(--focus); }
         .select-sm { height: 32px; font-size: 13px; max-width: 220px; text-overflow: ellipsis; }
         .summary-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 32px; }
+        .summary-head .summary-label { white-space: nowrap; }
+        .summary-head .select-sm { min-width: 0; }
         .summary-actions { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
         .summary-actions .btn { margin-top: 0; }
         .summary-note { font-size: 12px; line-height: 16px; color: var(--text-3); }
@@ -883,7 +890,7 @@
             background: rgba(255, 255, 255, 0.12); color: #ffffff; border: none; border-radius: var(--r-xs);
             font-size: 13px; font-weight: 500; cursor: pointer;
         }
-        .toast-action:hover { background: rgba(255, 255, 255, 0.2); }
+        @media (hover: hover) and (pointer: fine) { .toast-action:hover { background: rgba(255, 255, 255, 0.2); } }
 
         /* ---------- Report table that fits the screen ---------- */
         .report-table { min-width: 0; table-layout: fixed; }
@@ -911,6 +918,7 @@
                 border-bottom: 1px solid var(--line-strong);
             }
             .report-table .client-row td { display: block; width: auto; padding: 0; border: none; }
+            .report-table .client-row .client-name { min-width: 0; overflow-wrap: anywhere; }
             .report-table .data-row {
                 display: grid;
                 grid-template-columns: minmax(0, 1fr) auto;
@@ -927,7 +935,7 @@
             .report-table .cell-task { grid-area: task; max-width: none; margin-top: var(--sp-1); }
             .report-table .cell-assoc { grid-area: assoc; display: flex; align-items: center; gap: 6px; margin-top: var(--sp-2); font-size: 12px; }
             .report-table .cell-assoc .lucide { display: block; width: 14px; height: 14px; }
-            .report-table .cell-assoc:has(.cell-empty) { display: none; }
+            .report-table .cell-assoc:has(.cell-empty), .report-table .cell-job:has(.cell-empty) { display: none; }
             .report-table .cell-time { grid-area: time; }
         }
 
@@ -941,7 +949,8 @@
             background: none; border: none; border-radius: var(--r-sm); cursor: pointer;
             font-family: var(--font); transition: background-color var(--t-fast) var(--ease);
         }
-        button.month-label:hover, button.month-label[aria-expanded="true"] { background: var(--raised); }
+        button.month-label[aria-expanded="true"] { background: var(--raised); }
+        @media (hover: hover) and (pointer: fine) { button.month-label:hover { background: var(--raised); } }
         .month-pop {
             position: absolute; top: calc(100% + 8px); right: 0; z-index: 60;
             width: 264px; padding: var(--sp-3);
@@ -957,7 +966,7 @@
             font-size: 14px; color: var(--text);
             transition: background-color var(--t-fast) var(--ease);
         }
-        .mp-month:hover { background: var(--raised); }
+        @media (hover: hover) and (pointer: fine) { .mp-month:hover { background: var(--raised); } }
         .mp-month.is-today { border-color: var(--line-strong); }
         .mp-month.is-selected { background: var(--brand); color: var(--on-brand); border-color: transparent; }
         .mp-dot { position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--accent); }
@@ -1038,9 +1047,13 @@
 
         /* ---------- iPhone and other touch screens ---------- */
         html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        /* Taps fire at once (no double-tap zoom wait), and a long press on a control does not select its label */
+        button, a, [role="button"], label, select, summary { touch-action: manipulation; }
+        button, [role="button"], .tab-btn, .bnav-new { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
         @media (pointer: coarse) {
             /* 16px or more stops iOS from zooming into a field when it is tapped */
             .field input, .field textarea, .field select, .search-box input, .code-input.is-name { font-size: 17px; }
+            .select-sm { font-size: 16px; }
             .field input[type="date"], .field input[type="time"], .import-grid input, .import-grid textarea { font-size: 16px; }
             .field input, .field select, .search-box { height: 44px; }
             .field .assoc-box { min-height: 44px; }
@@ -1082,7 +1095,8 @@
                 font-size: 11px; line-height: 13px; color: var(--text-3);
             }
             .tab-btn .lucide { display: block !important; width: 24px; height: 24px; }
-            .tab-btn.active, .tab-btn:hover { background: none; box-shadow: none; color: var(--accent); }
+            .tab-btn.active { background: none; box-shadow: none; color: var(--accent); }
+            @media (hover: hover) and (pointer: fine) { .tab-btn:hover { background: none; box-shadow: none; color: var(--accent); } }
             .tab-btn.active .lucide { color: var(--accent); }
 
             .entry-actions { display: none; }
@@ -1349,6 +1363,7 @@
                 listTitle: "Riwayat pekerjaan",
                 ongoingTitle: "Sedang berjalan",
                 itemCount: "entri",
+                itemCountOne: "entri",
                 emptyData: "Belum ada catatan",
                 emptyDataSub: "Catatan pekerjaan untuk {month} {year} akan muncul di sini.",
                 emptyReport: "Laporan kosong",
@@ -1403,6 +1418,7 @@
                 importNone: "Tidak ada tabel timesheet yang dikenali dalam file ini. Pastikan terdapat kolom Tanggal, Klien, dan Pekerjaan/Detail Pekerjaan.",
                 importReadErr: "Gagal membaca file Excel.",
                 importConfirm: "Impor {count} entri",
+                importConfirmOne: "Impor 1 entri",
                 importing: "Mengimpor…",
                 importDone: "{count} entri berhasil diimpor",
                 importDup: "Kemungkinan duplikat",
@@ -1472,6 +1488,7 @@
                 btnStart: "Mulai timer",
                 searchPh: "Cari klien, proyek, pekerjaan, atau detail",
                 matches: "{count} hasil",
+                matchesOne: "1 hasil",
                 emptySearch: "Tidak ada catatan yang cocok dengan “{q}”.",
                 btnDuplicate: "Duplikat",
                 undo: "Urungkan",
@@ -1548,6 +1565,7 @@
                 listTitle: "Work history",
                 ongoingTitle: "Ongoing work",
                 itemCount: "entries",
+                itemCountOne: "entry",
                 emptyData: "No entries yet",
                 emptyDataSub: "Work records for {month} {year} will appear here.",
                 emptyReport: "Empty report",
@@ -1602,6 +1620,7 @@
                 importNone: "No recognizable timesheet table found in this file. Make sure it has Date, Client, and Job/Task columns.",
                 importReadErr: "Failed to read the Excel file.",
                 importConfirm: "Import {count} entries",
+                importConfirmOne: "Import 1 entry",
                 importing: "Importing…",
                 importDone: "{count} entries imported",
                 importDup: "Possible duplicate",
@@ -1671,6 +1690,7 @@
                 btnStart: "Start timer",
                 searchPh: "Search client, project, job or task",
                 matches: "{count} matches",
+                matchesOne: "1 match",
                 emptySearch: "No entries match “{q}”.",
                 btnDuplicate: "Duplicate",
                 undo: "Undo",
@@ -3159,7 +3179,7 @@
                 '  <div class="entry-left">' + figureHTML + '</div>' +
                 '  <div class="entry-body">' +
                 '    <div class="entry-top">' +
-                '      <span class="entry-client">' + esc(entry.client) + (entry.project ? '<span class="entry-project"> · ' + esc(entry.project) + '</span>' : '') + '</span>' +
+                '      <span class="entry-client" title="' + esc(entry.client) + '">' + esc(entry.client) + (entry.project ? '<span class="entry-project"> · ' + esc(entry.project) + '</span>' : '') + '</span>' +
                        metaHTML + pendingHTML +
                 '    </div>' +
                      (entry.jobTitle ? '<p class="entry-job">' + esc(entry.jobTitle) + '</p>' : '') +
@@ -3216,7 +3236,7 @@
                     return [e.client, e.project, e.jobTitle, e.task, e.associates].join(' ').toLowerCase().indexOf(q) >= 0;
                   }).sort(function (a, b) { return new Date(b.date) - new Date(a.date); })
                 : getFilteredEntries()).filter(function (e) { return !isRun(e); });
-            $('#entry-count').textContent = q ? t('matches', { count: filtered.length }) : filtered.length + ' ' + t('itemCount');
+            $('#entry-count').textContent = q ? (filtered.length === 1 ? t('matchesOne') : t('matches', { count: filtered.length })) : filtered.length + ' ' + t(filtered.length === 1 ? 'itemCountOne' : 'itemCount');
 
             var running = state.hasLoadedOnce ? getRunningEntries().sort(function (a, b) {
                 return (b.date + ' ' + (b.startTime || '')).localeCompare(a.date + ' ' + (a.startTime || ''));
@@ -3224,7 +3244,7 @@
             var ongoingEl = $('#ongoing');
             if (ongoingEl) {
                 ongoingEl.hidden = running.length === 0;
-                $('#ongoing-count').textContent = running.length + ' ' + t('itemCount');
+                $('#ongoing-count').textContent = running.length + ' ' + t(running.length === 1 ? 'itemCountOne' : 'itemCount');
                 $('#ongoing-list').innerHTML = running.map(function (e) { return entryCardHTML(e, true); }).join('');
             }
             var finishAllBtn = $('#finish-all-btn');
@@ -3377,7 +3397,7 @@
                 '    <p class="summary-label">' + t('byClient') + '</p>' +
                 '    <ol class="client-bars' + (state.reportClient ? ' has-selection' : '') + '">' +
                        topGroups.map(function (g) {
-                           return '<li' + (state.reportClient === g.name ? ' class="is-selected"' : '') + '><div class="client-bar-head"><span class="client-bar-name">' + esc(g.name) + '</span>' +
+                           return '<li' + (state.reportClient === g.name ? ' class="is-selected"' : '') + '><div class="client-bar-head"><span class="client-bar-name" title="' + esc(g.name) + '">' + esc(g.name) + '</span>' +
                                '<span class="client-bar-hours">' + fmtH(g.hours) + 'h</span></div>' +
                                '<div class="client-bar-track"><div class="client-bar-fill" style="width:' + Math.max(2, (g.hours / maxHours) * 100).toFixed(1) + '%"></div></div></li>';
                        }).join('') +
@@ -3431,7 +3451,7 @@
                         '<tr class="data-row">' +
                         '  <td class="cell-date">' + dateLabel + '</td>' +
                         '  <td class="cell-client">' + esc(e.client) + (e.project ? '<span class="cell-project">' + esc(e.project) + '</span>' : '') + '</td>' +
-                        '  <td class="cell-job">' + esc(e.jobTitle || '-') + '</td>' +
+                        '  <td class="cell-job">' + (e.jobTitle ? esc(e.jobTitle) : '<span class="cell-empty">-</span>') + '</td>' +
                         '  <td class="cell-task">' + esc(e.task) + '</td>' +
                         '  <td class="cell-assoc">' + (e.associates && e.associates !== '-' ? '<i data-lucide="users"></i>' + esc(e.associates) : '<span class="cell-empty">-</span>') + '</td>' +
                         '  <td class="num cell-time">' + timeCell + '</td>' +
@@ -3763,7 +3783,7 @@
                 '    </div></div>' +
                 '  <div class="field-row">' +
                 '    <div class="field"><label class="label" for="set-target">' + t('setTarget') + '</label>' +
-                '      <input id="set-target" type="number" min="0.5" max="24" step="0.5" value="' + settings.target + '"></div>' +
+                '      <input id="set-target" type="number" inputmode="decimal" min="0.5" max="24" step="0.5" value="' + settings.target + '"></div>' +
                 '    <div class="field"><label class="label" for="set-round">' + t('setRounding') + '</label>' +
                 '      <select id="set-round">' +
                 '        <option value="0"' + (!settings.rounding ? ' selected' : '') + '>' + t('roundNone') + '</option>' +
@@ -4250,7 +4270,7 @@
             var busy = false;
             var updateCount = function () {
                 var n = overlay.querySelectorAll('.import-include:checked').length;
-                importBtn.innerHTML = t('importConfirm', { count: n });
+                importBtn.innerHTML = n === 1 ? t('importConfirmOne') : t('importConfirm', { count: n });
                 importBtn.disabled = n === 0;
                 refreshIcons();
             };
