@@ -1,6 +1,6 @@
 // Woker service worker: keeps the app itself available without signal.
 // Entries are synced separately by Firebase's own offline cache.
-const CACHE = 'woker-v1';
+const CACHE = 'woker-v2';
 const SHELL = [
   './',
   './index.html',
@@ -30,6 +30,8 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // Firebase's own sign-in pages on the same host must never come from the cache
+  if (url.origin === location.origin && url.pathname.startsWith('/__/')) return;
 
   // Pages: try the network first so updates arrive, fall back to the saved copy offline
   if (req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('.html'))) {

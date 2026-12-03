@@ -1,0 +1,21 @@
+# Publishes WOKER to Firebase Hosting (woker-2b754.firebaseapp.com) on every push to main.
+# On that host the Google sign-in pages live on the same domain as the app, which is what
+# iPhone Safari needs. Needs one repository secret: FIREBASE_SERVICE_ACCOUNT_WOKER_2B754.
+name: Deploy to Firebase Hosting
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_WOKER_2B754 }}
+          channelId: live
+          projectId: woker-2b754
