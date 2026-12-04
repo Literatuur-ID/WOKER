@@ -728,6 +728,8 @@
         .modal-icon.danger { background: var(--negative-soft); color: var(--negative); }
         .modal-title { margin: 0 0 var(--sp-1); font-size: 18px; line-height: 24px; font-weight: 500; color: var(--text); }
         .modal-sub { margin: 0 0 var(--sp-5); font-size: 14px; line-height: 22px; color: var(--text-2); overflow-wrap: break-word; }
+        .dedupe-list { padding-left: var(--sp-5); font-size: 13px; line-height: 20px; }
+        .dedupe-list li { margin-bottom: 4px; }
         .modal-fields { display: flex; flex-direction: column; gap: var(--sp-4); margin: var(--sp-4) 0 var(--sp-2); }
         .modal-hint { margin: 0; font-size: 13px; line-height: 20px; color: var(--text-3); }
         .modal-actions { display: flex; justify-content: flex-end; gap: var(--sp-2); margin-top: var(--sp-6); }
@@ -1472,6 +1474,12 @@
                 errAuth: "Gagal masuk. Coba lagi.",
                 errPopup: "Jendela masuk Google diblokir. Izinkan pop-up untuk situs ini, lalu coba lagi.",
                 migrateLink: "Pindahkan catatan dari kode lama",
+                dedupeLink: "Hapus entri ganda",
+                dedupeTitle: "Hapus entri ganda",
+                dedupeSub: "Ditemukan {count} entri ganda: tanggal dan klien sama, dengan jam mulai dan selesai yang sama atau uraian yang sama. Entri yang paling lengkap tetap disimpan. Contoh entri yang akan dihapus:",
+                dedupeBtn: "Hapus {count} entri",
+                dedupeDone: "{count} entri ganda dihapus",
+                dedupeNone: "Tidak ada entri ganda.",
                 migrateTitle: "Pindahkan catatan dari kode lama",
                 migrateSub: "Masukkan kode unik yang dulu Anda pakai. Semua catatannya akan disalin ke akun ini. Ini cukup dilakukan sekali.",
                 migrateBtn: "Pindahkan",
@@ -1674,6 +1682,12 @@
                 errAuth: "Couldn't log in. Try again.",
                 errPopup: "The Google sign-in window was blocked. Allow pop-ups for this site, then try again.",
                 migrateLink: "Bring over entries from an old code",
+                dedupeLink: "Remove duplicate entries",
+                dedupeTitle: "Remove duplicate entries",
+                dedupeSub: "Found {count} duplicate entries: same date and client, with the same start and end time or the same description. The fullest entry is kept. Examples of entries that will be removed:",
+                dedupeBtn: "Remove {count} entries",
+                dedupeDone: "{count} duplicate entries removed",
+                dedupeNone: "No duplicate entries.",
                 migrateTitle: "Bring over entries from an old code",
                 migrateSub: "Enter the unique code you used before. All its entries will be copied to this account. You only need to do this once.",
                 migrateBtn: "Bring over",
@@ -3667,6 +3681,103 @@
         window.addEventListener('pagehide', flushDeletes);
         document.addEventListener('visibilitychange', function () { if (document.hidden) flushDeletes(); });
 
+        /* ---------- Remove duplicate entries ----------
+           Two entries are duplicates when they are on the same day for the same client and either
+           share the same start and end time, or have the same task text. The fuller entry stays
+           (one with a Project, then a job title that is not all capitals, then the older one). */
+        var findDuplicates = function (entries) {
+            var clientKey = function (c) {
+                var s = String(c || '').toUpperCase().split(' - ')[0].replace(/\(.*?\)/g, ' ').trim();
+                var w = s.split(/\s+/)[0] || '';
+                return w === 'HWF' ? 'HFW' : w;
+            };
+            var textKey = function (s) {
+                return String(s || '').toLowerCase().replace(/[‘’“”]/g, "'").replace(/[^a-z0-9À-ɏ]+/g, ' ').trim();
+            };
+            var timed = function (e) {
+                var a = String(e.startTime || ''), b = String(e.endTime || '');
+                return /^\d{1,2}:\d{2}$/.test(a) && /^\d{1,2}:\d{2}$/.test(b) && !(a === '00:00' && b === '00:00');
+            };
+            var score = function (e) {
+                var s = 0;
+                if (String(e.project || '').trim()) s += 4;
+                var jt = String(e.jobTitle || '');
+                if (jt && jt !== jt.toUpperCase()) s += 2;
+                if (String(e.client || '').indexOf(' - ') < 0) s += 1;
+                return s;
+            };
+            // union-find over entries that share a key
+            var parent = entries.map(function (_, i) { return i; });
+            var find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+            var seen = {};
+            entries.forEach(function (e, i) {
+                var keys = [];
+                var ck = clientKey(e.client), tk = textKey(e.task);
+                if (timed(e)) keys.push('t|' + e.date + '|' + e.startTime + '|' + e.endTime + '|' + ck);
+                if (tk) keys.push('x|' + e.date + '|' + ck + '|' + tk);
+                keys.forEach(function (k) {
+                    if (k in seen) parent[find(i)] = find(seen[k]); else seen[k] = i;
+                });
+            });
+            var groups = {};
+            entries.forEach(function (e, i) { var r = find(i); (groups[r] = groups[r] || []).push(e); });
+            var remove = [];
+            Object.keys(groups).forEach(function (r) {
+                var g = groups[r];
+                if (g.length < 2) return;
+                g.sort(function (a, b) { return score(b) - score(a) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')); });
+                g.slice(1).forEach(function (e) { remove.push({ entry: e, keep: g[0] }); });
+            });
+            return remove;
+        };
+
+        var openDedupeModal = function() {
+            var dups = findDuplicates(state.entries.filter(function (e) { return !pendingDeletes[e.id]; }));
+            if (!dups.length) { showInfoModal(t('dedupeNone')); return; }
+            var sample = dups.slice(0, 6).map(function (d) {
+                var e = d.entry;
+                return '<li><strong>' + esc(e.date) + ' · ' + esc(e.client) + '</strong> ' + esc(String(e.task || '').slice(0, 70)) + '</li>';
+            }).join('');
+            var overlay = openModal(
+                '<h4 class="modal-title">' + t('dedupeTitle') + '</h4>' +
+                '<p class="modal-sub">' + t('dedupeSub', { count: dups.length }) + '</p>' +
+                '<ul class="modal-sub dedupe-list">' + sample + (dups.length > 6 ? '<li>…</li>' : '') + '</ul>' +
+                '<p id="dd-error" class="auth-error" role="alert" hidden></p>' +
+                '<div class="modal-actions">' +
+                '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
+                '  <button type="button" class="btn btn-primary" data-modal-ok>' + t('dedupeBtn', { count: dups.length }) + '</button>' +
+                '</div>',
+                true
+            );
+            var ok = overlay.querySelector('[data-modal-ok]');
+            overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
+            ok.addEventListener('click', async function () {
+                var fs = window.FirebaseServices;
+                ok.disabled = true;
+                overlay.dataset.busy = '1';
+                ok.innerHTML = '<span class="spinner"></span>' + t('dedupeBtn', { count: dups.length });
+                try {
+                    var ids = dups.map(function (d) { return d.entry.id; });
+                    for (var i = 0; i < ids.length; i += 400) {
+                        var batch = fs.writeBatch(fs.db);
+                        ids.slice(i, i + 400).forEach(function (id) { batch.delete(entryRef(id)); });
+                        await batch.commit();
+                    }
+                    delete overlay.dataset.busy;
+                    closeModal(overlay);
+                    showToast(t('dedupeDone', { count: ids.length }));
+                } catch (err) {
+                    console.error('Dedupe error:', err);
+                    delete overlay.dataset.busy;
+                    var errEl = overlay.querySelector('#dd-error');
+                    errEl.textContent = t('syncErr');
+                    errEl.hidden = false;
+                    ok.disabled = false;
+                    ok.textContent = t('dedupeBtn', { count: dups.length });
+                }
+            });
+        };
+
         /* ---------- One-time move of entries saved under an old unique code ---------- */
         var openMigrateModal = function() {
             var overlay = openModal(
@@ -3794,6 +3905,7 @@
                 '  <p class="modal-hint">' + t('setNote') + '</p>' +
                 '</div>' +
                 '<button type="button" class="btn-link" id="open-migrate">' + t('migrateLink') + '</button>' +
+                '<button type="button" class="btn-link" id="open-dedupe">' + t('dedupeLink') + '</button>' +
                 '<a class="btn-link settings-privacy" href="privacy.html' + (state.lang === 'id' ? '#id' : '') + '" target="_blank" rel="noopener">' + t('privacyLink') + '</a>' +
                 '<p class="label shortcut-title">' + t('shortcuts') + '</p>' +
                 '<ul class="shortcut-list">' +
@@ -3824,6 +3936,7 @@
             });
             overlay.querySelector('#settings-logout').addEventListener('click', function () { closeModal(overlay); handleLogout(); });
             overlay.querySelector('#open-migrate').addEventListener('click', function () { closeModal(overlay); openMigrateModal(); });
+            overlay.querySelector('#open-dedupe').addEventListener('click', function () { closeModal(overlay); openDedupeModal(); });
             overlay.querySelector('[data-modal-save]').addEventListener('click', function () {
                 var target = parseFloat(overlay.querySelector('#set-target').value);
                 settings.target = target > 0 && target <= 24 ? target : 8;
