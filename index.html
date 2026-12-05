@@ -378,6 +378,12 @@
         .consent-check input { width: 18px; height: 18px; margin: 1px 0 0; flex-shrink: 0; accent-color: var(--accent); }
         .consent-check a { color: var(--accent); }
         .account-delete, .account-delete .lucide { color: var(--negative); }
+        .enc-code { display: block; margin: 0 0 var(--sp-3); padding: var(--sp-4); border: 1px dashed var(--line-strong); border-radius: 8px; font-family: var(--mono); font-size: 15px; line-height: 26px; letter-spacing: 0.02em; text-align: center; word-break: break-all; color: var(--text); background: var(--tint); user-select: all; }
+        .enc-form { display: flex; flex-direction: column; gap: var(--sp-3); }
+        .enc-form input[type="password"], .enc-form input[type="text"] { width: 100%; }
+        .enc-error { margin: 0; font-size: 13px; color: var(--negative); }
+        .enc-actions { display: flex; flex-direction: column; gap: var(--sp-2); margin-top: var(--sp-4); }
+        .unlock-link { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
 
         .auth-form { display: flex; flex-direction: column; gap: var(--sp-4); }
         .code-input {
@@ -1435,10 +1441,45 @@
                 importInvalid: "Entri yang ditandai merah belum lengkap (Klien, Tanggal, dan Pekerjaan/Detail wajib diisi). Perbaiki atau hapus centangnya.",
                 assocPh: "Pilih anggota tim",
                 privacyLink: "Kebijakan privasi",
-                consentTitle: "Persetujuan pemrosesan data",
-                consentSub: "Woker menyimpan nama, alamat email, dan catatan pekerjaan Anda di Google Firebase untuk mencatat jam kerja dan membuat timesheet. Woker adalah alat pribadi, bukan sistem resmi kantor mana pun.",
+                encTitle: "Enkripsi catatan",
+                encLink: "Enkripsi catatan",
+                encOffSub: "Klien, proyek, pekerjaan, detail pekerjaan, dan tim dienkripsi di perangkat Anda sebelum disimpan, sehingga Google dan pengembang Woker tidak dapat membacanya. Tanggal dan jam tetap terbaca agar total jam dapat dihitung.",
+                encOnSub: "Aktif. Catatan Anda dienkripsi dengan kata kunci yang hanya Anda ketahui.",
+                encEnable: "Aktifkan enkripsi",
+                encChange: "Ganti kata kunci",
+                encNewRecovery: "Buat kode pemulihan baru",
+                encPass: "Kata kunci",
+                encPass2: "Ulangi kata kunci",
+                encNewPass: "Kata kunci baru",
+                encCurrent: "Kata kunci saat ini",
+                encPassHint: "Minimal 8 karakter. Kata kunci cukup dimasukkan sekali di setiap perangkat. Bila lupa, catatan hanya dapat dibuka dengan kode pemulihan.",
+                encErrShort: "Kata kunci minimal 8 karakter.",
+                encErrMatch: "Kedua kata kunci tidak sama.",
+                encErrWrong: "Kata kunci salah.",
+                encErrCode: "Kode pemulihan salah.",
+                encRecoveryTitle: "Simpan kode pemulihan",
+                encRecoverySub: "Kode ini satu-satunya cara membuka catatan Anda bila kata kunci lupa. Simpan di tempat aman, misalnya dicetak atau di pengelola kata sandi. Kode ini tidak akan ditampilkan lagi.",
+                encRecoverySaved: "Saya sudah menyimpan kode ini",
+                encCopy: "Salin kode",
+                encCopied: "Kode disalin",
+                encFinish: "Selesai",
+                encNext: "Lanjut",
+                encWorking: "Mengenkripsi catatan…",
+                encDone: "Enkripsi aktif. {count} catatan dienkripsi.",
+                encChanged: "Kata kunci diganti",
+                encRecoveryChanged: "Kode pemulihan baru tersimpan. Kode lama tidak berlaku lagi.",
+                unlockTitle: "Buka catatan Anda",
+                unlockSub: "Masukkan kata kunci enkripsi Anda. Cukup sekali di perangkat ini.",
+                unlockBtn: "Buka",
+                unlockForgot: "Lupa kata kunci? Pakai kode pemulihan",
+                unlockCode: "Kode pemulihan",
+                unlockResetSub: "Masukkan kode pemulihan Anda, lalu buat kata kunci baru.",
+                unlockReset: "Simpan kata kunci baru",
+                unlockBack: "Kembali",
+                consentTitle: "Sebelum mulai",
+                consentSub: "Woker menyimpan nama, alamat email, dan catatan pekerjaan Anda secara aman di akun Anda sendiri untuk mencatat jam kerja dan membuat timesheet. Hanya Anda yang dapat melihat catatan Anda. Woker adalah alat pribadi, bukan sistem resmi kantor mana pun.",
                 consentNote: "Jangan menulis informasi rahasia klien atau data pribadi orang lain di detail pekerjaan.",
-                consentCheck: "Saya telah membaca {link} dan menyetujui pemrosesan data saya untuk tujuan tersebut.",
+                consentCheck: "Saya telah membaca {link} dan menyetujui cara Woker menangani informasi saya sebagaimana dijelaskan di sana.",
                 consentBtn: "Setuju dan lanjutkan",
                 consentDecline: "Tidak setuju, keluar",
                 deleteAccount: "Hapus akun dan semua data",
@@ -1646,10 +1687,45 @@
                 importInvalid: "Entries marked red are incomplete (Client, Date, and Job/Task are required). Fix or untick them.",
                 assocPh: "Search team",
                 privacyLink: "Privacy policy",
-                consentTitle: "Consent to data processing",
-                consentSub: "Woker stores your name, email address and work entries in Google Firebase to log your hours and build timesheets. Woker is a personal tool, not an official system of any firm.",
+                encTitle: "Entry encryption",
+                encLink: "Entry encryption",
+                encOffSub: "Client, project, job title, task details and team are encrypted on your device before they are saved, so Google and the Woker developer cannot read them. Dates and times stay readable so totals can be counted.",
+                encOnSub: "On. Your entries are encrypted with a passphrase only you know.",
+                encEnable: "Turn on encryption",
+                encChange: "Change passphrase",
+                encNewRecovery: "New recovery code",
+                encPass: "Passphrase",
+                encPass2: "Repeat passphrase",
+                encNewPass: "New passphrase",
+                encCurrent: "Current passphrase",
+                encPassHint: "At least 8 characters. You enter it once on each device. If you forget it, your entries can only be opened with the recovery code.",
+                encErrShort: "The passphrase needs at least 8 characters.",
+                encErrMatch: "The two passphrases don't match.",
+                encErrWrong: "Wrong passphrase.",
+                encErrCode: "Wrong recovery code.",
+                encRecoveryTitle: "Save your recovery code",
+                encRecoverySub: "This code is the only way to open your entries if you forget your passphrase. Keep it somewhere safe, such as printed or in a password manager. It won't be shown again.",
+                encRecoverySaved: "I have saved this code",
+                encCopy: "Copy code",
+                encCopied: "Code copied",
+                encFinish: "Done",
+                encNext: "Next",
+                encWorking: "Encrypting entries…",
+                encDone: "Encryption is on. {count} entries encrypted.",
+                encChanged: "Passphrase changed",
+                encRecoveryChanged: "New recovery code saved. The old code no longer works.",
+                unlockTitle: "Unlock your entries",
+                unlockSub: "Enter your encryption passphrase. You only need to do this once on this device.",
+                unlockBtn: "Unlock",
+                unlockForgot: "Forgot it? Use your recovery code",
+                unlockCode: "Recovery code",
+                unlockResetSub: "Enter your recovery code, then choose a new passphrase.",
+                unlockReset: "Save new passphrase",
+                unlockBack: "Back",
+                consentTitle: "Before you start",
+                consentSub: "Woker keeps your name, email address and work entries safely in your own account so you can log your hours and build timesheets. Only you can see your entries. Woker is a personal tool, not an official system of any firm.",
                 consentNote: "Do not write confidential client information or other people's personal data in task details.",
-                consentCheck: "I have read the {link} and agree to the processing of my data for this purpose.",
+                consentCheck: "I have read the {link} and agree to how Woker handles my information as described there.",
                 consentBtn: "Agree and continue",
                 consentDecline: "Don't agree, log out",
                 deleteAccount: "Delete account and all data",
@@ -1895,7 +1971,7 @@
             if (!fs || !state.user) return;
             var patch = {};
             patch[LIST_FIELDS[kind]] = list;
-            fs.setDoc(profileRef(), patch, { merge: true }).catch(function (err) { console.error('Profile save error:', err); });
+            saveLists(patch);
         };
         var toggleInList = function(kind, value, present) {
             var low = String(value || '').trim().toLowerCase();
@@ -2145,6 +2221,12 @@
             if (state.unsubProfile) { state.unsubProfile(); state.unsubProfile = null; }
             state.profile = {};
             state.profileLoaded = false;
+            state.encKey = null;
+            state.keyChecked = false;
+            state.keyLoading = false;
+            state.rawEntries = [];
+            decCache = {};
+            keyClear().catch(function () {});
             state.subscribedKey = null;
             state.accessKey = '';
             state.userName = '';
@@ -2163,6 +2245,7 @@
         var mergeLegacyLists = function() {
             var flag = 'woker_lists_moved_' + state.user.uid;
             if (lsGet(flag)) return;
+            if (encOn() && !state.encKey) return;
             var patch = {}, changed = false;
             Object.keys(LIST_FIELDS).forEach(function (kind) {
                 var local;
@@ -2175,7 +2258,7 @@
                 state.profile[LIST_FIELDS[kind]] = list;
             });
             lsSet(flag, '1');
-            if (changed) window.FirebaseServices.setDoc(profileRef(), patch, { merge: true }).catch(function () {});
+            if (changed) saveLists(patch);
         };
 
         var entriesCol = function() {
@@ -2201,7 +2284,19 @@
             state.unsubProfile = fs.onSnapshot(profileRef(), function (snap) {
                 state.profile = (snap && snap.exists && snap.exists()) ? (snap.data() || {}) : {};
                 state.profileLoaded = true;
+                openLists();
                 mergeLegacyLists();
+                if (encOn() && !state.keyChecked && !state.keyLoading) {
+                    state.keyLoading = true;
+                    var uid = state.user.uid;
+                    keyGet(uid).catch(function () { return null; }).then(function (k) {
+                        state.keyLoading = false;
+                        if (!state.user || state.user.uid !== uid) return;
+                        state.encKey = k || null;
+                        state.keyChecked = true;
+                        afterUnlock();
+                    });
+                }
                 if (gateFor() !== state.gate) render();
             }, function (err) {
                 console.error('Profile read error:', err);
@@ -2209,14 +2304,16 @@
                 if (gateFor() !== state.gate) render();
             });
             state.unsubscribe = fs.onSnapshot(entriesCol(), { includeMetadataChanges: true }, function (snapshot) {
-                state.entries = snapshot.docs.map(function (d) {
+                state.rawEntries = snapshot.docs.map(function (d) {
                     return Object.assign({ id: d.id, _pending: !!(d.metadata && d.metadata.hasPendingWrites) }, d.data());
                 });
-                state.isCloudSyncing = false;
-                state.cloudError = false;
-                state.hasLoadedOnce = true;
-                refreshDynamic();
-                updateConnectionUI();
+                openEntries().then(function () {
+                    state.isCloudSyncing = false;
+                    state.cloudError = false;
+                    state.hasLoadedOnce = true;
+                    refreshDynamic();
+                    updateConnectionUI();
+                });
             }, function (error) {
                 console.error('Firestore Error:', error);
                 state.cloudError = true;
@@ -2394,6 +2491,400 @@
                 }
             });
         };
+
+        /* ---------- Optional entry encryption (one account at a time) ----------
+           A random data key (AES-GCM 256) encrypts client, project, job title, task and team on the device.
+           The data key is stored in the profile only in wrapped form: once under the passphrase and once
+           under the recovery code. Each device keeps an unwrapped, non-extractable copy in IndexedDB until logout. */
+        var ENC_FIELDS = ['client', 'project', 'jobTitle', 'task', 'associates'];
+        var PASS_ITER = 310000, CODE_ITER = 100000;
+        var decCache = {};
+        var openSeq = 0;
+        var b64 = function (buf) { var a = new Uint8Array(buf), s = ''; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); };
+        var unb64 = function (str) { var s = atob(str), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
+        var encOn = function () { return !!(state.profile && state.profile.enc && state.profile.enc.pass); };
+
+        var idb = function () {
+            return new Promise(function (res, rej) {
+                var r = indexedDB.open('woker-keys', 1);
+                r.onupgradeneeded = function () { r.result.createObjectStore('keys'); };
+                r.onsuccess = function () { res(r.result); };
+                r.onerror = function () { rej(r.error); };
+            });
+        };
+        var idbOp = function (mode, fn) {
+            return idb().then(function (db) {
+                return new Promise(function (res, rej) {
+                    var tx = db.transaction('keys', mode);
+                    var req = fn(tx.objectStore('keys'));
+                    tx.oncomplete = function () { res(req ? req.result : undefined); };
+                    tx.onerror = function () { rej(tx.error); };
+                });
+            });
+        };
+        var keyGet = function (uid) { return idbOp('readonly', function (st) { return st.get(uid); }); };
+        var keyPut = function (uid, key) { return idbOp('readwrite', function (st) { return st.put(key, uid); }); };
+        var keyClear = function () { return idbOp('readwrite', function (st) { return st.clear(); }); };
+
+        var deriveKek = async function (secret, saltB64, iter) {
+            var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveKey']);
+            return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: unb64(saltB64), iterations: iter, hash: 'SHA-256' },
+                base, { name: 'AES-GCM', length: 256 }, false, ['wrapKey', 'unwrapKey']);
+        };
+        var wrapDek = async function (dek, secret, iter) {
+            var salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+            var iv = crypto.getRandomValues(new Uint8Array(12));
+            var kek = await deriveKek(secret, salt, iter);
+            var wrapped = await crypto.subtle.wrapKey('raw', dek, kek, { name: 'AES-GCM', iv: iv });
+            return { salt: salt, iv: b64(iv), key: b64(wrapped), iter: iter };
+        };
+        var unwrapDek = async function (w, secret) {
+            var kek = await deriveKek(secret, w.salt, w.iter);
+            return crypto.subtle.unwrapKey('raw', unb64(w.key), kek, { name: 'AES-GCM', iv: unb64(w.iv) },
+                { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+        };
+        var toLocalKey = async function (dek) {
+            var raw = await crypto.subtle.exportKey('raw', dek);
+            return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+        };
+        var CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        var newRecoveryCode = function () {
+            var bytes = crypto.getRandomValues(new Uint8Array(32)), out = '';
+            for (var i = 0; i < bytes.length; i++) { out += CODE_CHARS[bytes[i] & 31]; if (i % 4 === 3 && i < 31) out += '-'; }
+            return out;
+        };
+        var normCode = function (c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); };
+
+        var sealObj = async function (obj, key) {
+            var iv = crypto.getRandomValues(new Uint8Array(12));
+            var ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key || state.encKey, new TextEncoder().encode(JSON.stringify(obj)));
+            return { v: 1, iv: b64(iv), ct: b64(ct) };
+        };
+        var openObj = async function (box) {
+            var pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, state.encKey, unb64(box.ct));
+            return JSON.parse(new TextDecoder().decode(pt));
+        };
+        // Before a write: move the sensitive fields into one encrypted box when encryption is on
+        var sealFields = async function (data) {
+            if (!encOn()) return data;
+            if (!state.encKey) throw new Error('Entries are locked');
+            var secret = {}, out = Object.assign({}, data), any = false;
+            ENC_FIELDS.forEach(function (f) { if (f in data) { secret[f] = data[f]; out[f] = ''; any = true; } });
+            if (!any) return data;
+            out.enc = await sealObj(secret);
+            return out;
+        };
+        // After a read: open each entry's box (cached, so unchanged entries are not decrypted again)
+        var openEntries = function () {
+            var seq = ++openSeq;
+            var list = state.rawEntries || [];
+            var finish = function () {
+                if (seq !== openSeq) return;
+                state.entries = list.map(function (e) {
+                    var o = e.enc && decCache[e.enc.ct];
+                    return o ? Object.assign({}, e, o) : e;
+                });
+            };
+            var need = state.encKey ? list.filter(function (e) { return e.enc && !decCache[e.enc.ct]; }) : [];
+            if (!need.length) { finish(); return Promise.resolve(); }
+            return Promise.all(need.map(function (e) {
+                return openObj(e.enc).then(function (o) { decCache[e.enc.ct] = o; })
+                    .catch(function (err) { console.error('Decrypt error:', err); });
+            })).then(finish);
+        };
+        // Saved and hidden name lists are encrypted as one box in the profile
+        var openLists = function () {
+            var box = state.profile && state.profile.encLists;
+            if (!box || !state.encKey) return;
+            var apply = function (o) {
+                if (state.profile.encLists !== box) return;
+                Object.keys(o || {}).forEach(function (f) { state.profile[f] = o[f]; });
+            };
+            if (decCache[box.ct]) { apply(decCache[box.ct]); return; }
+            openObj(box).then(function (o) { decCache[box.ct] = o; apply(o); refreshDynamic(); })
+                .catch(function (err) { console.error('Decrypt lists error:', err); });
+        };
+        var saveLists = function (patch) {
+            var fs = window.FirebaseServices;
+            if (!fs || !state.user) return;
+            if (!encOn()) {
+                fs.setDoc(profileRef(), patch, { merge: true }).catch(function (err) { console.error('Profile save error:', err); });
+                return;
+            }
+            if (!state.encKey) return;
+            var all = {};
+            Object.keys(LIST_FIELDS).forEach(function (k) {
+                var f = LIST_FIELDS[k];
+                all[f] = Array.isArray(state.profile[f]) ? state.profile[f].slice() : [];
+            });
+            sealObj(all).then(function (box) {
+                decCache[box.ct] = all;
+                var p = { encLists: box };
+                Object.keys(all).forEach(function (f) { p[f] = []; });
+                return fs.setDoc(profileRef(), p, { merge: true });
+            }).catch(function (err) { console.error('Profile save error:', err); });
+        };
+        var afterUnlock = function () {
+            openLists();
+            openEntries().then(function () {
+                if (gateFor() !== state.gate) render(); else refreshDynamic();
+            });
+        };
+        var useKey = async function (dek) {
+            var local = await toLocalKey(dek);
+            state.encKey = local;
+            state.keyChecked = true;
+            keyPut(state.user.uid, local).catch(function (err) { console.error('Key store error:', err); });
+        };
+
+        // Encrypt every entry and the name lists that are still in plain text
+        var encryptExisting = async function () {
+            var fs = window.FirebaseServices;
+            var plain = (state.entries || []).filter(function (e) { return !e.enc; });
+            for (var i = 0; i < plain.length; i += 400) {
+                var batch = fs.writeBatch(fs.db);
+                for (var j = i; j < Math.min(i + 400, plain.length); j++) {
+                    var e = plain[j], secret = {};
+                    ENC_FIELDS.forEach(function (f) { secret[f] = e[f] == null ? '' : e[f]; });
+                    var upd = await sealFields(secret);
+                    batch.update(entryRef(e.id), upd);
+                }
+                await batch.commit();
+            }
+            saveLists({});
+            return plain.length;
+        };
+
+        var encFormHTML = function (fields) {
+            return '<form class="enc-form" id="enc-form" autocomplete="off">' +
+                fields.map(function (f) {
+                    return '<div class="field"><label class="label" for="' + f.id + '">' + f.label + '</label>' +
+                        '<input id="' + f.id + '" type="' + (f.type || 'password') + '" autocomplete="' + (f.ac || 'new-password') + '"' + (f.ph ? ' placeholder="' + f.ph + '"' : '') + ' spellcheck="false" autocapitalize="off"></div>';
+                }).join('') +
+                '<p class="enc-error" id="enc-error" hidden></p>' +
+                '</form>';
+        };
+        var checkNewPass = function (a, b) {
+            if (String(a).length < 8) return t('encErrShort');
+            if (a !== b) return t('encErrMatch');
+            return '';
+        };
+        var showRecoveryCode = function (code, onSaved) {
+            var overlay = openModal(
+                '<h4 class="modal-title">' + t('encRecoveryTitle') + '</h4>' +
+                '<p class="modal-sub">' + t('encRecoverySub') + '</p>' +
+                '<code class="enc-code" id="enc-code">' + esc(code) + '</code>' +
+                '<button type="button" class="btn btn-ghost btn-block" id="enc-copy"><i data-lucide="copy"></i>' + t('encCopy') + '</button>' +
+                '<label class="consent-check" style="margin-top: 16px"><input type="checkbox" id="enc-saved"><span>' + t('encRecoverySaved') + '</span></label>' +
+                '<div class="modal-actions"><button type="button" class="btn btn-primary" data-modal-ok disabled>' + t('encFinish') + '</button></div>',
+                true
+            );
+            overlay.dataset.busy = '1';
+            var ok = overlay.querySelector('[data-modal-ok]');
+            overlay.querySelector('#enc-saved').addEventListener('change', function (e) { ok.disabled = !e.target.checked; });
+            overlay.querySelector('#enc-copy').addEventListener('click', function () {
+                if (navigator.clipboard) navigator.clipboard.writeText(code).then(function () { showToast(t('encCopied'), 'copy'); }).catch(function () {});
+            });
+            ok.addEventListener('click', async function () {
+                ok.disabled = true;
+                ok.innerHTML = '<span class="spinner"></span>';
+                try { await onSaved(); } catch (err) { console.error(err); showInfoModal(t('syncErr')); }
+                delete overlay.dataset.busy;
+                closeModal(overlay);
+            });
+            refreshIcons();
+        };
+
+        var openEncryption = function () {
+            var on = encOn();
+            var overlay = openModal(
+                '<h4 class="modal-title">' + t('encTitle') + '</h4>' +
+                '<p class="modal-sub">' + (on ? t('encOnSub') : t('encOffSub')) + '</p>' +
+                (on
+                    ? '<div class="enc-actions">' +
+                      '  <button type="button" class="btn btn-ghost btn-block" data-enc="change"><i data-lucide="key-round"></i>' + t('encChange') + '</button>' +
+                      '  <button type="button" class="btn btn-ghost btn-block" data-enc="recovery"><i data-lucide="life-buoy"></i>' + t('encNewRecovery') + '</button>' +
+                      '</div>' +
+                      '<div class="modal-actions"><button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button></div>'
+                    : encFormHTML([{ id: 'enc-p1', label: t('encPass') }, { id: 'enc-p2', label: t('encPass2') }]) +
+                      '<p class="modal-hint">' + t('encPassHint') + '</p>' +
+                      '<div class="modal-actions">' +
+                      '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
+                      '  <button type="button" class="btn btn-primary" data-modal-ok>' + t('encNext') + '</button>' +
+                      '</div>'),
+                true
+            );
+            overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
+            if (on) {
+                overlay.querySelector('[data-enc="change"]').addEventListener('click', function () { closeModal(overlay); openChangePass(); });
+                overlay.querySelector('[data-enc="recovery"]').addEventListener('click', function () { closeModal(overlay); openNewRecovery(); });
+                refreshIcons();
+                return;
+            }
+            var err = overlay.querySelector('#enc-error');
+            var ok = overlay.querySelector('[data-modal-ok]');
+            var submit = async function () {
+                var p1 = overlay.querySelector('#enc-p1').value, p2 = overlay.querySelector('#enc-p2').value;
+                var msg = checkNewPass(p1, p2);
+                if (msg) { err.textContent = msg; err.hidden = false; return; }
+                err.hidden = true;
+                ok.disabled = true;
+                ok.innerHTML = '<span class="spinner"></span>';
+                try {
+                    var dek = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+                    var code = newRecoveryCode();
+                    var enc = { v: 1, pass: await wrapDek(dek, p1, PASS_ITER), rec: await wrapDek(dek, normCode(code), CODE_ITER), createdAt: new Date().toISOString() };
+                    closeModal(overlay);
+                    showRecoveryCode(code, async function () {
+                        var fs = window.FirebaseServices;
+                        await useKey(dek);
+                        await fs.setDoc(profileRef(), { enc: enc }, { merge: true });
+                        state.profile = Object.assign({}, state.profile, { enc: enc });
+                        showToast(t('encWorking'), 'lock');
+                        var n = await encryptExisting();
+                        showToast(t('encDone', { count: n }), 'lock');
+                    });
+                } catch (e) {
+                    console.error('Encryption setup error:', e);
+                    ok.disabled = false;
+                    ok.textContent = t('encNext');
+                    err.textContent = t('syncErr');
+                    err.hidden = false;
+                }
+            };
+            ok.addEventListener('click', submit);
+            overlay.querySelector('#enc-form').addEventListener('submit', function (e) { e.preventDefault(); submit(); });
+        };
+
+        var openChangePass = function () {
+            var overlay = openModal(
+                '<h4 class="modal-title">' + t('encChange') + '</h4>' +
+                encFormHTML([{ id: 'enc-cur', label: t('encCurrent'), ac: 'current-password' }, { id: 'enc-p1', label: t('encNewPass') }, { id: 'enc-p2', label: t('encPass2') }]) +
+                '<div class="modal-actions">' +
+                '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
+                '  <button type="button" class="btn btn-primary" data-modal-ok>' + t('btnSave') + '</button>' +
+                '</div>',
+                true
+            );
+            overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
+            var err = overlay.querySelector('#enc-error'), ok = overlay.querySelector('[data-modal-ok]');
+            var submit = async function () {
+                var cur = overlay.querySelector('#enc-cur').value;
+                var p1 = overlay.querySelector('#enc-p1').value, p2 = overlay.querySelector('#enc-p2').value;
+                var msg = checkNewPass(p1, p2);
+                if (msg) { err.textContent = msg; err.hidden = false; return; }
+                ok.disabled = true;
+                ok.innerHTML = '<span class="spinner"></span>';
+                var dek;
+                try { dek = await unwrapDek(state.profile.enc.pass, cur); } catch (e) {
+                    err.textContent = t('encErrWrong'); err.hidden = false; ok.disabled = false; ok.textContent = t('btnSave'); return;
+                }
+                try {
+                    var pass = await wrapDek(dek, p1, PASS_ITER);
+                    await window.FirebaseServices.setDoc(profileRef(), { enc: { pass: pass } }, { merge: true });
+                    closeModal(overlay);
+                    showToast(t('encChanged'), 'key-round');
+                } catch (e) {
+                    console.error(e); err.textContent = t('syncErr'); err.hidden = false; ok.disabled = false; ok.textContent = t('btnSave');
+                }
+            };
+            ok.addEventListener('click', submit);
+            overlay.querySelector('#enc-form').addEventListener('submit', function (e) { e.preventDefault(); submit(); });
+        };
+
+        var openNewRecovery = function () {
+            var overlay = openModal(
+                '<h4 class="modal-title">' + t('encNewRecovery') + '</h4>' +
+                encFormHTML([{ id: 'enc-cur', label: t('encCurrent'), ac: 'current-password' }]) +
+                '<div class="modal-actions">' +
+                '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
+                '  <button type="button" class="btn btn-primary" data-modal-ok>' + t('encNext') + '</button>' +
+                '</div>',
+                true
+            );
+            overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
+            var err = overlay.querySelector('#enc-error'), ok = overlay.querySelector('[data-modal-ok]');
+            var submit = async function () {
+                ok.disabled = true;
+                ok.innerHTML = '<span class="spinner"></span>';
+                var dek;
+                try { dek = await unwrapDek(state.profile.enc.pass, overlay.querySelector('#enc-cur').value); } catch (e) {
+                    err.textContent = t('encErrWrong'); err.hidden = false; ok.disabled = false; ok.textContent = t('encNext'); return;
+                }
+                var code = newRecoveryCode();
+                var rec = await wrapDek(dek, normCode(code), CODE_ITER);
+                closeModal(overlay);
+                showRecoveryCode(code, async function () {
+                    await window.FirebaseServices.setDoc(profileRef(), { enc: { rec: rec } }, { merge: true });
+                    showToast(t('encRecoveryChanged'), 'life-buoy');
+                });
+            };
+            ok.addEventListener('click', submit);
+            overlay.querySelector('#enc-form').addEventListener('submit', function (e) { e.preventDefault(); submit(); });
+        };
+
+        // Shown on a device that has no key yet for an account with encryption on
+        var renderUnlock = function (mode) {
+            var reset = mode === 'reset';
+            root.innerHTML =
+                '<div class="auth-split name-screen">' +
+                '  <div class="auth-body">' +
+                     brandHTML() +
+                '    <h2 class="auth-title">' + t('unlockTitle') + '</h2>' +
+                '    <p class="auth-sub">' + (reset ? t('unlockResetSub') : t('unlockSub')) + '</p>' +
+                '    <form id="unlock-form" class="auth-form" autocomplete="off">' +
+                (reset
+                    ? '      <div class="field"><label class="label" for="unlock-code">' + t('unlockCode') + '</label><input id="unlock-code" type="text" placeholder="XXXX-XXXX-…" spellcheck="false" autocapitalize="characters" autocomplete="off"></div>' +
+                      '      <div class="field"><label class="label" for="unlock-p1">' + t('encNewPass') + '</label><input id="unlock-p1" type="password" autocomplete="new-password"></div>' +
+                      '      <div class="field"><label class="label" for="unlock-p2">' + t('encPass2') + '</label><input id="unlock-p2" type="password" autocomplete="new-password"></div>'
+                    : '      <div class="field"><label class="label" for="unlock-pass">' + t('encPass') + '</label><input id="unlock-pass" type="password" autocomplete="current-password"></div>') +
+                '      <p class="enc-error" id="unlock-error" hidden></p>' +
+                '      <button type="submit" class="btn btn-primary btn-block" id="unlock-btn">' + (reset ? t('unlockReset') : t('unlockBtn')) + '</button>' +
+                '      <button type="button" class="unlock-link" id="unlock-switch">' + (reset ? t('unlockBack') : t('unlockForgot')) + '</button>' +
+                '      <button type="button" class="btn btn-ghost btn-block" id="unlock-logout">' + (state.lang === 'id' ? 'Keluar' : 'Log out') + '</button>' +
+                '    </form>' +
+                '  </div>' +
+                '</div>';
+            var err = $('#unlock-error'), btn = $('#unlock-btn');
+            var fail = function (msg) {
+                err.textContent = msg; err.hidden = false;
+                btn.disabled = false; btn.textContent = reset ? t('unlockReset') : t('unlockBtn');
+            };
+            $('#unlock-switch').addEventListener('click', function () { renderUnlock(reset ? '' : 'reset'); });
+            $('#unlock-logout').addEventListener('click', function () {
+                var fs = window.FirebaseServices;
+                state.authMode = 'login';
+                fs.signOut(fs.auth).catch(function (e) { console.error(e); });
+            });
+            $('#unlock-form').addEventListener('submit', async function (e) {
+                e.preventDefault();
+                err.hidden = true;
+                var enc = state.profile.enc;
+                if (reset) {
+                    var p1 = $('#unlock-p1').value, p2 = $('#unlock-p2').value;
+                    var msg = checkNewPass(p1, p2);
+                    if (msg) { fail(msg); return; }
+                }
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner"></span>';
+                var dek;
+                try {
+                    dek = reset ? await unwrapDek(enc.rec, normCode($('#unlock-code').value)) : await unwrapDek(enc.pass, $('#unlock-pass').value);
+                } catch (x) { fail(reset ? t('encErrCode') : t('encErrWrong')); return; }
+                try {
+                    if (reset) {
+                        var pass = await wrapDek(dek, $('#unlock-p1').value, PASS_ITER);
+                        await window.FirebaseServices.setDoc(profileRef(), { enc: { pass: pass } }, { merge: true });
+                    }
+                    await useKey(dek);
+                    afterUnlock();
+                    if (reset) showToast(t('encChanged'), 'key-round');
+                } catch (x) { console.error(x); fail(t('syncErr')); }
+            });
+            var first = $('#unlock-code') || $('#unlock-pass');
+            if (first) first.focus();
+        };
+
 
         var renderLogin = function() {
             var creating = state.authMode === 'create';
@@ -3197,6 +3688,7 @@
                 '<div class="account-actions">' +
                 '  <button type="button" class="btn btn-ghost btn-block" id="account-switch"><i data-lucide="repeat-2"></i>' + t('switchAccount') + '</button>' +
                 '  <button type="button" class="btn btn-ghost btn-block settings-logout" id="account-logout"><i data-lucide="log-out"></i>' + (state.lang === 'id' ? 'Keluar' : 'Log out') + '</button>' +
+                '  <button type="button" class="btn btn-ghost btn-block" id="account-enc"><i data-lucide="lock"></i>' + t('encTitle') + '</button>' +
                 '  <button type="button" class="btn btn-ghost btn-block account-delete" id="account-delete"><i data-lucide="trash-2"></i>' + t('deleteAccount') + '</button>' +
                 '</div>' +
                 '<div class="modal-actions">' +
@@ -3227,6 +3719,7 @@
             overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
             overlay.querySelector('#account-logout').addEventListener('click', function () { closeModal(overlay); handleLogout(); });
             overlay.querySelector('#account-delete').addEventListener('click', function () { closeModal(overlay); deleteAccount(); });
+            overlay.querySelector('#account-enc').addEventListener('click', function () { closeModal(overlay); openEncryption(); });
             // Switch account: sign out straight to the sign-in screen, where Google asks which account to use
             overlay.querySelector('#account-switch').addEventListener('click', function () {
                 closeModal(overlay);
@@ -3697,7 +4190,7 @@
             setSubmitting(true);
             var fs = window.FirebaseServices;
             try {
-                await writeLocal(fs.addDoc(entriesCol(), newEntry));
+                await writeLocal(fs.addDoc(entriesCol(), await sealFields(newEntry)));
                 $('#f-client').value = '';
                 $('#f-project').value = '';
                 $('#f-job').value = '';
@@ -3945,6 +4438,7 @@
                 '<div class="settings-links">' +
                 '  <button type="button" class="btn-link" id="open-dedupe"><i data-lucide="copy-x"></i>' + t('dedupeLink') + '</button>' +
                 '  <a class="btn-link" href="privacy.html' + (state.lang === 'id' ? '#id' : '') + '" target="_blank" rel="noopener"><i data-lucide="shield"></i>' + t('privacyLink') + '</a>' +
+                '  <button type="button" class="btn-link" id="settings-enc"><i data-lucide="lock"></i>' + t('encLink') + '</button>' +
                 '  <button type="button" class="btn-link account-delete" id="settings-delete"><i data-lucide="trash-2"></i>' + t('deleteAccount') + '</button>' +
                 '</div>' +
                 '<p class="label shortcut-title">' + t('shortcuts') + '</p>' +
@@ -3977,6 +4471,7 @@
             overlay.querySelector('#settings-logout').addEventListener('click', function () { closeModal(overlay); handleLogout(); });
             overlay.querySelector('#open-dedupe').addEventListener('click', function () { closeModal(overlay); openDedupeModal(); });
             overlay.querySelector('#settings-delete').addEventListener('click', function () { closeModal(overlay); deleteAccount(); });
+            overlay.querySelector('#settings-enc').addEventListener('click', function () { closeModal(overlay); openEncryption(); });
             overlay.querySelector('[data-modal-save]').addEventListener('click', function () {
                 var target = parseFloat(overlay.querySelector('#set-target').value);
                 settings.target = target > 0 && target <= 24 ? target : 8;
@@ -4212,7 +4707,7 @@
                 try {
                     var docRef = entryRef(entry.id);
                     if (project) setHiddenOf('project', project, false);
-                    await writeLocal(fs.updateDoc(docRef, {
+                    await writeLocal(fs.updateDoc(docRef, await sealFields({
                         client: client.toUpperCase(),
                         project: project,
                         date: date,
@@ -4223,7 +4718,7 @@
                         task: task,
                         noTime: !track,
                         hours: parseFloat(calculatedHours.toFixed(2))
-                    }));
+                    })));
                     closeModal(overlay);
                     showToast(t('toastUpdated'));
                 } catch (err) {
@@ -4474,7 +4969,7 @@
                 var colRef = entriesCol();
                 try {
                     await writeLocal(Promise.all(selected.map(function (it) {
-                        return fs.addDoc(colRef, {
+                        return sealFields({
                             client: it.client.toUpperCase(),
                             project: it.project || '',
                             jobTitle: it.jobTitle,
@@ -4488,7 +4983,7 @@
                             author: state.userName,
                             userId: state.user.uid,
                             createdAt: new Date().toISOString()
-                        });
+                        }).then(function (d) { return fs.addDoc(colRef, d); });
                     })));
 
                     // Jump to the month of the newest imported entry so results are visible
@@ -4955,7 +5450,10 @@
         var gateFor = function() {
             if (!state.authResolved || !state.isLoggedIn || !state.userName) return 'other';
             if (!state.profileLoaded) return 'splash';
-            return hasConsent() ? 'app' : 'consent';
+            if (!hasConsent()) return 'consent';
+            if (encOn() && !state.keyChecked) return 'splash';
+            if (encOn() && !state.encKey) return 'unlock';
+            return 'app';
         };
         var render = function() {
             document.body.classList.toggle('in-app', !!(state.authResolved && state.isLoggedIn));
@@ -4965,6 +5463,7 @@
             if (!state.userName) { renderName(); return; }
             if (state.gate === 'splash') { renderSplash(); return; }
             if (state.gate === 'consent') { renderConsent(); return; }
+            if (state.gate === 'unlock') { renderUnlock(); return; }
             renderApp();
         };
 
