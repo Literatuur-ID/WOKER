@@ -372,6 +372,12 @@
 
         .auth-title { margin: 0 0 var(--sp-2); font-size: 28px; line-height: 1.15; font-weight: 500; color: var(--text); }
         .auth-sub { margin: 0 0 var(--sp-8); font-size: 15px; line-height: 22px; color: var(--text-2); }
+        .auth-sub.consent-sub { margin-bottom: var(--sp-3); }
+        .consent-note { margin: 0 0 var(--sp-6); font-size: 14px; line-height: 20px; color: var(--text-2); }
+        .consent-check { display: flex; gap: var(--sp-3); align-items: flex-start; font-size: 14px; line-height: 20px; color: var(--text); cursor: pointer; text-align: left; }
+        .consent-check input { width: 18px; height: 18px; margin: 1px 0 0; flex-shrink: 0; accent-color: var(--accent); }
+        .consent-check a { color: var(--accent); }
+        .account-delete, .account-delete .lucide { color: var(--negative); }
 
         .auth-form { display: flex; flex-direction: column; gap: var(--sp-4); }
         .code-input {
@@ -1259,9 +1265,9 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, onAuthStateChanged, GoogleAuthProvider, OAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCredential,
-                 signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+                 signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut, deleteUser } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-                 collection, doc, addDoc, deleteDoc, updateDoc, onSnapshot, query, getDocs, getDoc, setDoc, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+                 collection, doc, addDoc, deleteDoc, updateDoc, onSnapshot, query, getDocs, getDoc, setDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         try {
             let firebaseConfig;
@@ -1293,7 +1299,7 @@
 
             window.FirebaseServices = {
                 db, auth, appId, collection, doc, addDoc, deleteDoc, updateDoc, onSnapshot, query,
-                getDocs, getDoc, setDoc, writeBatch,
+                getDocs, getDoc, setDoc, writeBatch, serverTimestamp, deleteUser,
                 onAuthStateChanged, GoogleAuthProvider, OAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCredential,
                 signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut
             };
@@ -1429,6 +1435,17 @@
                 importInvalid: "Entri yang ditandai merah belum lengkap (Klien, Tanggal, dan Pekerjaan/Detail wajib diisi). Perbaiki atau hapus centangnya.",
                 assocPh: "Pilih anggota tim",
                 privacyLink: "Kebijakan privasi",
+                consentTitle: "Persetujuan pemrosesan data",
+                consentSub: "Woker menyimpan nama, alamat email, dan catatan pekerjaan Anda di Google Firebase untuk mencatat jam kerja dan membuat timesheet. Woker adalah alat pribadi, bukan sistem resmi kantor mana pun.",
+                consentNote: "Jangan menulis informasi rahasia klien atau data pribadi orang lain di detail pekerjaan.",
+                consentCheck: "Saya telah membaca {link} dan menyetujui pemrosesan data saya untuk tujuan tersebut.",
+                consentBtn: "Setuju dan lanjutkan",
+                consentDecline: "Tidak setuju, keluar",
+                deleteAccount: "Hapus akun dan semua data",
+                deleteAccountTxt: "Semua catatan pekerjaan dan data akun Anda akan dihapus permanen dan tidak dapat dikembalikan. Unduh timesheet yang Anda perlukan lebih dulu.",
+                deleteAccountBtn: "Hapus permanen",
+                deleteAccountDone: "Akun dan semua data Anda telah dihapus.",
+                deleteAccountRelogin: "Semua catatan Anda sudah dihapus. Untuk menghapus akun masuknya, Google meminta Anda masuk ulang. Silakan masuk lagi, lalu pilih Hapus akun sekali lagi.",
                 shareBtn: "Kirim",
                 shareReady: "File Excel siap dikirim",
                 shareNow: "Kirim sekarang",
@@ -1474,20 +1491,12 @@
                 errTooMany: "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
                 errAuth: "Gagal masuk. Coba lagi.",
                 errPopup: "Jendela masuk Google diblokir. Izinkan pop-up untuk situs ini, lalu coba lagi.",
-                migrateLink: "Pindahkan catatan dari kode lama",
                 dedupeLink: "Hapus entri ganda",
                 dedupeTitle: "Hapus entri ganda",
                 dedupeSub: "Ditemukan {count} entri ganda: tanggal dan klien sama, dengan jam mulai dan selesai yang sama atau uraian yang sama. Entri yang paling lengkap tetap disimpan. Contoh entri yang akan dihapus:",
                 dedupeBtn: "Hapus {count} entri",
                 dedupeDone: "{count} entri ganda dihapus",
                 dedupeNone: "Tidak ada entri ganda.",
-                migrateTitle: "Pindahkan catatan dari kode lama",
-                migrateSub: "Masukkan kode unik yang dulu Anda pakai. Semua catatannya akan disalin ke akun ini. Ini cukup dilakukan sekali.",
-                migrateBtn: "Pindahkan",
-                migrateDone: "{count} catatan dipindahkan ke akun Anda",
-                migrateNothing: "Semua catatan dari kode ini sudah ada di akun Anda",
-                migrateNone: "Tidak ada catatan untuk kode ini. Periksa kembali kodenya.",
-                migrateDenied: "Database belum mengizinkan pemindahan. Admin perlu memperbarui aturan Firestore.",
                 thisMonth: "Bulan ini",
                 assocRemove: "Hapus “{name}” dari daftar",
                 assocRemoved: "“{name}” dihapus dari daftar",
@@ -1637,6 +1646,17 @@
                 importInvalid: "Entries marked red are incomplete (Client, Date, and Job/Task are required). Fix or untick them.",
                 assocPh: "Search team",
                 privacyLink: "Privacy policy",
+                consentTitle: "Consent to data processing",
+                consentSub: "Woker stores your name, email address and work entries in Google Firebase to log your hours and build timesheets. Woker is a personal tool, not an official system of any firm.",
+                consentNote: "Do not write confidential client information or other people's personal data in task details.",
+                consentCheck: "I have read the {link} and agree to the processing of my data for this purpose.",
+                consentBtn: "Agree and continue",
+                consentDecline: "Don't agree, log out",
+                deleteAccount: "Delete account and all data",
+                deleteAccountTxt: "All your work entries and account data will be permanently deleted and cannot be recovered. Download any timesheets you need first.",
+                deleteAccountBtn: "Delete permanently",
+                deleteAccountDone: "Your account and all its data have been deleted.",
+                deleteAccountRelogin: "All your entries are deleted. To delete the sign-in account itself, Google needs you to sign in again. Please sign in, then choose Delete account once more.",
                 shareBtn: "Send",
                 shareReady: "Your Excel file is ready",
                 shareNow: "Send now",
@@ -1682,20 +1702,12 @@
                 errTooMany: "Too many attempts. Wait a moment and try again.",
                 errAuth: "Couldn't log in. Try again.",
                 errPopup: "The Google sign-in window was blocked. Allow pop-ups for this site, then try again.",
-                migrateLink: "Bring over entries from an old code",
                 dedupeLink: "Remove duplicate entries",
                 dedupeTitle: "Remove duplicate entries",
                 dedupeSub: "Found {count} duplicate entries: same date and client, with the same start and end time or the same description. The fullest entry is kept. Examples of entries that will be removed:",
                 dedupeBtn: "Remove {count} entries",
                 dedupeDone: "{count} duplicate entries removed",
                 dedupeNone: "No duplicate entries.",
-                migrateTitle: "Bring over entries from an old code",
-                migrateSub: "Enter the unique code you used before. All its entries will be copied to this account. You only need to do this once.",
-                migrateBtn: "Bring over",
-                migrateDone: "{count} entries moved to your account",
-                migrateNothing: "Every entry from this code is already in your account",
-                migrateNone: "No entries found for this code. Check the code and try again.",
-                migrateDenied: "The database doesn't allow this move yet. The admin needs to update the Firestore rules.",
                 thisMonth: "This month",
                 assocRemove: "Remove “{name}” from the list",
                 assocRemoved: "Removed “{name}” from the list",
@@ -2132,6 +2144,7 @@
             if (state.unsubscribe) { state.unsubscribe(); state.unsubscribe = null; }
             if (state.unsubProfile) { state.unsubProfile(); state.unsubProfile = null; }
             state.profile = {};
+            state.profileLoaded = false;
             state.subscribedKey = null;
             state.accessKey = '';
             state.userName = '';
@@ -2184,10 +2197,17 @@
             var fs = window.FirebaseServices;
             if (state.unsubProfile) { state.unsubProfile(); state.unsubProfile = null; }
             state.profile = {};
+            state.profileLoaded = false;
             state.unsubProfile = fs.onSnapshot(profileRef(), function (snap) {
                 state.profile = (snap && snap.exists && snap.exists()) ? (snap.data() || {}) : {};
+                state.profileLoaded = true;
                 mergeLegacyLists();
-            }, function (err) { console.error('Profile read error:', err); });
+                if (gateFor() !== state.gate) render();
+            }, function (err) {
+                console.error('Profile read error:', err);
+                state.profileLoaded = true;
+                if (gateFor() !== state.gate) render();
+            });
             state.unsubscribe = fs.onSnapshot(entriesCol(), { includeMetadataChanges: true }, function (snapshot) {
                 state.entries = snapshot.docs.map(function (d) {
                     return Object.assign({ id: d.id, _pending: !!(d.metadata && d.metadata.hasPendingWrites) }, d.data());
@@ -2285,6 +2305,94 @@
 
         var renderSplash = function() {
             root.innerHTML = '<div class="auth-split name-screen"><div class="splash">' + brandHTML() + '<span class="spinner" aria-label="Loading"></span></div></div>';
+        };
+
+        /* ---------- Consent to data processing (UU PDP): asked once per policy version, recorded in the profile ---------- */
+        var CONSENT_VERSION = '2026-12-06';
+        var hasConsent = function() {
+            var c = state.profile && state.profile.consent;
+            return !!(c && c.version === CONSENT_VERSION);
+        };
+        var renderConsent = function() {
+            var link = '<a href="privacy.html' + (state.lang === 'id' ? '#id' : '') + '" target="_blank" rel="noopener">' + t('privacyLink') + '</a>';
+            root.innerHTML =
+                '<div class="auth-split name-screen">' +
+                '  <div class="auth-body">' +
+                     brandHTML() +
+                '    <h2 class="auth-title">' + t('consentTitle') + '</h2>' +
+                '    <p class="auth-sub consent-sub">' + t('consentSub') + '</p>' +
+                '    <p class="consent-note">' + t('consentNote') + '</p>' +
+                '    <form id="consent-form" class="auth-form">' +
+                '      <label class="consent-check"><input type="checkbox" id="consent-box"><span>' + t('consentCheck').replace('{link}', link) + '</span></label>' +
+                '      <button type="submit" class="btn btn-primary btn-block" id="consent-btn" disabled>' + t('consentBtn') + '</button>' +
+                '      <button type="button" class="btn btn-ghost btn-block" id="consent-decline">' + t('consentDecline') + '</button>' +
+                '    </form>' +
+                '  </div>' +
+                '</div>';
+            var box = $('#consent-box'), btn = $('#consent-btn');
+            box.addEventListener('change', function () { btn.disabled = !box.checked; });
+            $('#consent-decline').addEventListener('click', function () {
+                var fs = window.FirebaseServices;
+                state.authMode = 'login';
+                fs.signOut(fs.auth).catch(function (err) { console.error(err); });
+            });
+            $('#consent-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (!box.checked) return;
+                var fs = window.FirebaseServices;
+                var record = {
+                    version: CONSENT_VERSION,
+                    acceptedAt: fs.serverTimestamp(),
+                    acceptedAtClient: new Date().toISOString(),
+                    lang: state.lang,
+                    method: 'checkbox',
+                    policy: 'privacy.html#' + CONSENT_VERSION
+                };
+                state.profile = Object.assign({}, state.profile, { consent: record });
+                fs.setDoc(profileRef(), { consent: record, name: state.userName, email: (state.user && state.user.email) || '' }, { merge: true })
+                    .catch(function (err) { console.error('Consent save error:', err); });
+                render();
+            });
+            refreshIcons();
+        };
+
+        // Delete every entry, the profile and the sign-in account (UU PDP Pasal 43 and Pasal 45)
+        var deleteAccount = function() {
+            showConfirm(t('deleteAccountTxt'), t('deleteAccountBtn'), async function () {
+                var fs = window.FirebaseServices;
+                var user = fs.auth.currentUser;
+                if (!user) return;
+                showToast(t('deleteAccount') + '…', 'trash-2');
+                try {
+                    flushDeletes();
+                    if (state.unsubscribe) { state.unsubscribe(); state.unsubscribe = null; }
+                    if (state.unsubProfile) { state.unsubProfile(); state.unsubProfile = null; }
+                    var snap = await fs.getDocs(entriesCol());
+                    for (var i = 0; i < snap.docs.length; i += 400) {
+                        var batch = fs.writeBatch(fs.db);
+                        snap.docs.slice(i, i + 400).forEach(function (d) { batch.delete(d.ref); });
+                        await batch.commit();
+                    }
+                    await fs.deleteDoc(profileRef());
+                    try { localStorage.removeItem('woker_name_' + user.uid); localStorage.removeItem('woker_lists_moved_' + user.uid); } catch (e) {}
+                } catch (err) {
+                    console.error('Delete data error:', err);
+                    state.subscribedKey = null;
+                    ensureSubscription();
+                    showInfoModal(t('syncErr'));
+                    return;
+                }
+                try {
+                    await fs.deleteUser(user);
+                    state.authMode = 'login';
+                    showInfoModal(t('deleteAccountDone'));
+                } catch (err) {
+                    console.error('Delete account error:', err);
+                    state.authMode = 'login';
+                    await fs.signOut(fs.auth).catch(function () {});
+                    showInfoModal(err && err.code === 'auth/requires-recent-login' ? t('deleteAccountRelogin') : t('syncErr'));
+                }
+            });
         };
 
         var renderLogin = function() {
@@ -2984,7 +3092,6 @@
                 var editBtn = e.target.closest('[data-action="edit"]');
                 var delBtn = e.target.closest('[data-action="delete"]');
                 var dupBtn = e.target.closest('[data-action="duplicate"]');
-                if (e.target.closest('[data-action="migrate"]')) { openMigrateModal(); return; }
                 var moreBtn = e.target.closest('[data-action="more"]');
                 if (moreBtn) {
                     var entryMore = state.entries.find(function (x) { return x.id === moreBtn.dataset.id; });
@@ -3090,6 +3197,7 @@
                 '<div class="account-actions">' +
                 '  <button type="button" class="btn btn-ghost btn-block" id="account-switch"><i data-lucide="repeat-2"></i>' + t('switchAccount') + '</button>' +
                 '  <button type="button" class="btn btn-ghost btn-block settings-logout" id="account-logout"><i data-lucide="log-out"></i>' + (state.lang === 'id' ? 'Keluar' : 'Log out') + '</button>' +
+                '  <button type="button" class="btn btn-ghost btn-block account-delete" id="account-delete"><i data-lucide="trash-2"></i>' + t('deleteAccount') + '</button>' +
                 '</div>' +
                 '<div class="modal-actions">' +
                 '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
@@ -3118,6 +3226,7 @@
             overlay.querySelector('[data-modal-save]').addEventListener('click', saveName);
             overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
             overlay.querySelector('#account-logout').addEventListener('click', function () { closeModal(overlay); handleLogout(); });
+            overlay.querySelector('#account-delete').addEventListener('click', function () { closeModal(overlay); deleteAccount(); });
             // Switch account: sign out straight to the sign-in screen, where Google asks which account to use
             overlay.querySelector('#account-switch').addEventListener('click', function () {
                 closeModal(overlay);
@@ -3290,7 +3399,6 @@
                     '  <i data-lucide="inbox"></i>' +
                     '  <p class="empty-title">' + t('emptyData') + '</p>' +
                     '  <p class="empty-sub">' + t('emptyDataSub', { month: i18n[state.lang].months[state.currentMonth], year: state.currentYear }) + '</p>' +
-                       (state.entries.length === 0 ? '  <button type="button" class="btn btn-ghost btn-sm empty-action" data-action="migrate"><i data-lucide="folder-input"></i>' + t('migrateLink') + '</button>' : '') +
                     '</div>';
                 refreshIcons();
                 return;
@@ -3528,6 +3636,7 @@
         };
 
         var refreshDynamic = function() {
+            if (!$('#entry-form')) return;
             renderEntryList();
             renderReport();
             updateDatalists();
@@ -3779,78 +3888,6 @@
             });
         };
 
-        /* ---------- One-time move of entries saved under an old unique code ---------- */
-        var openMigrateModal = function() {
-            var overlay = openModal(
-                '<h4 class="modal-title">' + t('migrateTitle') + '</h4>' +
-                '<p class="modal-sub">' + t('migrateSub') + '</p>' +
-                '<div class="modal-fields">' +
-                '  <input id="mig-code" class="code-input" type="text" maxlength="8" placeholder="ABC-1234" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="' + t('migrateTitle') + '">' +
-                '  <p id="mig-error" class="auth-error" role="alert" hidden></p>' +
-                '</div>' +
-                '<div class="modal-actions">' +
-                '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
-                '  <button type="button" class="btn btn-primary" data-modal-ok disabled>' + t('migrateBtn') + '</button>' +
-                '</div>',
-                true
-            );
-            var input = overlay.querySelector('#mig-code');
-            var ok = overlay.querySelector('[data-modal-ok]');
-            var errEl = overlay.querySelector('#mig-error');
-            var valid = function (v) { return /^[A-Z]{3}-[0-9]{4}$/.test(v); };
-            input.addEventListener('input', function () {
-                var val = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-                input.value = val.length > 3 ? val.slice(0, 3) + '-' + val.slice(3, 7) : val;
-                ok.disabled = !valid(input.value);
-                errEl.hidden = true;
-            });
-            input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !ok.disabled) ok.click(); });
-            overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
-            ok.addEventListener('click', async function () {
-                var code = input.value;
-                var fs = window.FirebaseServices;
-                ok.disabled = true;
-                overlay.dataset.busy = '1';
-                ok.innerHTML = '<span class="spinner"></span>' + t('migrateBtn');
-                try {
-                    var oldCol = fs.collection(fs.db, 'artifacts', fs.appId, 'public', 'data', safeCollectionKey(code));
-                    var snap = await fs.getDocs(oldCol);
-                    if (snap.empty) throw { code: 'woker/none' };
-                    var have = {};
-                    state.entries.forEach(function (e) {
-                        have[(e.date || '') + '|' + String(e.client || '').toUpperCase() + '|' + String(e.task || '').trim().toLowerCase()] = true;
-                    });
-                    var toCopy = [];
-                    snap.docs.forEach(function (d) {
-                        var e = d.data();
-                        var k = (e.date || '') + '|' + String(e.client || '').toUpperCase() + '|' + String(e.task || '').trim().toLowerCase();
-                        if (have[k]) return;
-                        have[k] = true;
-                        toCopy.push(Object.assign({}, e, { userId: state.user.uid, movedFromCode: code }));
-                    });
-                    for (var i = 0; i < toCopy.length; i += 400) {
-                        var batch = fs.writeBatch(fs.db);
-                        toCopy.slice(i, i + 400).forEach(function (e) { batch.set(fs.doc(entriesCol()), e); });
-                        await batch.commit();
-                    }
-                    await fs.setDoc(fs.doc(fs.db, 'artifacts', fs.appId, 'users', state.user.uid), {
-                        name: state.userName, email: state.user.email || '', lastMovedCode: code, movedAt: new Date().toISOString()
-                    }, { merge: true });
-                    delete overlay.dataset.busy;
-                    closeModal(overlay);
-                    showToast(toCopy.length ? t('migrateDone', { count: toCopy.length }) : t('migrateNothing'));
-                } catch (err) {
-                    console.error('Move error:', err);
-                    delete overlay.dataset.busy;
-                    errEl.textContent = err && err.code === 'woker/none' ? t('migrateNone')
-                        : (err && err.code === 'permission-denied' ? t('migrateDenied') : t('syncErr'));
-                    errEl.hidden = false;
-                    ok.disabled = false;
-                    ok.textContent = t('migrateBtn');
-                }
-            });
-        };
-
         // Action sheet for an entry on phones: Duplicate, Edit, Delete
         var openRowActions = function(entry) {
             var overlay = openModal(
@@ -3906,9 +3943,9 @@
                 '  <p class="modal-hint">' + t('setNote') + '</p>' +
                 '</div>' +
                 '<div class="settings-links">' +
-                '  <button type="button" class="btn-link" id="open-migrate"><i data-lucide="download"></i>' + t('migrateLink') + '</button>' +
                 '  <button type="button" class="btn-link" id="open-dedupe"><i data-lucide="copy-x"></i>' + t('dedupeLink') + '</button>' +
                 '  <a class="btn-link" href="privacy.html' + (state.lang === 'id' ? '#id' : '') + '" target="_blank" rel="noopener"><i data-lucide="shield"></i>' + t('privacyLink') + '</a>' +
+                '  <button type="button" class="btn-link account-delete" id="settings-delete"><i data-lucide="trash-2"></i>' + t('deleteAccount') + '</button>' +
                 '</div>' +
                 '<p class="label shortcut-title">' + t('shortcuts') + '</p>' +
                 '<ul class="shortcut-list">' +
@@ -3938,8 +3975,8 @@
                 }
             });
             overlay.querySelector('#settings-logout').addEventListener('click', function () { closeModal(overlay); handleLogout(); });
-            overlay.querySelector('#open-migrate').addEventListener('click', function () { closeModal(overlay); openMigrateModal(); });
             overlay.querySelector('#open-dedupe').addEventListener('click', function () { closeModal(overlay); openDedupeModal(); });
+            overlay.querySelector('#settings-delete').addEventListener('click', function () { closeModal(overlay); deleteAccount(); });
             overlay.querySelector('[data-modal-save]').addEventListener('click', function () {
                 var target = parseFloat(overlay.querySelector('#set-target').value);
                 settings.target = target > 0 && target <= 24 ? target : 8;
@@ -4914,11 +4951,20 @@
         /* =====================================================
            Router + init
            ===================================================== */
+        // Which screen the signed-in person should see: waiting for the profile, the consent screen, or the app
+        var gateFor = function() {
+            if (!state.authResolved || !state.isLoggedIn || !state.userName) return 'other';
+            if (!state.profileLoaded) return 'splash';
+            return hasConsent() ? 'app' : 'consent';
+        };
         var render = function() {
             document.body.classList.toggle('in-app', !!(state.authResolved && state.isLoggedIn));
+            state.gate = gateFor();
             if (!state.authResolved) { renderSplash(); return; }
             if (!state.isLoggedIn) { renderLogin(); return; }
             if (!state.userName) { renderName(); return; }
+            if (state.gate === 'splash') { renderSplash(); return; }
+            if (state.gate === 'consent') { renderConsent(); return; }
             renderApp();
         };
 
