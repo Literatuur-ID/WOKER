@@ -1443,6 +1443,14 @@
                 importInclude: "Ikut diimpor",
                 importInvalid: "Entri yang ditandai merah belum lengkap (Klien, Tanggal, dan Pekerjaan/Detail wajib diisi). Perbaiki atau hapus centangnya.",
                 assocPh: "Pilih anggota tim",
+                migrateLink: "Pindahkan catatan dari kode lama",
+                migrateTitle: "Pindahkan catatan dari kode lama",
+                migrateSub: "Masukkan kode unik yang dulu Anda pakai. Semua catatannya akan disalin ke akun ini. Ini cukup dilakukan sekali.",
+                migrateBtn: "Pindahkan",
+                migrateDone: "{count} catatan dipindahkan ke akun Anda",
+                migrateNothing: "Semua catatan dari kode ini sudah ada di akun Anda",
+                migrateNone: "Tidak ada catatan untuk kode ini. Periksa kembali kodenya.",
+                migrateDenied: "Database belum mengizinkan pemindahan. Admin perlu memperbarui aturan Firestore.",
                 privacyLink: "Kebijakan privasi",
                 encTitle: "Enkripsi catatan",
                 encLink: "Enkripsi catatan",
@@ -1691,6 +1699,14 @@
                 importInclude: "Include in import",
                 importInvalid: "Entries marked red are incomplete (Client, Date, and Job/Task are required). Fix or untick them.",
                 assocPh: "Search team",
+                migrateLink: "Bring over entries from an old code",
+                migrateTitle: "Bring over entries from an old code",
+                migrateSub: "Enter the unique code you used before. All its entries will be copied to this account. You only need to do this once.",
+                migrateBtn: "Bring over",
+                migrateDone: "{count} entries moved to your account",
+                migrateNothing: "Every entry from this code is already in your account",
+                migrateNone: "No entries found for this code. Check the code and try again.",
+                migrateDenied: "The database doesn't allow this move yet. The admin needs to update the Firestore rules.",
                 privacyLink: "Privacy policy",
                 encTitle: "Entry encryption",
                 encLink: "Entry encryption",
@@ -3594,6 +3610,7 @@
                 var editBtn = e.target.closest('[data-action="edit"]');
                 var delBtn = e.target.closest('[data-action="delete"]');
                 var dupBtn = e.target.closest('[data-action="duplicate"]');
+                if (e.target.closest('[data-action="migrate"]')) { openMigrateModal(); return; }
                 var moreBtn = e.target.closest('[data-action="more"]');
                 if (moreBtn) {
                     var entryMore = state.entries.find(function (x) { return x.id === moreBtn.dataset.id; });
@@ -3899,6 +3916,7 @@
                     '  <i data-lucide="inbox"></i>' +
                     '  <p class="empty-title">' + t('emptyData') + '</p>' +
                     '  <p class="empty-sub">' + t('emptyDataSub', { month: i18n[state.lang].months[state.currentMonth], year: state.currentYear }) + '</p>' +
+                       (state.entries.length === 0 ? '  <button type="button" class="btn btn-ghost btn-sm empty-action" data-action="migrate"><i data-lucide="folder-input"></i>' + t('migrateLink') + '</button>' : '') +
                     '</div>';
                 refreshIcons();
                 return;
@@ -4388,6 +4406,79 @@
             });
         };
 
+        /* ---------- One-time move of entries saved under an old unique code ---------- */
+        var openMigrateModal = function() {
+            var overlay = openModal(
+                '<h4 class="modal-title">' + t('migrateTitle') + '</h4>' +
+                '<p class="modal-sub">' + t('migrateSub') + '</p>' +
+                '<div class="modal-fields">' +
+                '  <input id="mig-code" class="code-input" type="text" maxlength="8" placeholder="ABC-1234" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="' + t('migrateTitle') + '">' +
+                '  <p id="mig-error" class="auth-error" role="alert" hidden></p>' +
+                '</div>' +
+                '<div class="modal-actions">' +
+                '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
+                '  <button type="button" class="btn btn-primary" data-modal-ok disabled>' + t('migrateBtn') + '</button>' +
+                '</div>',
+                true
+            );
+            var input = overlay.querySelector('#mig-code');
+            var ok = overlay.querySelector('[data-modal-ok]');
+            var errEl = overlay.querySelector('#mig-error');
+            var valid = function (v) { return /^[A-Z]{3}-[0-9]{4}$/.test(v); };
+            input.addEventListener('input', function () {
+                var val = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+                input.value = val.length > 3 ? val.slice(0, 3) + '-' + val.slice(3, 7) : val;
+                ok.disabled = !valid(input.value);
+                errEl.hidden = true;
+            });
+            input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !ok.disabled) ok.click(); });
+            overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
+            ok.addEventListener('click', async function () {
+                var code = input.value;
+                var fs = window.FirebaseServices;
+                ok.disabled = true;
+                overlay.dataset.busy = '1';
+                ok.innerHTML = '<span class="spinner"></span>' + t('migrateBtn');
+                try {
+                    var oldCol = fs.collection(fs.db, 'artifacts', fs.appId, 'public', 'data', safeCollectionKey(code));
+                    var snap = await fs.getDocs(oldCol);
+                    if (snap.empty) throw { code: 'woker/none' };
+                    var have = {};
+                    state.entries.forEach(function (e) {
+                        have[(e.date || '') + '|' + String(e.client || '').toUpperCase() + '|' + String(e.task || '').trim().toLowerCase()] = true;
+                    });
+                    var toCopy = [];
+                    snap.docs.forEach(function (d) {
+                        var e = d.data();
+                        var k = (e.date || '') + '|' + String(e.client || '').toUpperCase() + '|' + String(e.task || '').trim().toLowerCase();
+                        if (have[k]) return;
+                        have[k] = true;
+                        toCopy.push(Object.assign({}, e, { userId: state.user.uid, movedFromCode: code }));
+                    });
+                    toCopy = await Promise.all(toCopy.map(function (x) { return sealFields(x); }));
+                    for (var i = 0; i < toCopy.length; i += 400) {
+                        var batch = fs.writeBatch(fs.db);
+                        toCopy.slice(i, i + 400).forEach(function (e) { batch.set(fs.doc(entriesCol()), e); });
+                        await batch.commit();
+                    }
+                    await fs.setDoc(fs.doc(fs.db, 'artifacts', fs.appId, 'users', state.user.uid), {
+                        name: state.userName, email: state.user.email || '', lastMovedCode: code, movedAt: new Date().toISOString()
+                    }, { merge: true });
+                    delete overlay.dataset.busy;
+                    closeModal(overlay);
+                    showToast(toCopy.length ? t('migrateDone', { count: toCopy.length }) : t('migrateNothing'));
+                } catch (err) {
+                    console.error('Move error:', err);
+                    delete overlay.dataset.busy;
+                    errEl.textContent = err && err.code === 'woker/none' ? t('migrateNone')
+                        : (err && err.code === 'permission-denied' ? t('migrateDenied') : t('syncErr'));
+                    errEl.hidden = false;
+                    ok.disabled = false;
+                    ok.textContent = t('migrateBtn');
+                }
+            });
+        };
+
         // Action sheet for an entry on phones: Duplicate, Edit, Delete
         var openRowActions = function(entry) {
             var overlay = openModal(
@@ -4443,6 +4534,7 @@
                 '  <p class="modal-hint">' + t('setNote') + '</p>' +
                 '</div>' +
                 '<div class="settings-links">' +
+                '  <button type="button" class="btn-link" id="open-migrate"><i data-lucide="download"></i>' + t('migrateLink') + '</button>' +
                 '  <button type="button" class="btn-link" id="open-dedupe"><i data-lucide="copy-x"></i>' + t('dedupeLink') + '</button>' +
                 '  <a class="btn-link" href="privacy.html' + (state.lang === 'id' ? '#id' : '') + '" target="_blank" rel="noopener"><i data-lucide="shield"></i>' + t('privacyLink') + '</a>' +
                 '  <button type="button" class="btn-link" id="settings-enc"><i data-lucide="lock"></i>' + t('encLink') + '</button>' +
@@ -4473,6 +4565,7 @@
                     toggleLang();
                 }
             });
+            overlay.querySelector('#open-migrate').addEventListener('click', function () { closeModal(overlay); openMigrateModal(); });
             overlay.querySelector('#open-dedupe').addEventListener('click', function () { closeModal(overlay); openDedupeModal(); });
             overlay.querySelector('#settings-delete').addEventListener('click', function () { closeModal(overlay); deleteAccount(); });
             overlay.querySelector('#settings-enc').addEventListener('click', function () { closeModal(overlay); openEncryption(); });
