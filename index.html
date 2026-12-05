@@ -372,8 +372,11 @@
 
         .auth-title { margin: 0 0 var(--sp-2); font-size: 28px; line-height: 1.15; font-weight: 500; color: var(--text); }
         .auth-sub { margin: 0 0 var(--sp-8); font-size: 15px; line-height: 22px; color: var(--text-2); }
-        .auth-sub.consent-sub { margin-bottom: var(--sp-3); }
-        .consent-note { margin: 0 0 var(--sp-6); font-size: 14px; line-height: 20px; color: var(--text-2); }
+        .consent-points { list-style: none; margin: var(--sp-4) 0 var(--sp-8); padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+        .consent-points li { display: flex; align-items: center; gap: var(--sp-3); font-size: 15px; line-height: 22px; color: var(--text); }
+        .consent-points .lucide { width: 18px; height: 18px; flex-shrink: 0; color: var(--accent); }
+        .consent-note { margin: 0; font-size: 13px; line-height: 18px; color: var(--text-3); text-align: center; }
+        .consent-decline { align-self: center; color: var(--text-2); font-size: 14px; }
         .consent-check { display: flex; gap: var(--sp-3); align-items: flex-start; font-size: 14px; line-height: 20px; color: var(--text); cursor: pointer; text-align: left; }
         .consent-check input { width: 18px; height: 18px; margin: 1px 0 0; flex-shrink: 0; accent-color: var(--accent); }
         .consent-check a { color: var(--accent); }
@@ -1476,12 +1479,14 @@
                 unlockResetSub: "Masukkan kode pemulihan Anda, lalu buat kata kunci baru.",
                 unlockReset: "Simpan kata kunci baru",
                 unlockBack: "Kembali",
-                consentTitle: "Sebelum mulai",
-                consentSub: "Woker menyimpan nama, alamat email, dan catatan pekerjaan Anda secara aman di akun Anda sendiri untuk mencatat jam kerja dan membuat timesheet. Hanya Anda yang dapat melihat catatan Anda. Woker adalah alat pribadi, bukan sistem resmi kantor mana pun.",
-                consentNote: "Jangan menulis informasi rahasia klien atau data pribadi orang lain di detail pekerjaan.",
-                consentCheck: "Saya telah membaca {link} dan menyetujui cara Woker menangani informasi saya sebagaimana dijelaskan di sana.",
-                consentBtn: "Setuju dan lanjutkan",
-                consentDecline: "Tidak setuju, keluar",
+                consentTitle: "Selamat datang di Woker",
+                consentP1: "Catatan tersimpan di akun Anda sendiri",
+                consentP2: "Hanya Anda yang dapat melihatnya",
+                consentP3: "Alat pribadi, bukan sistem resmi kantor",
+                consentNote: "Hindari menulis informasi rahasia klien di detail pekerjaan.",
+                consentCheck: "Saya setuju dengan {link}",
+                consentBtn: "Mulai",
+                consentDecline: "Tidak sekarang, keluar",
                 deleteAccount: "Hapus akun dan semua data",
                 deleteAccountTxt: "Semua catatan pekerjaan dan data akun Anda akan dihapus permanen dan tidak dapat dikembalikan. Unduh timesheet yang Anda perlukan lebih dulu.",
                 deleteAccountBtn: "Hapus permanen",
@@ -1722,12 +1727,14 @@
                 unlockResetSub: "Enter your recovery code, then choose a new passphrase.",
                 unlockReset: "Save new passphrase",
                 unlockBack: "Back",
-                consentTitle: "Before you start",
-                consentSub: "Woker keeps your name, email address and work entries safely in your own account so you can log your hours and build timesheets. Only you can see your entries. Woker is a personal tool, not an official system of any firm.",
-                consentNote: "Do not write confidential client information or other people's personal data in task details.",
-                consentCheck: "I have read the {link} and agree to how Woker handles my information as described there.",
-                consentBtn: "Agree and continue",
-                consentDecline: "Don't agree, log out",
+                consentTitle: "Welcome to Woker",
+                consentP1: "Entries stay in your own account",
+                consentP2: "Only you can see them",
+                consentP3: "A personal tool, not a firm system",
+                consentNote: "Avoid writing confidential client information in task details.",
+                consentCheck: "I agree to the {link}",
+                consentBtn: "Get started",
+                consentDecline: "Not now, log out",
                 deleteAccount: "Delete account and all data",
                 deleteAccountTxt: "All your work entries and account data will be permanently deleted and cannot be recovered. Download any timesheets you need first.",
                 deleteAccountBtn: "Delete permanently",
@@ -2417,12 +2424,16 @@
                 '  <div class="auth-body">' +
                      brandHTML() +
                 '    <h2 class="auth-title">' + t('consentTitle') + '</h2>' +
-                '    <p class="auth-sub consent-sub">' + t('consentSub') + '</p>' +
-                '    <p class="consent-note">' + t('consentNote') + '</p>' +
+                '    <ul class="consent-points">' +
+                '      <li><i data-lucide="lock"></i><span>' + t('consentP1') + '</span></li>' +
+                '      <li><i data-lucide="eye-off"></i><span>' + t('consentP2') + '</span></li>' +
+                '      <li><i data-lucide="user-round"></i><span>' + t('consentP3') + '</span></li>' +
+                '    </ul>' +
                 '    <form id="consent-form" class="auth-form">' +
                 '      <label class="consent-check"><input type="checkbox" id="consent-box"><span>' + t('consentCheck').replace('{link}', link) + '</span></label>' +
                 '      <button type="submit" class="btn btn-primary btn-block" id="consent-btn" disabled>' + t('consentBtn') + '</button>' +
-                '      <button type="button" class="btn btn-ghost btn-block" id="consent-decline">' + t('consentDecline') + '</button>' +
+                '      <p class="consent-note">' + t('consentNote') + '</p>' +
+                '      <button type="button" class="unlock-link consent-decline" id="consent-decline">' + t('consentDecline') + '</button>' +
                 '    </form>' +
                 '  </div>' +
                 '</div>';
