@@ -3688,8 +3688,6 @@
                 '<div class="account-actions">' +
                 '  <button type="button" class="btn btn-ghost btn-block" id="account-switch"><i data-lucide="repeat-2"></i>' + t('switchAccount') + '</button>' +
                 '  <button type="button" class="btn btn-ghost btn-block settings-logout" id="account-logout"><i data-lucide="log-out"></i>' + (state.lang === 'id' ? 'Keluar' : 'Log out') + '</button>' +
-                '  <button type="button" class="btn btn-ghost btn-block" id="account-enc"><i data-lucide="lock"></i>' + t('encTitle') + '</button>' +
-                '  <button type="button" class="btn btn-ghost btn-block account-delete" id="account-delete"><i data-lucide="trash-2"></i>' + t('deleteAccount') + '</button>' +
                 '</div>' +
                 '<div class="modal-actions">' +
                 '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
@@ -3718,8 +3716,6 @@
             overlay.querySelector('[data-modal-save]').addEventListener('click', saveName);
             overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
             overlay.querySelector('#account-logout').addEventListener('click', function () { closeModal(overlay); handleLogout(); });
-            overlay.querySelector('#account-delete').addEventListener('click', function () { closeModal(overlay); deleteAccount(); });
-            overlay.querySelector('#account-enc').addEventListener('click', function () { closeModal(overlay); openEncryption(); });
             // Switch account: sign out straight to the sign-in screen, where Google asks which account to use
             overlay.querySelector('#account-switch').addEventListener('click', function () {
                 closeModal(overlay);
