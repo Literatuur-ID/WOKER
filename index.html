@@ -3377,7 +3377,6 @@
                 '      <div class="header-actions">' +
                 '        <button type="button" class="icon-btn" id="account-btn" aria-label="' + t('navAccount') + '" title="' + t('navAccount') + '"><i data-lucide="circle-user-round"></i></button>' +
                 '        <button type="button" class="icon-btn" id="settings-btn" aria-label="' + t('settings') + '" title="' + t('settings') + ' (?)"><i data-lucide="settings-2"></i></button>' +
-                '        <button type="button" class="icon-btn logout-top" id="logout-btn-top" aria-label="' + (state.lang==='id'?'Keluar':'Log out') + '" title="' + (state.lang==='id'?'Keluar':'Log out') + ' (' + esc(state.userName) + ' · ' + esc(state.accessKey) + ')"><i data-lucide="log-out"></i></button>' +
                 '      </div>' +
                 '    </div>' +
                 '  </header>' +
@@ -3558,7 +3557,6 @@
                 col.addEventListener('touchcancel', end);
             })();
 
-            $('#logout-btn-top').addEventListener('click', function () { handleLogout(); });
 
             $('#entry-form').addEventListener('submit', handleSubmit);
             $('#entry-form').addEventListener('keydown', function (e) {
@@ -3737,8 +3735,6 @@
                     var fsn = window.FirebaseServices;
                     if (fsn && fsn.updateProfile && fsn.auth && fsn.auth.currentUser) fsn.updateProfile(fsn.auth.currentUser, { displayName: name }).catch(function () {});
                 }
-                var top = $('#logout-btn-top');
-                if (top) top.title = (state.lang === 'id' ? 'Keluar' : 'Log out') + ' (' + name + ' · ' + state.accessKey + ')';
                 closeModal(overlay);
                 showToast(t('nameSaved'));
             };
