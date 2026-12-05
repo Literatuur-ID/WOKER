@@ -3375,6 +3375,7 @@
                 '        <button type="button" class="month-btn" id="next-month" aria-label="Next month"><i data-lucide="chevron-right"></i></button>' +
                 '      </nav>' +
                 '      <div class="header-actions">' +
+                '        <button type="button" class="icon-btn" id="account-btn" aria-label="' + t('navAccount') + '" title="' + t('navAccount') + '"><i data-lucide="circle-user-round"></i></button>' +
                 '        <button type="button" class="icon-btn" id="settings-btn" aria-label="' + t('settings') + '" title="' + t('settings') + ' (?)"><i data-lucide="settings-2"></i></button>' +
                 '        <button type="button" class="icon-btn logout-top" id="logout-btn-top" aria-label="' + (state.lang==='id'?'Keluar':'Log out') + '" title="' + (state.lang==='id'?'Keluar':'Log out') + ' (' + esc(state.userName) + ' · ' + esc(state.accessKey) + ')"><i data-lucide="log-out"></i></button>' +
                 '      </div>' +
@@ -3583,6 +3584,7 @@
             mountCombo($('[data-combo="f-job"]'), 'job');
 
             $('#settings-btn').addEventListener('click', openSettings);
+            $('#account-btn').addEventListener('click', openAccount);
             $('#month-label').addEventListener('click', function (e) {
                 e.stopPropagation();
                 if ($('#month-pop').hidden) openMonthPicker(); else closeMonthPicker();
