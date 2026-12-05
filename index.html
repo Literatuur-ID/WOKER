@@ -4442,8 +4442,6 @@
                      sc(['N'], t('scNew')) + sc(['/'], t('scSearch')) + sc(['←', '→'], t('scMonth')) +
                      sc([modKey, 'Enter'], t('scSave')) + sc(['?'], t('scHelp')) +
                 '</ul>' +
-                '<button type="button" class="btn btn-ghost btn-block settings-logout" id="settings-logout"><i data-lucide="log-out"></i>' + (state.lang === 'id' ? 'Keluar' : 'Log out') +
-                '  <span class="settings-account">' + esc(state.accessKey) + '</span></button>' +
                 '<div class="modal-actions">' +
                 '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
                 '  <button type="button" class="btn btn-primary" data-modal-save>' + t('btnSave') + '</button>' +
@@ -4464,7 +4462,6 @@
                     toggleLang();
                 }
             });
-            overlay.querySelector('#settings-logout').addEventListener('click', function () { closeModal(overlay); handleLogout(); });
             overlay.querySelector('#open-dedupe').addEventListener('click', function () { closeModal(overlay); openDedupeModal(); });
             overlay.querySelector('#settings-delete').addEventListener('click', function () { closeModal(overlay); deleteAccount(); });
             overlay.querySelector('#settings-enc').addEventListener('click', function () { closeModal(overlay); openEncryption(); });
