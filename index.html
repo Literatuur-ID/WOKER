@@ -22,9 +22,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
-    <!-- Libraries: spreadsheet export + icon set (pinned versions) -->
-    <script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <!-- Icon set, served from this site. The Excel libraries in vendor/ load only when needed. -->
+    <script src="vendor/lucide-0.469.0.min.js"></script>
 
     <!-- Apply the saved theme (or the system theme on first visit) before paint -->
     <script>
@@ -743,8 +742,17 @@
         .modal-icon.danger { background: var(--negative-soft); color: var(--negative); }
         .modal-title { margin: 0 0 var(--sp-1); font-size: 18px; line-height: 24px; font-weight: 500; color: var(--text); }
         .modal-sub { margin: 0 0 var(--sp-5); font-size: 14px; line-height: 22px; color: var(--text-2); overflow-wrap: break-word; }
-        .dedupe-list { padding-left: var(--sp-5); font-size: 13px; line-height: 20px; }
-        .dedupe-list li { margin-bottom: 4px; }
+        .dedupe-list { list-style: none; margin: 0; padding: 0; max-height: 46vh; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r-md); font-size: 13px; line-height: 20px; }
+        .dedupe-list li { border-bottom: 1px solid var(--line); }
+        .dedupe-list li:last-child { border-bottom: none; }
+        .dedupe-list label { display: flex; gap: var(--sp-3); padding: var(--sp-3); cursor: pointer; }
+        .dedupe-list input { width: 18px; height: 18px; margin: 1px 0 0; flex-shrink: 0; accent-color: var(--accent); }
+        .dd-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .dd-when { font-size: 12px; color: var(--text-3); }
+        .dd-row { display: flex; gap: var(--sp-2); color: var(--text); }
+        .dd-row b { flex: 0 0 52px; font-weight: 500; }
+        .dd-row.is-keep { color: var(--text-3); }
+        .dd-text { min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .modal-fields { display: flex; flex-direction: column; gap: var(--sp-4); margin: var(--sp-4) 0 var(--sp-2); }
         .modal-hint { margin: 0; font-size: 13px; line-height: 20px; color: var(--text-3); }
         .modal-actions { display: flex; justify-content: flex-end; gap: var(--sp-2); margin-top: var(--sp-6); }
@@ -924,6 +932,7 @@
         @media (max-width: 1100px) {
             .report-table th.col-client { width: 0; padding: 0; font-size: 0; }
             .report-table td.cell-client { padding: 0; font-size: 0; overflow: hidden; }
+            .report-table .col-job { width: 22%; }
         }
         /* Phones: each entry becomes a stacked row, no sideways scrolling */
         @media (max-width: 767px) {
@@ -939,13 +948,14 @@
             .report-table .data-row {
                 display: grid;
                 grid-template-columns: minmax(0, 1fr) auto;
-                grid-template-areas: "date time" "job time" "task task" "assoc assoc";
+                grid-template-areas: "date time" "job time" "project project" "task task" "assoc assoc";
                 column-gap: var(--sp-3);
                 padding: var(--sp-3) var(--sp-4);
                 border-bottom: 1px solid var(--line);
             }
             .report-table .data-row td { padding: 0; border: none; }
-            .report-table td.cell-client { display: none; }
+            .report-table td.cell-client { grid-area: project; font-size: 13px; color: var(--text-3); }
+            .report-table td.cell-client:has(.cell-empty) { display: none; }
             .report-table .data-row:hover td { background: none; }
             .report-table .cell-date { grid-area: date; font-size: 12px; }
             .report-table .cell-job { grid-area: job; font-weight: 500; }
@@ -1031,9 +1041,21 @@
         .site-foot p { margin: 0 0 4px; }
         .site-foot a { color: var(--text-2); }
         body.in-app .site-foot { display: none; }
-        .settings-links { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-3); margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--line); }
-        .settings-links .btn-link { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: 13px; text-decoration: none; }
-        .settings-links .btn-link svg { width: 16px; height: 16px; flex-shrink: 0; }
+        .settings-group { margin: var(--sp-5) 0 var(--sp-2); }
+        .settings-links { border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
+        .settings-link {
+            display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: 44px; padding: 0 var(--sp-3);
+            background: none; border: none; border-bottom: 1px solid var(--line); cursor: pointer;
+            font-size: 14px; color: var(--text); text-align: left; text-decoration: none;
+        }
+        .settings-link:last-child { border-bottom: none; }
+        .settings-link span { flex: 1; min-width: 0; }
+        .settings-link .lucide { width: 16px; height: 16px; flex-shrink: 0; }
+        .settings-link .lucide { color: var(--text-3); }
+        .settings-link.account-delete, .settings-link.account-delete .lucide:first-child { color: var(--negative); }
+        .settings-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+        .settings-link:active { background: var(--raised); }
+        @media (hover: hover) and (pointer: fine) { .settings-link:hover { background: var(--raised); } }
 
         /* ---------- Settings controls ---------- */
         .segmented { display: flex; padding: 2px; gap: 2px; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-sm); }
@@ -1253,6 +1275,50 @@
         .week-label { display: flex; flex-direction: column; align-items: center; height: 36px; padding-top: 4px; font-size: 11px; line-height: 15px; color: var(--text-3); }
         .week-day.is-today .week-label { color: var(--text); font-weight: 500; }
 
+        /* ---------- Missing days ---------- */
+        .gaps-card { padding: var(--sp-5) var(--sp-6); margin-bottom: var(--sp-6); }
+        .gaps-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); }
+        .gaps-list { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 0 var(--sp-6); }
+        .gaps-list li { display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; border-bottom: 1px solid var(--line); }
+        .gap-fill { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: var(--sp-2); padding: 0; background: none; border: none; cursor: pointer; font-size: 14px; color: var(--text); text-align: left; }
+        .gap-fill .lucide { width: 16px; height: 16px; color: var(--accent); flex-shrink: 0; }
+        .gap-day { font-weight: 500; white-space: nowrap; }
+        .gap-state { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 13px; color: var(--text-3); white-space: nowrap; }
+        @media (hover: hover) and (pointer: fine) { .gap-fill:hover .gap-day { color: var(--accent); } }
+        .gap-ignore { flex-shrink: 0; min-height: 44px; color: var(--text-2); font-weight: 400; }
+        .gaps-foot { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin-top: var(--sp-3); }
+
+        /* ---------- Recent client and project pairs ---------- */
+        .recent { display: flex; gap: var(--sp-2); overflow-x: auto; scrollbar-width: none; flex-shrink: 0; margin: 0 calc(var(--sp-1) * -1); padding: 2px var(--sp-1); }
+        .recent[hidden] { display: none; }
+        /* Let the strip scroll instead of widening the form */
+        .form-col, .list-col, .entry-form, .recent { min-width: 0; }
+        .recent::-webkit-scrollbar { display: none; }
+        .recent-chip { flex: 0 0 auto; max-width: 200px; height: 30px; padding: 0 var(--sp-3); display: inline-flex; align-items: center; gap: 6px; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-sm); cursor: pointer; font-size: 12px; color: var(--text-2); }
+        .recent-chip b { font-weight: 500; color: var(--text); white-space: nowrap; }
+        .recent-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        @media (hover: hover) and (pointer: fine) { .recent-chip:hover { border-color: var(--line-strong); } }
+        @media (pointer: coarse) { .recent-chip { height: 40px; font-size: 14px; } }
+
+        /* ---------- Report rows open the entry ---------- */
+        .report-table .data-row { cursor: pointer; }
+        .report-table td.cell-job { overflow-wrap: break-word; }
+        .cell-edit { padding: 0; background: none; border: none; font: inherit; color: inherit; text-align: left; cursor: pointer; overflow-wrap: break-word; max-width: 100%; }
+
+        /* Start and end time stay on one line on phones */
+        @media (min-width: 360px) and (max-width: 480px) { .field-row.is-pair { flex-direction: row; } .field-row.is-pair .field { min-width: 0; } }
+        @media (max-width: 767px) {
+            /* One header row: logo, then the month */
+            .header-inner { grid-template-areas: "brand month"; grid-template-columns: auto 1fr; }
+            .month-nav { justify-self: end; justify-content: flex-end; min-width: 0; }
+            .summary-actions .select-sm { flex: 1 1 100%; max-width: none; height: 44px; }
+            .summary-actions .btn { flex: 1; }
+            /* The save button stays in reach while the form scrolls */
+            .form-col .btn-row { position: sticky; bottom: 0; z-index: 2; margin: 0 calc(var(--sp-5) * -1); padding: var(--sp-3) var(--sp-5) calc(var(--sp-3) + env(safe-area-inset-bottom, 0px)); background: var(--card); border-top: 1px solid var(--line); }
+            .form-col .entry-form { padding-bottom: 0; }
+            .form-col .form-foot:not(:has(.form-status:not(:empty))) { display: none; }
+        }
+
         /* ---------- Colour cue: day headings stand apart from their entries ---------- */
         /* Day headings in the history: soft navy band */
         .day-head { background: var(--tint); border-bottom-color: var(--line); }
@@ -1276,7 +1342,8 @@
         import { getAuth, onAuthStateChanged, GoogleAuthProvider, OAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCredential,
                  signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut, deleteUser } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-                 collection, doc, addDoc, deleteDoc, updateDoc, onSnapshot, query, getDocs, getDoc, setDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+                 collection, doc, addDoc, deleteDoc, updateDoc, onSnapshot, query, getDocs, getDoc, setDoc, writeBatch, serverTimestamp,
+                 waitForPendingWrites, terminate, clearIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         try {
             let firebaseConfig;
@@ -1304,11 +1371,24 @@
                 console.warn('Offline cache unavailable, using memory only:', e);
                 db = getFirestore(app);
             }
+            // Finish removing the offline copy of a logged-out account if another tab held on to it
+            try {
+                if (localStorage.getItem('woker_wipe')) {
+                    await auth.authStateReady();
+                    if (!auth.currentUser) {
+                        await Promise.race([
+                            clearIndexedDbPersistence(db).then(() => localStorage.removeItem('woker_wipe')),
+                            new Promise((r) => setTimeout(r, 3000))
+                        ]);
+                    }
+                }
+            } catch (e) { console.warn('Offline copy not removed yet:', e); }
             const appId = typeof __app_id !== 'undefined' ? __app_id : 'woker-custom-app';
 
             window.FirebaseServices = {
                 db, auth, appId, collection, doc, addDoc, deleteDoc, updateDoc, onSnapshot, query,
                 getDocs, getDoc, setDoc, writeBatch, serverTimestamp, deleteUser,
+                waitForPendingWrites, terminate, clearIndexedDbPersistence,
                 onAuthStateChanged, GoogleAuthProvider, OAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCredential,
                 signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut
             };
@@ -1368,7 +1448,7 @@
                 fDate: "Tanggal",
                 fStart: "Waktu mulai",
                 fEnd: "Waktu selesai",
-                fEndHint: "Opsional, bisa diisi saat selesai",
+                fEndHint: "Boleh diisi nanti",
                 fAssoc: "Tim",
                 fAssocPh: "Contoh: Tana, Tini",
                 fJob: "Pekerjaan",
@@ -1427,6 +1507,39 @@
                 modalDeleteBtn: "Hapus",
                 modalLogoutTxt: "Keluar dari akun ini? Catatan Anda tetap tersimpan dan muncul lagi saat Anda masuk.",
                 modalLogoutBtn: "Keluar",
+                errPastEnd: "Untuk tanggal yang sudah lewat, isi juga waktu selesai atau matikan “Lacak waktu”.",
+                recentLabel: "Klien dan proyek terakhir",
+                setEntries: "Catatan",
+                setPrivacy: "Privasi dan akun",
+                rangeLabel: "Periode unduhan",
+                rangeYear: "Seluruh {year}",
+                rangeAll: "Semua bulan",
+                byClientCount: "Entri per klien",
+                moreClientsOne: "1 klien lainnya di tabel",
+                gapsTitle: "Hari yang belum lengkap",
+                gapsCount: "{count} hari",
+                gapsCountOne: "1 hari",
+                gapsEmpty: "Belum ada catatan",
+                gapsIgnore: "Abaikan",
+                gapsIgnored: "Hari diabaikan",
+                gapsFill: "Isi {date}",
+                gapsAll: "Tampilkan semua {count} hari",
+                gapsRestore: "Tampilkan lagi yang diabaikan ({count})",
+                renameTitle: "Ganti nama atau gabungkan klien",
+                renameFrom: "Klien",
+                renameTo: "Nama baru",
+                renameBtn: "Ganti nama",
+                renameMergeBtn: "Gabungkan",
+                renameHint: "Ketik nama baru, atau pilih klien lain untuk menggabungkannya.",
+                renameNote: "{count} entri {from} menjadi {to}.",
+                renameMergeNote: "{to} sudah ada. {count} entri {from} digabungkan ke {to}.",
+                renameDone: "{count} entri kini memakai {to}",
+                dedupeRemove: "Hapus",
+                dedupeKeep: "Simpan",
+                dedupeBtnOne: "Hapus 1 entri",
+                dedupeDoneOne: "1 entri ganda dihapus",
+                unsyncedLogout: "Sebagian catatan belum tersinkron ke akun Anda. Jika keluar sekarang, catatan itu hilang.",
+                unsyncedLogoutBtn: "Tetap keluar",
                 errLength: "Nama minimal 2 karakter.",
                 errConnect: "Gagal menyimpan. Aplikasi belum terhubung ke database Cloud.",
                 errIncomplete: "Mohon lengkapi Tanggal, Waktu mulai, dan Waktu selesai.",
@@ -1547,7 +1660,7 @@
                 errPopup: "Jendela masuk Google diblokir. Izinkan pop-up untuk situs ini, lalu coba lagi.",
                 dedupeLink: "Hapus entri ganda",
                 dedupeTitle: "Hapus entri ganda",
-                dedupeSub: "Ditemukan {count} entri ganda: tanggal dan klien sama, dengan jam mulai dan selesai yang sama atau uraian yang sama. Entri yang paling lengkap tetap disimpan. Contoh entri yang akan dihapus:",
+                dedupeSub: "Pasangan berikut bertanggal dan berklien sama, dengan jam atau uraian yang sama. Hapus centang pada entri yang ingin dipertahankan.",
                 dedupeBtn: "Hapus {count} entri",
                 dedupeDone: "{count} entri ganda dihapus",
                 dedupeNone: "Tidak ada entri ganda.",
@@ -1571,8 +1684,7 @@
                 roundNone: "Tanpa pembulatan",
                 round01: "0,1 jam (6 menit)",
                 round025: "0,25 jam (15 menit)",
-                setNote: "Pembulatan berlaku untuk total, laporan, dan unduhan Excel. Waktu yang dicatat tidak berubah. Pengaturan ini tersimpan di perangkat ini.",
-                settingsSaved: "Pengaturan disimpan",
+                setNote: "Pembulatan berlaku untuk total, laporan, dan unduhan Excel. Waktu yang dicatat tidak berubah.",
                 shortcuts: "Pintasan keyboard",
                 scNew: "Catatan baru",
                 scSearch: "Cari riwayat",
@@ -1580,7 +1692,6 @@
                 scSave: "Simpan catatan",
                 scHelp: "Tampilkan pengaturan dan pintasan",
                 allClients: "Semua klien",
-                exportClient: "Unduhan memuat semua bulan untuk klien ini",
                 months: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
             },
             en: {
@@ -1624,7 +1735,7 @@
                 fDate: "Date",
                 fStart: "Start time",
                 fEnd: "End time",
-                fEndHint: "Optional, fill in when you finish",
+                fEndHint: "Can be added later",
                 fAssoc: "Team",
                 fAssocPh: "e.g. Alice, Bob",
                 fJob: "Job title",
@@ -1683,6 +1794,39 @@
                 modalDeleteBtn: "Delete",
                 modalLogoutTxt: "Log out of this account? Your entries stay saved and come back when you log in.",
                 modalLogoutBtn: "Log out",
+                errPastEnd: "For a day that has passed, add an end time or turn off “Track time”.",
+                recentLabel: "Recent clients and projects",
+                setEntries: "Entries",
+                setPrivacy: "Privacy and account",
+                rangeLabel: "Download period",
+                rangeYear: "All of {year}",
+                rangeAll: "Every month",
+                byClientCount: "Entries by client",
+                moreClientsOne: "1 more client in the table",
+                gapsTitle: "Days to complete",
+                gapsCount: "{count} days",
+                gapsCountOne: "1 day",
+                gapsEmpty: "No entries",
+                gapsIgnore: "Ignore",
+                gapsIgnored: "Day ignored",
+                gapsFill: "Fill in {date}",
+                gapsAll: "Show all {count} days",
+                gapsRestore: "Show ignored days again ({count})",
+                renameTitle: "Rename or merge clients",
+                renameFrom: "Client",
+                renameTo: "New name",
+                renameBtn: "Rename",
+                renameMergeBtn: "Merge",
+                renameHint: "Type a new name, or pick another client to merge into it.",
+                renameNote: "{count} entries change from {from} to {to}.",
+                renameMergeNote: "{to} already exists. {count} entries move from {from} to {to}.",
+                renameDone: "{count} entries now use {to}",
+                dedupeRemove: "Remove",
+                dedupeKeep: "Keep",
+                dedupeBtnOne: "Remove 1 entry",
+                dedupeDoneOne: "1 duplicate entry removed",
+                unsyncedLogout: "Some entries have not synced to your account yet. If you log out now, they will be lost.",
+                unsyncedLogoutBtn: "Log out anyway",
                 errLength: "Name must be at least 2 characters.",
                 errConnect: "Failed to save. Application is not connected to Cloud database.",
                 errIncomplete: "Please complete Date, Start time, and End time.",
@@ -1803,7 +1947,7 @@
                 errPopup: "The Google sign-in window was blocked. Allow pop-ups for this site, then try again.",
                 dedupeLink: "Remove duplicate entries",
                 dedupeTitle: "Remove duplicate entries",
-                dedupeSub: "Found {count} duplicate entries: same date and client, with the same start and end time or the same description. The fullest entry is kept. Examples of entries that will be removed:",
+                dedupeSub: "These pairs share a date and client, and the same times or description. Untick any entry you want to keep.",
                 dedupeBtn: "Remove {count} entries",
                 dedupeDone: "{count} duplicate entries removed",
                 dedupeNone: "No duplicate entries.",
@@ -1827,8 +1971,7 @@
                 roundNone: "No rounding",
                 round01: "0.1h (6 minutes)",
                 round025: "0.25h (15 minutes)",
-                setNote: "Rounding applies to totals, the report and the Excel export. Recorded times stay unchanged. These settings are saved on this device.",
-                settingsSaved: "Settings saved",
+                setNote: "Rounding applies to totals, the report and the Excel export. Recorded times stay unchanged.",
                 shortcuts: "Keyboard shortcuts",
                 scNew: "New entry",
                 scSearch: "Search history",
@@ -1836,7 +1979,6 @@
                 scSave: "Save entry",
                 scHelp: "Show settings and shortcuts",
                 allClients: "All clients",
-                exportClient: "The download includes every month for this client",
                 months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
             }
         };
@@ -1844,7 +1986,7 @@
         var t = function(key, vars) {
             var str = i18n[state.lang][key] || key;
             if (vars) {
-                for (var k in vars) { str = str.replace('{' + k + '}', vars[k]); }
+                for (var k in vars) { str = str.split('{' + k + '}').join(vars[k]); }
             }
             return str;
         };
@@ -1861,7 +2003,8 @@
         };
 
         var getCurrentTime = function() { return new Date().toTimeString().slice(0, 5); };
-        var getToday = function() { return new Date().toISOString().split('T')[0]; };
+        // Local calendar day. toISOString() would give the UTC day, which is still yesterday until 07:00 WIB.
+        var getToday = function() { return isoDate(new Date()); };
 
         var safeCollectionKey = function(key) {
             return 'data_' + key.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
@@ -1874,6 +2017,18 @@
             var diff = end - start;
             if (diff < 0) diff += 24 * 60 * 60 * 1000;
             return parseFloat((diff / 3600000).toFixed(2));
+        };
+
+        // Load a library from this site the first time it is needed
+        var loadLib = function(src, globalName) {
+            if (window[globalName]) return Promise.resolve(window[globalName]);
+            return new Promise(function (resolve, reject) {
+                var s = document.createElement('script');
+                s.src = src;
+                s.onload = function () { window[globalName] ? resolve(window[globalName]) : reject(new Error(globalName + ' missing')); };
+                s.onerror = function () { s.remove(); reject(new Error(globalName + ' failed to load')); };
+                document.head.appendChild(s);
+            });
         };
 
         var refreshIcons = function() { if (window.lucide) window.lucide.createIcons(); };
@@ -1905,6 +2060,9 @@
             activeTab: 'input',
             isSubmitting: false,
             startTouched: false,
+            dateTouched: false,
+            draft: null,
+            exportRange: 'month',
             query: '',
             reportClient: ''
         };
@@ -1944,12 +2102,38 @@
             return state.entries.filter(function (e) { return !pendingDeletes[e.id]; });
         };
 
-        /* ---------- Per-device settings: daily target and billing rounding ---------- */
+        /* ---------- Settings: daily target and billing rounding ---------- */
         var lsGet = function(k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
         var lsSet = function(k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+        var lsDel = function(k) { try { localStorage.removeItem(k); } catch (e) {} };
         var settings = {
             target: parseFloat(lsGet('woker_target')) || 8,
             rounding: parseFloat(lsGet('woker_round')) || 0
+        };
+        // Target and rounding are kept with the account, so totals match on every device
+        var saveSettings = function() {
+            lsSet('woker_target', settings.target);
+            lsSet('woker_round', settings.rounding);
+            var fs = window.FirebaseServices;
+            if (!fs || !state.user) return;
+            var s = { target: settings.target, rounding: settings.rounding };
+            state.profile = Object.assign({}, state.profile, { settings: s });
+            fs.setDoc(profileRef(), { settings: s }, { merge: true }).catch(function (err) { console.error('Settings save error:', err); });
+        };
+        var readSettings = function(fromServer) {
+            var s = state.profile && state.profile.settings;
+            if (!s) {
+                // First time on this version: move the values saved on this device into the account
+                if (fromServer && (lsGet('woker_target') || lsGet('woker_round'))) saveSettings();
+                return;
+            }
+            var target = s.target > 0 && s.target <= 24 ? s.target : 8, rounding = [0, 0.1, 0.25].indexOf(s.rounding) >= 0 ? s.rounding : 0;
+            if (target === settings.target && rounding === settings.rounding) return;
+            settings.target = target;
+            settings.rounding = rounding;
+            lsSet('woker_target', target);
+            lsSet('woker_round', rounding);
+            refreshDynamic();
         };
         // Billable hours for one entry, rounded up to the chosen increment
         var bill = function(h) {
@@ -2063,8 +2247,8 @@
         var toggleLang = function() {
             state.lang = state.lang === 'id' ? 'en' : 'id';
             lsSet('woker_lang', state.lang);
-            localStorage.setItem('woker_lang', state.lang);
-            render(); 
+            if ($('#entry-form')) saveDraft();
+            render();
         };
 
         /* =====================================================
@@ -2117,7 +2301,7 @@
                 overlay.classList.add('open');
                 // On touch screens, focusing a field would pop up the keyboard straight away
                 var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-                var first = overlay.querySelector(touch ? '.modal-actions .btn:last-child, [data-modal-close], [data-modal-cancel]' : 'input:not([type="checkbox"]), textarea, .modal-actions .btn:last-child, [data-modal-close]');
+                var first = overlay.querySelector(touch ? '.modal-actions .btn:last-child, [data-modal-close], [data-modal-cancel], .sheet-close' : 'input:not([type="checkbox"]):not([role="combobox"]), textarea, .modal-actions .btn:last-child, [data-modal-close], .sheet-close');
                 if (first) first.focus();
             });
             return overlay;
@@ -2229,7 +2413,10 @@
                     state.userName = real.displayName || lsGet('woker_name_' + real.uid) || state.pendingName || '';
                 } else {
                     resetSession();
+                    // Logged out here or in another tab: remove this account's entries from the device
+                    if (wasLoggedIn && lsGet(WIPE_FLAG)) { wipeDevice(); return; }
                 }
+                if (real) lsDel(WIPE_FLAG);
                 if (state.isLoggedIn !== wasLoggedIn || !$('#entry-form')) render();
                 updateConnectionUI();
                 ensureSubscription();
@@ -2238,6 +2425,45 @@
 
         window.addEventListener('online', function () { updateConnectionUI(); });
         window.addEventListener('offline', function () { updateConnectionUI(); });
+
+        /* ---------- Logging out also removes the offline copy of the entries from this device ----------
+           The flag tells other open tabs to let go of the copy too, and the next start to finish the
+           job if a tab was still holding on to it. */
+        var WIPE_FLAG = 'woker_wipe';
+        var within = function(p, ms) {
+            return Promise.race([Promise.resolve(p).then(function () { return true; }, function () { return false; }),
+                new Promise(function (res) { setTimeout(function () { res(false); }, ms); })]);
+        };
+        var wipeDevice = async function() {
+            var fs = window.FirebaseServices;
+            document.body.classList.remove('in-app');
+            renderSplash();
+            await within(fs.terminate(fs.db), 3000);
+            var clean = await within(fs.clearIndexedDbPersistence(fs.db), 3000);
+            if (clean) lsDel(WIPE_FLAG);
+            location.reload(); // the database connection is closed; start again at the login screen
+        };
+        var forgetLocal = function(uid) {
+            clearTimeout(draftTimer);
+            draftTimer = null;
+            draftSeq++;
+            state.draft = null;
+            ['woker_draft_' + uid, 'woker_target', 'woker_round'].forEach(lsDel);
+        };
+        var signOutNow = function() {
+            var fs = window.FirebaseServices;
+            state.authMode = 'login';
+            if (state.user) forgetLocal(state.user.uid);
+            lsSet(WIPE_FLAG, '1');
+            return fs.signOut(fs.auth).catch(function (err) { lsDel(WIPE_FLAG); console.error(err); showInfoModal(t('syncErr')); });
+        };
+        // Entries that have not reached the account yet would be lost with the offline copy, so wait for them first
+        var leaveAccount = async function() {
+            var fs = window.FirebaseServices;
+            flushDeletes();
+            if (await within(fs.waitForPendingWrites(fs.db), navigator.onLine === false ? 300 : 5000)) { signOutNow(); return; }
+            showConfirm(t('unsyncedLogout'), t('unsyncedLogoutBtn'), signOutNow);
+        };
 
         var resetSession = function() {
             if (state.unsubscribe) { state.unsubscribe(); state.unsubscribe = null; }
@@ -2304,11 +2530,13 @@
             if (state.unsubProfile) { state.unsubProfile(); state.unsubProfile = null; }
             state.profile = {};
             state.profileLoaded = false;
-            state.unsubProfile = fs.onSnapshot(profileRef(), function (snap) {
+            state.unsubProfile = fs.onSnapshot(profileRef(), { includeMetadataChanges: true }, function (snap) {
                 state.profile = (snap && snap.exists && snap.exists()) ? (snap.data() || {}) : {};
                 state.profileLoaded = true;
                 openLists();
                 mergeLegacyLists();
+                var known = !!(snap && snap.exists && snap.exists());
+                readSettings(known && !(snap.metadata && snap.metadata.fromCache));
                 if (encOn() && !state.keyChecked && !state.keyLoading) {
                     state.keyLoading = true;
                     var uid = state.user.uid;
@@ -2322,6 +2550,7 @@
                 }
                 if (gateFor() !== state.gate) render();
             }, function (err) {
+                if (lsGet(WIPE_FLAG)) return; // logging out in another tab; this one restarts next
                 console.error('Profile read error:', err);
                 state.profileLoaded = true;
                 if (gateFor() !== state.gate) render();
@@ -2338,6 +2567,7 @@
                     updateConnectionUI();
                 });
             }, function (error) {
+                if (lsGet(WIPE_FLAG)) return;
                 console.error('Firestore Error:', error);
                 state.cloudError = true;
                 state.isCloudSyncing = false;
@@ -2456,9 +2686,7 @@
             var box = $('#consent-box'), btn = $('#consent-btn');
             box.addEventListener('change', function () { btn.disabled = !box.checked; });
             $('#consent-decline').addEventListener('click', function () {
-                var fs = window.FirebaseServices;
-                state.authMode = 'login';
-                fs.signOut(fs.auth).catch(function (err) { console.error(err); });
+                leaveAccount();
             });
             $('#consent-form').addEventListener('submit', function (e) {
                 e.preventDefault();
@@ -2506,15 +2734,17 @@
                     showInfoModal(t('syncErr'));
                     return;
                 }
+                // The page restarts after sign-out, so the closing message is shown by the next start
+                var notice = function (key) { try { sessionStorage.setItem('woker_notice', key); } catch (e) {} };
+                forgetLocal(user.uid);
+                lsSet(WIPE_FLAG, '1');
+                notice('deleteAccountDone');
                 try {
                     await fs.deleteUser(user);
-                    state.authMode = 'login';
-                    showInfoModal(t('deleteAccountDone'));
                 } catch (err) {
                     console.error('Delete account error:', err);
-                    state.authMode = 'login';
-                    await fs.signOut(fs.auth).catch(function () {});
-                    showInfoModal(err && err.code === 'auth/requires-recent-login' ? t('deleteAccountRelogin') : t('syncErr'));
+                    notice(err && err.code === 'auth/requires-recent-login' ? 'deleteAccountRelogin' : 'syncErr');
+                    await signOutNow();
                 }
             });
         };
@@ -2609,7 +2839,10 @@
                 if (seq !== openSeq) return;
                 state.entries = list.map(function (e) {
                     var o = e.enc && decCache[e.enc.ct];
-                    return o ? Object.assign({}, e, o) : e;
+                    var out = o ? Object.assign({}, e, o) : e;
+                    // Earlier versions could save negative hours for work that ran past midnight
+                    if (parseFloat(out.hours) < 0) out = Object.assign({}, out, { hours: calcHours(out.startTime, out.endTime) });
+                    return out;
                 });
             };
             var need = state.encKey ? list.filter(function (e) { return e.enc && !decCache[e.enc.ct]; }) : [];
@@ -2769,6 +3002,7 @@
                         state.profile = Object.assign({}, state.profile, { enc: enc });
                         showToast(t('encWorking'), 'lock');
                         var n = await encryptExisting();
+                        saveDraft();
                         showToast(t('encDone', { count: n }), 'lock');
                     });
                 } catch (e) {
@@ -2879,9 +3113,7 @@
             };
             $('#unlock-switch').addEventListener('click', function () { renderUnlock(reset ? '' : 'reset'); });
             $('#unlock-logout').addEventListener('click', function () {
-                var fs = window.FirebaseServices;
-                state.authMode = 'login';
-                fs.signOut(fs.auth).catch(function (e) { console.error(e); });
+                leaveAccount();
             });
             $('#unlock-form').addEventListener('submit', async function (e) {
                 e.preventDefault();
@@ -3354,7 +3586,7 @@
         var updateSubmitLabel = function() {
             var btn = $('#submit-btn');
             if (!btn || state.isSubmitting) return;
-            var startsTimer = $('#f-track').checked && !$('#f-end').value;
+            var startsTimer = $('#f-track').checked && !$('#f-end').value && $('#f-date').value >= getToday();
             btn.textContent = startsTimer ? t('btnStart') : t('btnSave');
         };
 
@@ -3392,6 +3624,7 @@
                 '              <h3 class="form-title">' + t('formTitle') + '</h3>' +
                 '              <button type="button" class="icon-btn form-close" id="form-close" aria-label="' + t('closeForm') + '"><i data-lucide="x"></i></button>' +
                 '            </div>' +
+                '            <div class="recent" id="recent" role="group" aria-label="' + t('recentLabel') + '" hidden></div>' +
                 '            <div class="field-row">' +
                 '              <div class="field">' +
                 '                <label class="label" for="f-client">' + t('fClient') + '</label>' +
@@ -3416,7 +3649,7 @@
                 '              <input type="checkbox" id="f-track" checked>' +
                 '              <span>' + t('fTrackTime') + '</span>' +
                 '            </label>' +
-                '            <div class="field-row" id="time-fields">' +
+                '            <div class="field-row is-pair" id="time-fields">' +
                 '              <div class="field">' +
                 '                <label class="label" for="f-start">' + t('fStart') + '</label>' +
                 '                <input id="f-start" type="time" required value="' + getCurrentTime() + '">' +
@@ -3437,9 +3670,6 @@
                 '            </div>' +
                 '            <div class="btn-row">' +
                 '              <button type="submit" id="submit-btn" class="btn btn-primary">' + t('btnStart') + '</button>' +
-                '              <button type="button" id="import-btn" class="btn btn-ghost">' +
-                '                <i data-lucide="file-up"></i>' + t('btnImport') +
-                '              </button>' +
                 '            </div>' +
                 '            <div class="form-foot">' +
                 '              <p id="form-status" class="form-status"></p>' +
@@ -3505,9 +3735,78 @@
             renderReport();
             updateDatalists();
             updateMonthGlance();
+            renderRecent();
             setActiveTab(state.activeTab);
             refreshIcons();
+            restoreDraft();
         };
+
+        /* ---------- Unsaved entry: kept on this device until it is saved, so a reload or a language switch does not lose it ---------- */
+        var draftKey = function() { return 'woker_draft_' + (state.user ? state.user.uid : ''); };
+        var draftTimer = null, draftSeq = 0;
+        var readDraft = function() {
+            if (!$('#entry-form')) return null;
+            var d = {
+                client: $('#f-client').value, project: $('#f-project').value, job: $('#f-job').value,
+                assoc: pickers['f-assoc'] ? pickers['f-assoc'].get() : '', task: $('#f-task').value,
+                date: $('#f-date').value, start: $('#f-start').value, end: $('#f-end').value, track: $('#f-track').checked,
+                dateTouched: state.dateTouched, startTouched: state.startTouched
+            };
+            return (d.client || d.project || d.job || d.assoc || d.task || d.end) ? d : null;
+        };
+        var saveDraft = async function() {
+            clearTimeout(draftTimer);
+            draftTimer = null;
+            var seq = ++draftSeq, key = draftKey(), d = readDraft();
+            state.draft = d;
+            if (!state.user) return;
+            if (!d) { lsDel(key); return; }
+            // With encryption on, the draft is encrypted too
+            if (encOn()) {
+                if (!state.encKey) return;
+                try { d = { box: await sealObj(d) }; } catch (e) { return; }
+                if (seq !== draftSeq) return;
+            }
+            lsSet(key, JSON.stringify(d));
+        };
+        var scheduleDraft = function() { clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 300); };
+        var clearDraft = function() { clearTimeout(draftTimer); draftTimer = null; draftSeq++; state.draft = null; lsDel(draftKey()); };
+        var applyDraft = function(d) {
+            if (!d || !$('#entry-form')) return;
+            $('#f-client').value = d.client || '';
+            $('#f-project').value = d.project || '';
+            $('#f-job').value = d.job || '';
+            $('#f-task').value = d.task || '';
+            pickers['f-assoc'].set(d.assoc);
+            $('#f-track').checked = d.track !== false;
+            $('#time-fields').hidden = d.track === false;
+            $('#f-start').required = d.track !== false;
+            $('#f-end').value = d.end || '';
+            if (d.date && (d.dateTouched || d.end)) $('#f-date').value = d.date;
+            if (d.start && (d.startTouched || d.end)) $('#f-start').value = d.start;
+            state.dateTouched = !!d.dateTouched;
+            state.startTouched = !!d.startTouched;
+            updateSubmitLabel();
+        };
+        var restoreDraft = async function() {
+            if (state.draft) { applyDraft(state.draft); return; }
+            var raw = null;
+            try { raw = JSON.parse(lsGet(draftKey()) || 'null'); } catch (e) {}
+            if (!raw) return;
+            if (raw.box) { try { raw = await openObj(raw.box); } catch (e) { return; } }
+            if (readDraft()) return; // typing has already started
+            state.draft = raw;
+            applyDraft(raw);
+        };
+        // A form nobody has started on moves to the new day when the app stays open past midnight
+        var rollDate = function() {
+            var el = $('#f-date');
+            if (!el || state.dateTouched || readDraft()) return;
+            var today = getToday();
+            if (el.value !== today) { el.value = today; $('#f-start').value = getCurrentTime(); refreshDynamic(); }
+        };
+        setInterval(rollDate, 30000);
+        document.addEventListener('visibilitychange', function () { if (document.hidden) { if (draftTimer) saveDraft(); } else rollDate(); });
 
         var bindAppEvents = function() {
 
@@ -3559,6 +3858,7 @@
 
 
             $('#entry-form').addEventListener('submit', handleSubmit);
+            ['input', 'change', 'click', 'focusout'].forEach(function (ev) { $('#entry-form').addEventListener(ev, scheduleDraft); });
             $('#entry-form').addEventListener('keydown', function (e) {
                 if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
                     e.preventDefault();
@@ -3573,7 +3873,15 @@
                 updateSubmitLabel();
             });
             $('#f-end').addEventListener('input', updateSubmitLabel);
+            $('#recent').addEventListener('click', function (e) {
+                var chip = e.target.closest('.recent-chip');
+                if (!chip) return;
+                $('#f-client').value = chip.dataset.client;
+                $('#f-project').value = chip.dataset.project;
+                if (!isPhone()) $('#f-job').focus();
+            });
             $('#f-start').addEventListener('input', function () { state.startTouched = true; });
+            $('#f-date').addEventListener('input', function () { state.dateTouched = true; updateSubmitLabel(); });
             pickers['f-assoc'] = mountPicker($('[data-picker="f-assoc"]'), '');
             $('#f-client').required = true;
             $('#f-job').required = true;
@@ -3598,7 +3906,6 @@
 
             $('#finish-all-btn').addEventListener('click', handleFinishAll);
 
-            $('#import-btn').addEventListener('click', function () { $('#import-file').click(); });
             $('#import-file').addEventListener('change', function (e) {
                 var file = e.target.files && e.target.files[0];
                 e.target.value = '';
@@ -3611,6 +3918,7 @@
                 var delBtn = e.target.closest('[data-action="delete"]');
                 var dupBtn = e.target.closest('[data-action="duplicate"]');
                 if (e.target.closest('[data-action="migrate"]')) { openMigrateModal(); return; }
+                if (e.target.closest('[data-action="import"]')) { $('#import-file').click(); return; }
                 var moreBtn = e.target.closest('[data-action="more"]');
                 if (moreBtn) {
                     var entryMore = state.entries.find(function (x) { return x.id === moreBtn.dataset.id; });
@@ -3639,11 +3947,27 @@
             $('#ongoing-list').addEventListener('click', onListClick);
 
             $('#tab-rekap').addEventListener('click', function (e) {
-                if (e.target.closest('#export-btn')) exportExcel(state.reportClient);
-                if (e.target.closest('#share-btn')) exportExcel(state.reportClient, 'share');
+                if (e.target.closest('#export-btn')) { exportExcel(state.reportClient); return; }
+                if (e.target.closest('#share-btn')) { exportExcel(state.reportClient, 'share'); return; }
+                var gap = e.target.closest('[data-gap]'), ign = e.target.closest('[data-gap-ignore]');
+                if (gap) { fillDay(gap.dataset.gap); return; }
+                if (ign) {
+                    var day = ign.dataset.gapIgnore;
+                    setDaysOff([day], true);
+                    showToast(t('gapsIgnored'), 'calendar-off', { label: t('undo'), fn: function () { setDaysOff([day], false); } });
+                    return;
+                }
+                if (e.target.closest('[data-gap-all]')) { state.gapsOpen = true; renderReport(); return; }
+                if (e.target.closest('[data-gap-restore]')) { setDaysOff(getGaps().ignored, false); return; }
+                var row = e.target.closest('[data-edit]');
+                if (row && !String(window.getSelection ? window.getSelection() : '')) {
+                    var entryRow = state.entries.find(function (x) { return x.id === row.dataset.edit; });
+                    if (entryRow) openEditModal(entryRow);
+                    return;
+                }
                 var wk = e.target.closest('[data-week]');
                 if (wk && !wk.disabled) {
-                    state.weekOffset = Math.min(0, (state.weekOffset || 0) + parseInt(wk.dataset.week, 10));
+                    state.weekOffset = (state.weekOffset || 0) + parseInt(wk.dataset.week, 10);
                     renderReport();
                 }
             });
@@ -3651,6 +3975,11 @@
                 if (e.target.id === 'report-client') {
                     state.reportClient = e.target.value;
                     renderReport();
+                }
+                if (e.target.id === 'export-range') {
+                    state.exportRange = e.target.value;
+                    renderReport();
+                    $('#export-range').focus();
                 }
             });
         };
@@ -3745,10 +4074,7 @@
             // Switch account: sign out straight to the sign-in screen, where Google asks which account to use
             overlay.querySelector('#account-switch').addEventListener('click', function () {
                 closeModal(overlay);
-                flushDeletes();
-                state.authMode = 'login';
-                var fs = window.FirebaseServices;
-                if (fs && fs.signOut) fs.signOut(fs.auth).catch(function (err) { console.error(err); });
+                leaveAccount();
             });
         };
 
@@ -3757,6 +4083,7 @@
             if (!nameEl) return;
             nameEl.textContent = i18n[state.lang].months[state.currentMonth];
             $('#month-year').textContent = ' ' + state.currentYear;
+            state.weekOffset = 0;
         };
 
         var updateConnectionUI = function() {
@@ -3788,6 +4115,7 @@
             var start = new Date(date + 'T' + startTime + ':00');
             if (isNaN(start)) return '';
             var mins = Math.max(0, Math.floor((Date.now() - start) / 60000));
+            if (mins >= 1440) return state.lang === 'id' ? Math.floor(mins / 1440) + ' hari' : Math.floor(mins / 1440) + 'd ' + Math.floor(mins % 1440 / 60) + 'h';
             return Math.floor(mins / 60) + 'h ' + pad(mins % 60) + 'm';
         };
 
@@ -3914,7 +4242,8 @@
                     '  <i data-lucide="inbox"></i>' +
                     '  <p class="empty-title">' + t('emptyData') + '</p>' +
                     '  <p class="empty-sub">' + t('emptyDataSub', { month: i18n[state.lang].months[state.currentMonth], year: state.currentYear }) + '</p>' +
-                       (state.entries.length === 0 ? '  <button type="button" class="btn btn-ghost btn-sm empty-action" data-action="migrate"><i data-lucide="folder-input"></i>' + t('migrateLink') + '</button>' : '') +
+                       (state.entries.length === 0 ? '  <button type="button" class="btn btn-ghost btn-sm empty-action" data-action="import"><i data-lucide="file-up"></i>' + t('btnImport') + '</button>' +
+                          '  <button type="button" class="btn btn-ghost btn-sm empty-action" data-action="migrate"><i data-lucide="folder-input"></i>' + t('migrateLink') + '</button>' : '') +
                     '</div>';
                 refreshIcons();
                 return;
@@ -3942,8 +4271,13 @@
         var isoDate = function(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
         var weekHTML = function() {
             var today = new Date(); today.setHours(0, 0, 0, 0);
-            var monday = new Date(today);
-            monday.setDate(today.getDate() - ((today.getDay() + 6) % 7) + 7 * (state.weekOffset || 0));
+            // Start from the week of today, or from the last week of another month when that month is shown
+            var nowMonth = state.currentMonth === today.getMonth() && state.currentYear === today.getFullYear();
+            var anchor = nowMonth ? today : new Date(state.currentYear, state.currentMonth + 1, 0);
+            var monday = new Date(anchor);
+            monday.setDate(anchor.getDate() - ((anchor.getDay() + 6) % 7) + 7 * (state.weekOffset || 0));
+            var thisMonday = new Date(today);
+            thisMonday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
             var locale = state.lang === 'id' ? 'id-ID' : 'en-US';
             var days = [], total = 0;
             for (var i = 0; i < 7; i++) {
@@ -3957,7 +4291,7 @@
             var target = settings.target;
             var scale = Math.max(target * 1.25, Math.max.apply(null, days.map(function (x) { return x.hours; })), 1);
             var sunday = days[6].date;
-            var off = state.weekOffset || 0;
+            var off = Math.round((monday - thisMonday) / 604800000);
             var label = off === 0 ? t('thisWeek') : off === -1 ? t('lastWeek')
                 : monday.toLocaleDateString(locale, { day: 'numeric', month: 'short' }) + ' – ' + sunday.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
             var weekTarget = target * 5;
@@ -3986,6 +4320,74 @@
                 '</section>';
         };
 
+        /* ---------- Missing days: past workdays of the month with no entry, or with less than the target ----------
+           Days before the first entry are left out, and so are days with work saved without time, since
+           their hours are unknown. A day off can be ignored; that choice is kept with the account. */
+        var getGaps = function() {
+            var byDay = {}, first = '';
+            allEntries().forEach(function (e) {
+                if (!e.date) return;
+                (byDay[e.date] = byDay[e.date] || []).push(e);
+                if (!first || e.date < first) first = e.date;
+            });
+            var ignored = (state.profile && state.profile.daysOff) || {};
+            var out = { days: [], ignored: [] };
+            if (!first) return out;
+            var today = getToday(), d = new Date(state.currentYear, state.currentMonth, 1);
+            for (; d.getMonth() === state.currentMonth; d.setDate(d.getDate() + 1)) {
+                var key = isoDate(d);
+                if (key >= today) break;
+                if (key < first || d.getDay() === 0 || d.getDay() === 6) continue;
+                var items = byDay[key] || [];
+                if (items.some(function (e) { return e.noTime || !e.endTime; })) continue;
+                var h = getTotalHours(items);
+                if (h >= settings.target) continue;
+                if (ignored[key]) out.ignored.push(key);
+                else out.days.unshift({ key: key, date: new Date(d), hours: h, empty: !items.length });
+            }
+            return out;
+        };
+        var setDaysOff = function(keys, off) {
+            var fs = window.FirebaseServices, patch = {};
+            state.profile = state.profile || {};
+            state.profile.daysOff = Object.assign({}, state.profile.daysOff);
+            keys.forEach(function (k) { patch[k] = off; state.profile.daysOff[k] = off; });
+            writeLocal(fs.setDoc(profileRef(), { daysOff: patch }, { merge: true }));
+            renderReport();
+        };
+        var GAPS_SHOWN = 6;
+        var gapsHTML = function() {
+            if (!state.hasLoadedOnce) return '';
+            var gaps = getGaps(), days = gaps.days;
+            if (!days.length && !gaps.ignored.length) return '';
+            var locale = state.lang === 'id' ? 'id-ID' : 'en-US';
+            var shown = state.gapsOpen ? days : days.slice(0, GAPS_SHOWN);
+            return '<section class="card gaps-card" aria-labelledby="gaps-title">' +
+                '<div class="gaps-head"><p class="summary-label" id="gaps-title">' + t('gapsTitle') + '</p>' +
+                '<span class="count-badge">' + (days.length === 1 ? t('gapsCountOne') : t('gapsCount', { count: days.length })) + '</span></div>' +
+                (days.length ? '<ul class="gaps-list">' + shown.map(function (g) {
+                    var label = esc(g.date.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' }));
+                    return '<li><button type="button" class="gap-fill" data-gap="' + g.key + '" aria-label="' + t('gapsFill', { date: label }) + '"><i data-lucide="plus"></i><span class="gap-day">' + label + '</span>' +
+                        '<span class="gap-state">' + (g.empty ? t('gapsEmpty') : '<span class="mono">' + fmtH(g.hours) + 'h / ' + settings.target + 'h</span>') + '</span></button>' +
+                        '<button type="button" class="btn-link small gap-ignore" data-gap-ignore="' + g.key + '" aria-label="' + t('gapsIgnore') + ' ' + label + '">' + t('gapsIgnore') + '</button></li>';
+                }).join('') + '</ul>' : '') +
+                (days.length > shown.length || gaps.ignored.length ? '<div class="gaps-foot">' +
+                    (days.length > shown.length ? '<button type="button" class="btn-link small" data-gap-all>' + t('gapsAll', { count: days.length }) + '</button>' : '') +
+                    (gaps.ignored.length ? '<button type="button" class="btn-link small" data-gap-restore>' + t('gapsRestore', { count: gaps.ignored.length }) + '</button>' : '') + '</div>' : '') +
+                '</section>';
+        };
+        // Open the form on a given day. The hours are usually over by then, so the timer is not started.
+        var fillDay = function(key) {
+            setActiveTab('input');
+            $('#f-date').value = key;
+            state.dateTouched = true;
+            if (!state.startTouched) { $('#f-start').value = '09:00'; state.startTouched = true; }
+            updateSubmitLabel();
+            scheduleDraft();
+            openEntrySheet();
+            if (!isPhone()) { window.scrollTo(0, 0); $('#f-client').focus(); }
+        };
+
         var renderReport = function() {
             var hero = $('#report-hero');
             var tableCard = $('#report-table');
@@ -4007,10 +4409,20 @@
                 '</select>';
 
             var groups = getGroupedEntries(monthEntries).map(function (g) {
-                return { name: g[0], hours: getTotalHours(g[1]) };
-            }).sort(function (x, y) { return y.hours - x.hours; });
-            var maxHours = groups.length ? Math.max(groups[0].hours, 0.01) : 1;
+                return { name: g[0], hours: getTotalHours(g[1]), count: g[1].length };
+            });
+            // A month saved without times has no hours to compare, so it compares the number of entries
+            var byCount = groups.length > 0 && !groups.some(function (g) { return g.hours > 0; });
+            var sizeOf = function (g) { return byCount ? g.count : g.hours; };
+            groups.sort(function (x, y) { return sizeOf(y) - sizeOf(x); });
+            var maxSize = groups.length ? Math.max(sizeOf(groups[0]), 0.01) : 1;
             var topGroups = groups.slice(0, 6);
+
+            var canExport = exportSource(state.reportClient).length > 0;
+            var rangeSelect = '<select id="export-range" class="select-sm" aria-label="' + t('rangeLabel') + '">' +
+                [['month', i18n[state.lang].months[state.currentMonth] + ' ' + state.currentYear], ['year', t('rangeYear', { year: state.currentYear })], ['all', t('rangeAll')]].map(function (o) {
+                    return '<option value="' + o[0] + '"' + (state.exportRange === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+                }).join('') + '</select>';
 
             var metaParts = [
                 i18n[state.lang].months[state.currentMonth] + ' ' + state.currentYear,
@@ -4025,27 +4437,27 @@
                 '    <div class="summary-head"><p class="summary-label">' + t('totalHours') + '</p>' + clientSelect + '</div>' +
                 '    <div class="summary-figure">' + fmtH(total) + '<span>h</span></div>' +
                 '    <p class="summary-meta">' + metaParts.join(' · ') + '</p>' +
-                '    <div class="summary-actions"><button type="button" id="export-btn" class="btn btn-primary"' + (allEntries().length === 0 ? ' disabled' : '') + '>' +
+                '    <div class="summary-actions">' + rangeSelect + '<button type="button" id="export-btn" class="btn btn-primary"' + (canExport ? '' : ' disabled') + '>' +
                 '      <i data-lucide="download"></i>' + t('exportBtn') +
                 '    </button>' +
-                     (canShareFiles() ? '<button type="button" id="share-btn" class="btn btn-ghost"' + (allEntries().length === 0 ? ' disabled' : '') + '><i data-lucide="send"></i>' + t('shareBtn') + '</button>' : '') +
-                     (state.reportClient ? '<span class="summary-note">' + t('exportClient') + '</span>' : '') + '</div>' +
+                     (canShareFiles() ? '<button type="button" id="share-btn" class="btn btn-ghost"' + (canExport ? '' : ' disabled') + '><i data-lucide="send"></i>' + t('shareBtn') + '</button>' : '') +
+                '</div>' +
                 '  </div>' +
                 (groups.length ?
                 '  <div class="card summary-clients">' +
-                '    <p class="summary-label">' + t('byClient') + '</p>' +
+                '    <p class="summary-label">' + t(byCount ? 'byClientCount' : 'byClient') + '</p>' +
                 '    <ol class="client-bars' + (state.reportClient ? ' has-selection' : '') + '">' +
                        topGroups.map(function (g) {
                            return '<li' + (state.reportClient === g.name ? ' class="is-selected"' : '') + '><div class="client-bar-head"><span class="client-bar-name" title="' + esc(g.name) + '">' + esc(g.name) + '</span>' +
-                               '<span class="client-bar-hours">' + fmtH(g.hours) + 'h</span></div>' +
-                               '<div class="client-bar-track"><div class="client-bar-fill" style="width:' + Math.max(2, (g.hours / maxHours) * 100).toFixed(1) + '%"></div></div></li>';
+                               '<span class="client-bar-hours">' + (byCount ? g.count : fmtH(g.hours) + 'h') + '</span></div>' +
+                               '<div class="client-bar-track"><div class="client-bar-fill" style="width:' + Math.max(2, (sizeOf(g) / maxSize) * 100).toFixed(1) + '%"></div></div></li>';
                        }).join('') +
                 '    </ol>' +
-                     (groups.length > topGroups.length ? '<p class="client-bars-more">' + t('moreClients', { count: groups.length - topGroups.length }) + '</p>' : '') +
+                     (groups.length > topGroups.length ? '<p class="client-bars-more">' + t(groups.length - topGroups.length === 1 ? 'moreClientsOne' : 'moreClients', { count: groups.length - topGroups.length }) + '</p>' : '') +
                 '  </div>' : '') +
                 '</div>';
 
-            hero.insertAdjacentHTML('beforeend', weekHTML());
+            hero.insertAdjacentHTML('beforeend', weekHTML() + gapsHTML());
 
             if (filtered.length === 0) {
                 tableCard.innerHTML =
@@ -4087,10 +4499,10 @@
                         '    <div class="cell-times">' + (e.endTime ? esc(e.startTime) + ' – ' + esc(e.endTime) : t('since', { time: esc(e.startTime) })) + '</div>';
                     }
                     rows +=
-                        '<tr class="data-row">' +
+                        '<tr class="data-row" data-edit="' + esc(e.id) + '">' +
                         '  <td class="cell-date">' + dateLabel + '</td>' +
-                        '  <td class="cell-client">' + esc(e.client) + (e.project ? '<span class="cell-project">' + esc(e.project) + '</span>' : '') + '</td>' +
-                        '  <td class="cell-job">' + (e.jobTitle ? esc(e.jobTitle) : '<span class="cell-empty">-</span>') + '</td>' +
+                        '  <td class="cell-client">' + (e.project ? esc(e.project) : '<span class="cell-empty">-</span>') + '</td>' +
+                        '  <td class="cell-job"><button type="button" class="cell-edit" title="' + t('modalEdit') + '" aria-label="' + t('modalEdit') + ': ' + esc(e.jobTitle || e.client) + '">' + (e.jobTitle ? esc(e.jobTitle) : '-') + '</button></td>' +
                         '  <td class="cell-task">' + esc(e.task) + '</td>' +
                         '  <td class="cell-assoc">' + (e.associates && e.associates !== '-' ? '<i data-lucide="users"></i>' + esc(e.associates) : '<span class="cell-empty">-</span>') + '</td>' +
                         '  <td class="num cell-time">' + timeCell + '</td>' +
@@ -4102,7 +4514,7 @@
                 '<div class="table-scroll">' +
                 '  <table class="report-table">' +
                 '    <thead><tr>' +
-                '      <th class="col-date">' + t('thDate') + '</th><th class="col-client">' + t('thClient') + '</th><th class="col-job">' + t('thJob') + '</th><th class="col-task">' + t('thTask') + '</th><th class="col-assoc">' + t('thAssoc') + '</th><th class="num col-time">' + t('thTime') + '</th>' +
+                '      <th class="col-date">' + t('thDate') + '</th><th class="col-client">' + t('fProject') + '</th><th class="col-job">' + t('thJob') + '</th><th class="col-task">' + t('thTask') + '</th><th class="col-assoc">' + t('thAssoc') + '</th><th class="num col-time">' + t('thTime') + '</th>' +
                 '    </tr></thead>' +
                 '    <tbody>' + rows + '</tbody>' +
                 '  </table>' +
@@ -4151,8 +4563,30 @@
                 '<div class="glance-item"><span class="glance-label">' + t('running') + '</span><span class="glance-num' + (runningCount > 0 ? ' is-live' : '') + '">' + runningCount + '</span></div>';
         };
 
+        // The latest client and project pairs, to fill both fields with one tap
+        var renderRecent = function() {
+            var el = $('#recent');
+            if (!el) return;
+            var seen = {}, hidden = {}, list = [];
+            hiddenOf('client').forEach(function (n) { hidden[String(n).toLowerCase()] = true; });
+            allEntries().slice().sort(function (a, b) {
+                return String(b.date).localeCompare(String(a.date)) || String(b.startTime || '').localeCompare(String(a.startTime || ''));
+            }).some(function (e) {
+                var k = String(e.client || '').toLowerCase() + '|' + String(e.project || '').toLowerCase();
+                if (!e.client || seen[k] || hidden[String(e.client).toLowerCase()]) return false;
+                seen[k] = true;
+                list.push(e);
+                return list.length === 5;
+            });
+            el.hidden = !list.length;
+            el.innerHTML = list.map(function (e) {
+                return '<button type="button" class="recent-chip" data-client="' + esc(e.client) + '" data-project="' + esc(e.project || '') + '" title="' + esc(e.client) + (e.project ? ' · ' + esc(e.project) : '') + '"><b>' + esc(e.client) + '</b>' + (e.project ? '<span>' + esc(e.project) + '</span>' : '') + '</button>';
+            }).join('');
+        };
+
         var refreshDynamic = function() {
             if (!$('#entry-form')) return;
+            renderRecent();
             renderEntryList();
             renderReport();
             updateDatalists();
@@ -4181,12 +4615,20 @@
 
             var client = $('#f-client').value.trim();
             var project = $('#f-project').value.trim();
-            var date = $('#f-date').value;
             var trackTime = $('#f-track').checked;
             var endTime = trackTime ? $('#f-end').value : '';
             // A timer started without touching the start field begins now, not when the page loaded
-            if (trackTime && !endTime && !state.startTouched) $('#f-start').value = getCurrentTime();
+            if (trackTime && !endTime && !state.startTouched) {
+                $('#f-start').value = getCurrentTime();
+                if (!state.dateTouched) $('#f-date').value = getToday();
+            }
+            var date = $('#f-date').value;
             var startTime = trackTime ? $('#f-start').value : '';
+            // A timer cannot start in the past: an earlier day needs an end time (work begun last night may still run)
+            if (trackTime && !endTime && date < getToday() && (Date.now() - new Date(date + 'T' + startTime + ':00')) / 3600000 > 16) {
+                showInfoModal(t('errPastEnd'));
+                return;
+            }
             var associates = pickers['f-assoc'] ? pickers['f-assoc'].get() : '';
             var jobTitle = $('#f-job').value.trim();
             var task = $('#f-task').value.trim();
@@ -4223,6 +4665,8 @@
                 $('#f-start').value = getCurrentTime();
                 $('#f-date').value = getToday();
                 state.startTouched = false;
+                state.dateTouched = false;
+                clearDraft();
                 closeEntrySheet();
                 showToast(t('toastSaved'));
             } catch (err) {
@@ -4282,7 +4726,9 @@
             $('#f-start').value = getCurrentTime();
             $('#f-end').value = '';
             state.startTouched = false;
+            state.dateTouched = false;
             updateSubmitLabel();
+            scheduleDraft();
             var form = $('#entry-form');
             var task = $('#f-task');
             if (isPhone()) openEntrySheet();
@@ -4308,17 +4754,22 @@
         document.addEventListener('visibilitychange', function () { if (document.hidden) flushDeletes(); });
 
         /* ---------- Remove duplicate entries ----------
-           Two entries are duplicates when they are on the same day for the same client and either
-           share the same start and end time, or have the same task text. The fuller entry stays
-           (one with a Project, then a job title that is not all capitals, then the older one). */
+           Two entries are duplicates when they are on the same day for the same client, not set to two
+           different projects, and either share the same start and end time or have the same task text.
+           The fuller entry stays (one with a Project, then a job title that is not all capitals, then
+           the older one). Every pair is shown, can be left out, and the removal can be undone. */
         var findDuplicates = function (entries) {
+            // Whole client name, without the legal form, brackets or an old "Client - matter" suffix
             var clientKey = function (c) {
-                var s = String(c || '').toUpperCase().split(' - ')[0].replace(/\(.*?\)/g, ' ').trim();
-                var w = s.split(/\s+/)[0] || '';
-                return w === 'HWF' ? 'HFW' : w;
+                var k = String(c || '').toUpperCase().split(' - ')[0].replace(/\(.*?\)/g, ' ')
+                    .replace(/[^A-Z0-9À-ɏ&]+/g, ' ').replace(/\b(PT|CV|TBK)\b/g, ' ').replace(/\s+/g, ' ').trim();
+                return k === 'HWF' ? 'HFW' : k;
             };
             var textKey = function (s) {
                 return String(s || '').toLowerCase().replace(/[‘’“”]/g, "'").replace(/[^a-z0-9À-ɏ]+/g, ' ').trim();
+            };
+            var projectKey = function (e) {
+                return textKey(e.project) || textKey(String(e.client || '').split(' - ').slice(1).join(' '));
             };
             var timed = function (e) {
                 var a = String(e.startTime || ''), b = String(e.endTime || '');
@@ -4332,76 +4783,165 @@
                 if (String(e.client || '').indexOf(' - ') < 0) s += 1;
                 return s;
             };
-            // union-find over entries that share a key
-            var parent = entries.map(function (_, i) { return i; });
-            var find = function (i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
-            var seen = {};
-            entries.forEach(function (e, i) {
-                var keys = [];
-                var ck = clientKey(e.client), tk = textKey(e.task);
-                if (timed(e)) keys.push('t|' + e.date + '|' + e.startTime + '|' + e.endTime + '|' + ck);
-                if (tk) keys.push('x|' + e.date + '|' + ck + '|' + tk);
+            var kept = {}, remove = [];
+            entries.filter(function (e) { return e.endTime || e.noTime; }).sort(function (a, b) {
+                return score(b) - score(a) || String(a.createdAt || '').localeCompare(String(b.createdAt || ''));
+            }).forEach(function (e) {
+                var ck = clientKey(e.client), tk = textKey(e.task), pk = projectKey(e), keys = [];
+                if (ck && timed(e)) keys.push('t|' + e.date + '|' + e.startTime + '|' + e.endTime + '|' + ck);
+                if (ck && tk) keys.push('x|' + e.date + '|' + ck + '|' + tk);
+                var match = null;
                 keys.forEach(function (k) {
-                    if (k in seen) parent[find(i)] = find(seen[k]); else seen[k] = i;
+                    (kept[k] || []).forEach(function (o) {
+                        if (match) return;
+                        var op = projectKey(o);
+                        if (pk && op && pk !== op) return;
+                        // Same text at two different times is two sessions of the same work
+                        if (k.charAt(0) === 'x' && timed(e) && timed(o) && (e.startTime !== o.startTime || e.endTime !== o.endTime)) return;
+                        match = o;
+                    });
                 });
+                if (match) { remove.push({ entry: e, keep: match }); return; }
+                keys.forEach(function (k) { (kept[k] = kept[k] || []).push(e); });
             });
-            var groups = {};
-            entries.forEach(function (e, i) { var r = find(i); (groups[r] = groups[r] || []).push(e); });
-            var remove = [];
-            Object.keys(groups).forEach(function (r) {
-                var g = groups[r];
-                if (g.length < 2) return;
-                g.sort(function (a, b) { return score(b) - score(a) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')); });
-                g.slice(1).forEach(function (e) { remove.push({ entry: e, keep: g[0] }); });
-            });
-            return remove;
+            return remove.sort(function (a, b) { return String(b.entry.date).localeCompare(String(a.entry.date)); });
+        };
+
+        // The stored form of an entry (still encrypted when encryption is on), to put back on Undo
+        var storedEntry = function(id) {
+            var raw = (state.rawEntries || []).find(function (e) { return e.id === id; });
+            if (!raw) return null;
+            var out = Object.assign({}, raw);
+            delete out.id;
+            delete out._pending;
+            return out;
+        };
+        // Write many entries in batches; like single writes, they apply on the device at once
+        var batchLocal = function(items, fn) {
+            var fs = window.FirebaseServices, jobs = [];
+            for (var i = 0; i < items.length; i += 400) {
+                var batch = fs.writeBatch(fs.db);
+                items.slice(i, i + 400).forEach(function (it) { fn(batch, it); });
+                jobs.push(batch.commit());
+            }
+            return writeLocal(Promise.all(jobs));
         };
 
         var openDedupeModal = function() {
-            var dups = findDuplicates(state.entries.filter(function (e) { return !pendingDeletes[e.id]; }));
+            var dups = findDuplicates(allEntries());
             if (!dups.length) { showInfoModal(t('dedupeNone')); return; }
-            var sample = dups.slice(0, 6).map(function (d) {
-                var e = d.entry;
-                return '<li><strong>' + esc(e.date) + ' · ' + esc(e.client) + '</strong> ' + esc(String(e.task || '').slice(0, 70)) + '</li>';
-            }).join('');
+            var line = function (e) {
+                return '<span class="dd-text">' + esc(e.client) + (e.project ? ' · ' + esc(e.project) : '') + (e.task ? ': ' + esc(e.task) : '') + '</span>';
+            };
             var overlay = openModal(
                 '<h4 class="modal-title">' + t('dedupeTitle') + '</h4>' +
-                '<p class="modal-sub">' + t('dedupeSub', { count: dups.length }) + '</p>' +
-                '<ul class="modal-sub dedupe-list">' + sample + (dups.length > 6 ? '<li>…</li>' : '') + '</ul>' +
-                '<p id="dd-error" class="auth-error" role="alert" hidden></p>' +
+                '<p class="modal-sub">' + t('dedupeSub') + '</p>' +
+                '<ul class="dedupe-list">' + dups.map(function (d, i) {
+                    var e = d.entry;
+                    return '<li><label><input type="checkbox" data-dd="' + i + '" checked><span class="dd-body">' +
+                        '<span class="dd-when mono">' + esc(e.date) + (e.startTime && e.endTime ? ' · ' + esc(e.startTime) + ' – ' + esc(e.endTime) : '') + '</span>' +
+                        '<span class="dd-row"><b>' + t('dedupeRemove') + '</b>' + line(e) + '</span>' +
+                        '<span class="dd-row is-keep"><b>' + t('dedupeKeep') + '</b>' + line(d.keep) + '</span></span></label></li>';
+                }).join('') + '</ul>' +
                 '<div class="modal-actions">' +
                 '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
-                '  <button type="button" class="btn btn-primary" data-modal-ok>' + t('dedupeBtn', { count: dups.length }) + '</button>' +
+                '  <button type="button" class="btn btn-primary" data-modal-ok></button>' +
                 '</div>',
                 true
             );
+            overlay.querySelector('.modal-panel').classList.add('modal-wide');
             var ok = overlay.querySelector('[data-modal-ok]');
+            var chosen = function () { return dups.filter(function (d, i) { return overlay.querySelector('[data-dd="' + i + '"]').checked; }); };
+            var update = function () {
+                var n = chosen().length;
+                ok.disabled = !n;
+                ok.textContent = t(n === 1 ? 'dedupeBtnOne' : 'dedupeBtn', { count: n });
+            };
+            update();
+            overlay.addEventListener('change', update);
             overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
-            ok.addEventListener('click', async function () {
-                var fs = window.FirebaseServices;
-                ok.disabled = true;
-                overlay.dataset.busy = '1';
-                ok.innerHTML = '<span class="spinner"></span>' + t('dedupeBtn', { count: dups.length });
-                try {
-                    var ids = dups.map(function (d) { return d.entry.id; });
-                    for (var i = 0; i < ids.length; i += 400) {
-                        var batch = fs.writeBatch(fs.db);
-                        ids.slice(i, i + 400).forEach(function (id) { batch.delete(entryRef(id)); });
-                        await batch.commit();
-                    }
-                    delete overlay.dataset.busy;
-                    closeModal(overlay);
-                    showToast(t('dedupeDone', { count: ids.length }));
-                } catch (err) {
-                    console.error('Dedupe error:', err);
-                    delete overlay.dataset.busy;
-                    var errEl = overlay.querySelector('#dd-error');
-                    errEl.textContent = t('syncErr');
-                    errEl.hidden = false;
-                    ok.disabled = false;
-                    ok.textContent = t('dedupeBtn', { count: dups.length });
-                }
+            ok.addEventListener('click', function () {
+                var saved = chosen().map(function (d) { return { id: d.entry.id, data: storedEntry(d.entry.id) }; }).filter(function (x) { return x.data; });
+                batchLocal(saved, function (batch, x) { batch.delete(entryRef(x.id)); });
+                closeModal(overlay);
+                showToast(t(saved.length === 1 ? 'dedupeDoneOne' : 'dedupeDone', { count: saved.length }), 'copy-x', {
+                    label: t('undo'),
+                    fn: function () { batchLocal(saved, function (batch, x) { batch.set(entryRef(x.id), x.data); }); }
+                });
             });
+        };
+
+        /* ---------- Rename a client on every entry, or merge two spellings of it ---------- */
+        var openRenameModal = function() {
+            var count = {};
+            allEntries().forEach(function (e) { if (e.client) count[e.client] = (count[e.client] || 0) + 1; });
+            var names = Object.keys(count).sort(function (a, b) { return a.localeCompare(b); });
+            if (!names.length) { showInfoModal(t('emptyData')); return; }
+            var overlay = openModal(
+                '<h4 class="modal-title">' + t('renameTitle') + '</h4>' +
+                '<form class="modal-fields" id="rn-form" autocomplete="off">' +
+                '  <div class="field"><label class="label" for="rn-from">' + t('renameFrom') + '</label>' +
+                '    <select id="rn-from">' + names.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + ' (' + count[n] + ')</option>'; }).join('') + '</select></div>' +
+                '  <div class="field"><label class="label" for="rn-to">' + t('renameTo') + '</label>' +
+                '    <input id="rn-to" type="text" list="rn-list" autocapitalize="characters" spellcheck="false">' +
+                '    <datalist id="rn-list">' + names.map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('') + '</datalist></div>' +
+                '  <p class="modal-hint" id="rn-note" role="status"></p>' +
+                '</form>' +
+                '<div class="modal-actions">' +
+                '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
+                '  <button type="button" class="btn btn-primary" data-modal-ok disabled>' + t('renameBtn') + '</button>' +
+                '</div>',
+                true
+            );
+            var from = overlay.querySelector('#rn-from'), to = overlay.querySelector('#rn-to');
+            var note = overlay.querySelector('#rn-note'), ok = overlay.querySelector('[data-modal-ok]');
+            var target = function () { return to.value.trim().toUpperCase(); };
+            var update = function () {
+                var v = target(), valid = !!v && v !== from.value;
+                ok.disabled = !valid;
+                ok.textContent = valid && count[v] ? t('renameMergeBtn') : t('renameBtn');
+                note.textContent = !valid ? t('renameHint')
+                    : count[v] ? t('renameMergeNote', { from: from.value, to: v, count: count[from.value] })
+                    : t('renameNote', { from: from.value, to: v, count: count[from.value] });
+            };
+            update();
+            from.addEventListener('change', update);
+            to.addEventListener('input', update);
+            overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
+            var submit = async function () {
+                if (ok.disabled) return;
+                ok.disabled = true;
+                var oldName = from.value, newName = target();
+                var list = allEntries().filter(function (e) { return e.client === oldName; });
+                try {
+                    var changes = await Promise.all(list.map(async function (e) {
+                        // An encrypted entry is sealed as a whole, so all its fields go back in the box
+                        var data = { client: newName }, before = { client: oldName };
+                        if (e.enc || encOn()) {
+                            before = storedEntry(e.id) || before;
+                            ENC_FIELDS.forEach(function (f) { data[f] = f === 'client' ? newName : (e[f] == null ? '' : e[f]); });
+                        }
+                        return { id: e.id, data: await sealFields(data), before: before };
+                    }));
+                    setHiddenOf('client', newName, false);
+                    batchLocal(changes, function (batch, c) { batch.update(entryRef(c.id), c.data); });
+                    if (state.reportClient === oldName) state.reportClient = newName;
+                    closeModal(overlay);
+                    showToast(t('renameDone', { count: changes.length, to: newName }), 'pencil-line', {
+                        label: t('undo'),
+                        fn: function () {
+                            if (state.reportClient === newName) state.reportClient = '';
+                            batchLocal(changes, function (batch, c) { batch.update(entryRef(c.id), c.before); });
+                        }
+                    });
+                } catch (err) {
+                    console.error('Rename error:', err);
+                    note.textContent = t('syncErr');
+                    ok.disabled = false;
+                }
+            };
+            ok.addEventListener('click', submit);
+            overlay.querySelector('#rn-form').addEventListener('submit', function (e) { e.preventDefault(); submit(); });
         };
 
         /* ---------- One-time move of entries saved under an old unique code ---------- */
@@ -4505,6 +5045,9 @@
             var sc = function (keys, label) {
                 return '<li><span>' + label + '</span><span>' + keys.map(function (k) { return '<kbd>' + k + '</kbd>'; }).join('') + '</span></li>';
             };
+            var link = function (id, icon, label, cls) {
+                return '  <button type="button" class="settings-link' + (cls || '') + '" id="' + id + '"><i data-lucide="' + icon + '"></i><span>' + label + '</span><i data-lucide="chevron-right"></i></button>';
+            };
             var overlay = openModal(
                 '<h4 class="modal-title">' + t('settings') + '</h4>' +
                 '<div class="modal-fields">' +
@@ -4531,27 +5074,28 @@
                 '  </div>' +
                 '  <p class="modal-hint">' + t('setNote') + '</p>' +
                 '</div>' +
+                '<p class="label settings-group">' + t('setEntries') + '</p>' +
                 '<div class="settings-links">' +
-                '  <button type="button" class="btn-link" id="open-migrate"><i data-lucide="download"></i>' + t('migrateLink') + '</button>' +
-                '  <button type="button" class="btn-link" id="open-dedupe"><i data-lucide="copy-x"></i>' + t('dedupeLink') + '</button>' +
-                '  <a class="btn-link" href="privacy.html' + (state.lang === 'id' ? '#id' : '') + '" target="_blank" rel="noopener"><i data-lucide="shield"></i>' + t('privacyLink') + '</a>' +
-                '  <button type="button" class="btn-link" id="settings-enc"><i data-lucide="lock"></i>' + t('encLink') + '</button>' +
-                '  <button type="button" class="btn-link account-delete" id="settings-delete"><i data-lucide="trash-2"></i>' + t('deleteAccount') + '</button>' +
+                     link('settings-import', 'file-up', t('btnImport')) +
+                     link('open-rename', 'pencil-line', t('renameTitle')) +
+                     link('open-dedupe', 'copy-x', t('dedupeLink')) +
+                     link('open-migrate', 'folder-input', t('migrateLink')) +
+                '</div>' +
+                '<p class="label settings-group">' + t('setPrivacy') + '</p>' +
+                '<div class="settings-links">' +
+                     link('settings-enc', 'lock', t('encLink')) +
+                '  <a class="settings-link" href="privacy.html' + (state.lang === 'id' ? '#id' : '') + '" target="_blank" rel="noopener"><i data-lucide="shield"></i><span>' + t('privacyLink') + '</span><i data-lucide="arrow-up-right"></i></a>' +
+                     link('settings-delete', 'trash-2', t('deleteAccount'), ' account-delete') +
                 '</div>' +
                 '<p class="label shortcut-title">' + t('shortcuts') + '</p>' +
                 '<ul class="shortcut-list">' +
                      sc(['N'], t('scNew')) + sc(['/'], t('scSearch')) + sc(['←', '→'], t('scMonth')) +
                      sc([modKey, 'Enter'], t('scSave')) + sc(['?'], t('scHelp')) +
-                '</ul>' +
-                '<div class="modal-actions">' +
-                '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
-                '  <button type="button" class="btn btn-primary" data-modal-save>' + t('btnSave') + '</button>' +
-                '</div>',
+                '</ul>',
                 true
             );
             makeSheet(overlay);
-            overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
-            // Appearance and language apply straight away
+            // Every setting applies straight away
             overlay.addEventListener('click', function (e) {
                 var tm = e.target.closest('[data-theme-mode]');
                 var lg = e.target.closest('[data-lang]');
@@ -4567,16 +5111,18 @@
             overlay.querySelector('#open-dedupe').addEventListener('click', function () { closeModal(overlay); openDedupeModal(); });
             overlay.querySelector('#settings-delete').addEventListener('click', function () { closeModal(overlay); deleteAccount(); });
             overlay.querySelector('#settings-enc').addEventListener('click', function () { closeModal(overlay); openEncryption(); });
-            overlay.querySelector('[data-modal-save]').addEventListener('click', function () {
+            overlay.querySelector('#settings-import').addEventListener('click', function () { closeModal(overlay); $('#import-file').click(); });
+            overlay.querySelector('#open-rename').addEventListener('click', function () { closeModal(overlay); openRenameModal(); });
+            var applySettings = function () {
                 var target = parseFloat(overlay.querySelector('#set-target').value);
-                settings.target = target > 0 && target <= 24 ? target : 8;
+                if (target > 0 && target <= 24) settings.target = target;
                 settings.rounding = parseFloat(overlay.querySelector('#set-round').value) || 0;
-                lsSet('woker_target', settings.target);
-                lsSet('woker_round', settings.rounding);
-                closeModal(overlay);
+                saveSettings();
                 refreshDynamic();
-                showToast(t('settingsSaved'));
-            });
+            };
+            overlay.querySelector('#set-target').addEventListener('input', applySettings);
+            overlay.querySelector('#set-target').addEventListener('change', function (e) { e.target.value = settings.target; });
+            overlay.querySelector('#set-round').addEventListener('change', applySettings);
         };
 
         // Single-key shortcuts, ignored while typing or while a dialog is open
@@ -4634,16 +5180,6 @@
                     return;
                 }
 
-                var calculatedHours = calcHours(startTime, endTime);
-                // Adjust if cross midnight (simple heuristic)
-                if (endTime < startTime) {
-                    var start = new Date(date + 'T' + startTime + ':00');
-                    var nextDay = new Date(start);
-                    nextDay.setDate(nextDay.getDate() + 1);
-                    var end = new Date(nextDay.toISOString().split('T')[0] + 'T' + endTime + ':00');
-                    calculatedHours = (end - start) / 3600000;
-                }
-
                 var fs = window.FirebaseServices;
                 try {
                     var docRef = entryRef(entry.id);
@@ -4651,7 +5187,7 @@
                         date: date,
                         startTime: startTime,
                         endTime: endTime,
-                        hours: parseFloat(calculatedHours.toFixed(2))
+                        hours: calcHours(startTime, endTime)
                     }));
                     closeModal(overlay);
                     showToast(t('toastFinished'));
@@ -4736,21 +5272,18 @@
                 '    </div>' +
                 '  </div>' +
                 '  <div class="field-row">' +
+                '    <div class="field"><label class="label" for="me-job">' + t('fJob') + '</label>' + comboHTML('me-job', '', entry.jobTitle || '') + '</div>' +
                 '    <div class="field"><label class="label" for="me-date">' + t('fDate') + '</label><input id="me-date" type="date" value="' + esc(entry.date) + '"></div>' +
-                '    <div class="field"><label class="label" for="me-assoc">' + t('fAssoc') + '</label>' + pickerHTML('me-assoc') + '</div>' +
                 '  </div>' +
                 '  <label class="track-toggle">' +
                 '    <input type="checkbox" id="me-track"' + (!entry.noTime ? ' checked' : '') + '>' +
                 '    <span>' + t('fTrackTime') + '</span>' +
                 '  </label>' +
-                '  <div class="field-row" id="me-time-row"' + (entry.noTime ? ' hidden' : '') + '>' +
+                '  <div class="field-row is-pair" id="me-time-row"' + (entry.noTime ? ' hidden' : '') + '>' +
                 '    <div class="field"><label class="label" for="me-start">' + t('fStart') + '</label><input id="me-start" type="time" value="' + esc(entry.startTime) + '"></div>' +
                 '    <div class="field"><label class="label" for="me-end">' + t('fEnd') + '</label><input id="me-end" type="time" value="' + esc(entry.endTime || '') + '"></div>' +
                 '  </div>' +
-                '  <div class="field">' +
-                '    <label class="label" for="me-job">' + t('fJob') + '</label>' +
-                     comboHTML('me-job', '', entry.jobTitle || '') +
-                '  </div>' +
+                '  <div class="field"><label class="label" for="me-assoc">' + t('fAssoc') + '</label>' + pickerHTML('me-assoc') + '</div>' +
                 '  <div class="field">' +
                 '    <label class="label" for="me-task">' + t('fTask') + '</label>' +
                 '    <textarea id="me-task">' + esc(entry.task) + '</textarea>' +
@@ -4786,18 +5319,6 @@
                     return;
                 }
 
-                var calculatedHours = 0;
-                if (endTime) {
-                    calculatedHours = calcHours(startTime, endTime);
-                    if (endTime < startTime) {
-                        var start = new Date(date + 'T' + startTime + ':00');
-                        var nextDay = new Date(start);
-                        nextDay.setDate(nextDay.getDate() + 1);
-                        var end = new Date(nextDay.toISOString().split('T')[0] + 'T' + endTime + ':00');
-                        calculatedHours = (end - start) / 3600000;
-                    }
-                }
-
                 var fs = window.FirebaseServices;
                 try {
                     var docRef = entryRef(entry.id);
@@ -4812,7 +5333,7 @@
                         jobTitle: jobTitle,
                         task: task,
                         noTime: !track,
-                        hours: parseFloat(calculatedHours.toFixed(2))
+                        hours: calcHours(startTime, endTime)
                     })));
                     closeModal(overlay);
                     showToast(t('toastUpdated'));
@@ -4840,10 +5361,7 @@
 
         var handleLogout = function() {
             showConfirm(t('modalLogoutTxt'), t('modalLogoutBtn'), function () {
-                flushDeletes();
-                var fs = window.FirebaseServices;
-                state.authMode = 'login';
-                fs.signOut(fs.auth).catch(function (err) { console.error(err); });
+                leaveAccount();
             });
         };
 
@@ -4956,8 +5474,9 @@
         var handleImportFile = function(file) {
             if (!state.user || !state.firebaseReady) { showInfoModal(t('errConnect')); return; }
             var reader = new FileReader();
-            reader.onload = function (ev) {
+            reader.onload = async function (ev) {
                 try {
+                    await loadLib('vendor/xlsx-0.20.3.min.js', 'XLSX');
                     var wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array', cellDates: true });
                     var items = parseWorkbook(wb);
                     if (items.length === 0) { showInfoModal(t('importNone')); return; }
@@ -5106,17 +5625,7 @@
         /* ---------- Excel export, styled like the app ----------
            ExcelJS (loaded only when someone downloads) writes fonts, colours, borders,
            frozen headers and print settings, which the free SheetJS build cannot. */
-        var EXCELJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
-        var loadExcelJS = function() {
-            if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
-            return new Promise(function (resolve, reject) {
-                var s = document.createElement('script');
-                s.src = EXCELJS_URL;
-                s.onload = function () { window.ExcelJS ? resolve(window.ExcelJS) : reject(new Error('ExcelJS missing')); };
-                s.onerror = function () { reject(new Error('ExcelJS failed to load')); };
-                document.head.appendChild(s);
-            });
-        };
+        var loadExcelJS = function() { return loadLib('vendor/exceljs-4.4.0.min.js', 'ExcelJS'); };
 
         // Same palette as the app (ARGB)
         var XC = {
@@ -5157,8 +5666,13 @@
             });
         };
 
+        // What the download holds: the month shown, its year, or everything
+        var exportSource = function(onlyClient) {
+            var y = String(state.currentYear), prefix = state.exportRange === 'all' ? '' : state.exportRange === 'year' ? y + '-' : y + '-' + pad(state.currentMonth + 1) + '-';
+            return allEntries().filter(function (e) { return (!onlyClient || e.client === onlyClient) && String(e.date || '').indexOf(prefix) === 0; });
+        };
         var exportExcel = function(onlyClient, mode) {
-            var source = allEntries().filter(function (e) { return !onlyClient || e.client === onlyClient; });
+            var source = exportSource(onlyClient);
             if (source.length === 0) { showToast(t('exportEmpty'), 'alert-circle'); return; }
             var sharing = mode === 'share' && canShareFiles();
 
@@ -5533,8 +6047,9 @@
             }
 
             var today = new Date();
+            var rangeName = state.exportRange === 'all' ? '' : ' - ' + (state.exportRange === 'year' ? state.currentYear : months[state.currentMonth] + ' ' + state.currentYear);
             var fileName = today.getFullYear() + '.' + pad(today.getMonth() + 1) + '.' + pad(today.getDate()) + ' - [TIMESHEET] ' + name +
-                (onlyClient ? ' - ' + onlyClient.replace(/[\\/:*?"<>|]/g, '') : '') + '.xlsx';
+                (onlyClient ? ' - ' + onlyClient.replace(/[\\/:*?"<>|]/g, '') : '') + rangeName + '.xlsx';
             return wb.xlsx.writeBuffer().then(function (buffer) { return { buffer: buffer, fileName: fileName }; });
         };
 
@@ -5565,6 +6080,11 @@
         applyThemeChrome();
         render();
         bootFirebase();
+        try {
+            var notice = sessionStorage.getItem('woker_notice');
+            sessionStorage.removeItem('woker_notice');
+            if (notice) showInfoModal(t(notice));
+        } catch (e) {}
 
         // Cache the app itself so it opens without signal
         if ('serviceWorker' in navigator && location.protocol === 'https:') {
