@@ -208,7 +208,6 @@
         .field input::placeholder, .field textarea::placeholder { color: var(--text-3); }
         .field input:focus, .field textarea:focus { border-color: var(--accent); box-shadow: var(--focus); }
         .field textarea { height: auto; min-height: 96px; padding: 10px var(--sp-3); resize: vertical; line-height: 22px; }
-        .hint-optional { margin: 0; font-size: 12px; line-height: 16px; color: var(--text-3); }
         .field-row { display: flex; gap: var(--sp-3); }
         .field-row .field { flex: 1; }
         .track-toggle {
@@ -348,7 +347,6 @@
             font-size: 13px; color: #52525b;
         }
         .auth-preview-total strong { font-family: var(--mono); font-size: 20px; font-weight: 500; color: #3a4791; }
-        .auth-foot { margin: 0; font-size: 13px; color: rgba(255, 255, 255, 0.6); }
 
         .auth-form-wrap {
             flex: 1;
@@ -370,6 +368,7 @@
         @media (min-width: 960px) { .mobile-brand { display: none; } }
 
         .auth-title { margin: 0 0 var(--sp-2); font-size: 28px; line-height: 1.15; font-weight: 500; color: var(--text); }
+        .auth-title:has(+ .sso-buttons) { margin-bottom: var(--sp-8); }
         .auth-sub { margin: 0 0 var(--sp-8); font-size: 15px; line-height: 22px; color: var(--text-2); }
         .consent-points { list-style: none; margin: var(--sp-4) 0 var(--sp-8); padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
         .consent-points li { display: flex; align-items: center; gap: var(--sp-3); font-size: 15px; line-height: 22px; color: var(--text); }
@@ -534,8 +533,7 @@
         .form-status.is-loading { color: var(--text-3); }
         .form-status.is-error { color: var(--negative); }
         .form-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 16px; margin-top: calc(var(--sp-1) * -1); }
-        .kbd-hint { font-size: 12px; color: var(--text-3); display: none; align-items: center; gap: 4px; }
-        @media (hover: hover) and (min-width: 1024px) { .kbd-hint { display: inline-flex; } }
+        .form-foot:not(:has(.form-status:not(:empty))) { display: none; }
         kbd {
             font-family: var(--mono); font-size: 11px; line-height: 16px;
             padding: 0 5px; border-radius: 4px;
@@ -603,18 +601,18 @@
         .entry-top { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--sp-3); row-gap: var(--sp-1); }
         .entry-client { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
         .entry-meta { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 12px; line-height: 16px; color: var(--text-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
-        .entry-meta .lucide { width: 14px; height: 14px; }
+        .entry-meta .lucide { width: 14px; height: 14px; flex-shrink: 0; }
+        .entry-team { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; font-size: 12px; line-height: 16px; color: var(--text-3); }
+        .entry-team span { min-width: 0; overflow-wrap: anywhere; }
+        .entry-team .lucide { width: 14px; height: 14px; flex-shrink: 0; align-self: center; }
         .entry-meta.is-running { color: var(--live); }
 
         .entry-project { font-weight: 500; color: var(--text-2); }
         .cell-project { display: block; font-size: 12px; color: var(--text-3); }
-        .label-opt { font-weight: 400; color: var(--text-3); }
         .import-spacer { display: block; }
         @media (max-width: 560px) { .import-spacer { display: none; } }
         .entry-job { overflow-wrap: anywhere; margin: 2px 0 0; font-size: 14px; line-height: 20px; color: var(--text); }
         .entry-task { overflow-wrap: anywhere; margin: 2px 0 0; font-size: 14px; line-height: 22px; color: var(--text-2); }
-        .entry-assoc { margin: var(--sp-2) 0 0; display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--text-3); }
-        .entry-assoc .lucide { width: 14px; height: 14px; }
         .entry-running-row { margin-top: var(--sp-3); }
 
         .entry-actions { display: flex; gap: 2px; align-self: flex-start; }
@@ -703,10 +701,8 @@
         .cell-hours { font-family: var(--mono); font-size: 14px; font-weight: 500; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
         .cell-hours.running { color: var(--live); }
         .cell-times { margin-top: 2px; font-family: var(--mono); font-size: 12px; color: var(--text-3); white-space: nowrap; }
-        .report-footer { padding: var(--sp-4); text-align: center; font-size: 12px; color: var(--text-3); }
         .report-empty { padding: 0; }
 
-        .app-footer { margin-top: var(--sp-12); text-align: center; font-size: 12px; color: var(--text-3); }
 
         /* =====================================================
            MODALS AND TOASTS
@@ -816,9 +812,17 @@
             border-bottom: 1px solid var(--line);
             font-size: 13px; line-height: 20px;
         }
+        button.day-head { width: 100%; min-height: 36px; border-width: 0 0 1px; border-radius: 0; font-family: var(--font); color: var(--text); text-align: left; cursor: pointer; }
+        button.day-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; box-shadow: none; }
+        .day-group:last-child .day-head[aria-expanded="false"], .day-group:last-child .entry-card:last-child { border-bottom: none; }
+        .day-group:not(:last-child) .entry-card:last-child { border-bottom: 1px solid var(--line); }
+        .day-label { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--sp-3); }
+        .day-overlap { font-size: 12px; line-height: 16px; color: var(--text-2); }
+        .fold-icon { display: inline-flex; flex-shrink: 0; color: var(--text-3); transition: transform var(--t-fast) var(--ease); }
+        .fold-icon .lucide { width: 16px; height: 16px; }
+        [aria-expanded="false"] > .fold-icon { transform: rotate(-90deg); }
         .day-name { font-weight: 500; color: var(--text); }
         .day-total { display: inline-flex; align-items: center; gap: var(--sp-3); color: var(--text); font-size: 13px; }
-        .day-target { color: var(--text-3); }
         .day-meter { width: 64px; height: 4px; border-radius: 2px; background: var(--line-strong); overflow: hidden; }
         .day-meter span { display: block; height: 100%; background: var(--text-3); border-radius: 2px; }
         .day-meter span.is-met { background: var(--accent); }
@@ -1024,16 +1028,12 @@
             .app.is-work #tab-input { flex: 1; min-height: 0; }
             .app.is-work .work-grid { height: 100%; align-items: stretch; }
             .app.is-work .form-col { min-height: 0; overflow-y: auto; }
-            .app.is-work .entry-form { min-height: 100%; padding: var(--sp-5) var(--sp-6); gap: var(--sp-3); }
-            .app.is-work .entry-form .field-task { flex: 1; min-height: 0; }
-            .app.is-work .entry-form .field-task textarea { flex: 1; min-height: 56px; resize: none; }
+            .app.is-work .entry-form { padding: var(--sp-5) var(--sp-6); gap: var(--sp-3); }
             .app.is-work .form-title { line-height: 20px; }
-            .app.is-work .app-footer { display: none; }
         }
         @media (min-width: 1024px) and (max-height: 720px) {
             .app.is-work .app-main { padding-top: var(--sp-5); padding-bottom: var(--sp-4); }
             .app.is-work .entry-form { gap: 10px; padding-top: var(--sp-4); padding-bottom: var(--sp-4); }
-            .app.is-work .hint-optional { display: none; }
         }
 
         /* ---------- Static privacy footer: shown on the login screens, hidden inside the app ---------- */
@@ -1285,8 +1285,27 @@
         .gap-day { font-weight: 500; white-space: nowrap; }
         .gap-state { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 13px; color: var(--text-3); white-space: nowrap; }
         @media (hover: hover) and (pointer: fine) { .gap-fill:hover .gap-day { color: var(--accent); } }
-        .gap-ignore { flex-shrink: 0; min-height: 44px; color: var(--text-2); font-weight: 400; }
+        .gap-ignore { flex-shrink: 0; margin-right: calc(var(--sp-2) * -1); }
         .gaps-foot { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin-top: var(--sp-3); }
+
+        /* ---------- New entry: the description grows with the text, the team opens on request ---------- */
+        .entry-form .field-task textarea { min-height: 66px; max-height: 320px; resize: none; }
+        .add-team { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0; background: none; border: none; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--accent); }
+        .add-team[hidden] { display: none; }
+        .add-team .lucide { width: 16px; height: 16px; }
+        @media (pointer: coarse) { .add-team { min-height: 44px; font-size: 15px; margin: calc(var(--sp-2) * -1) 0; } }
+
+        /* ---------- Report: average and change under the total ---------- */
+        .summary-stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); margin: 0 0 var(--sp-6); padding-top: var(--sp-4); border-top: 1px solid var(--line); }
+        .summary-stats div { display: flex; flex-direction: column; }
+        .summary-stats dt { font-size: 13px; line-height: 16px; color: var(--text-2); }
+        .summary-stats dd { margin: auto 0 0; padding-top: var(--sp-1); font-size: 12px; line-height: 16px; color: var(--text-3); }
+        .summary-stats .mono { display: block; font-size: 20px; line-height: 28px; font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+
+        /* ---------- Report: each client folds ---------- */
+        .client-fold { display: inline-flex; align-items: center; gap: var(--sp-2); max-width: 100%; min-height: 24px; padding: 0; background: none; border: none; font: inherit; color: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+        .client-row { cursor: pointer; }
+        .client-fold small { font-size: 12px; font-weight: 400; color: var(--text-3); white-space: nowrap; }
 
         /* ---------- Recent client and project pairs ---------- */
         .recent { display: flex; gap: var(--sp-2); overflow-x: auto; scrollbar-width: none; flex-shrink: 0; margin: 0 calc(var(--sp-1) * -1); padding: 2px var(--sp-1); }
@@ -1295,8 +1314,8 @@
         .form-col, .list-col, .entry-form, .recent { min-width: 0; }
         .recent::-webkit-scrollbar { display: none; }
         .recent-chip { flex: 0 0 auto; max-width: 200px; height: 30px; padding: 0 var(--sp-3); display: inline-flex; align-items: center; gap: 6px; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-sm); cursor: pointer; font-size: 12px; color: var(--text-2); }
-        .recent-chip b { font-weight: 500; color: var(--text); white-space: nowrap; }
-        .recent-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .recent-chip b { flex: 0 1 auto; min-width: 0; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .recent-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         @media (hover: hover) and (pointer: fine) { .recent-chip:hover { border-color: var(--line-strong); } }
         @media (pointer: coarse) { .recent-chip { height: 40px; font-size: 14px; } }
 
@@ -1316,8 +1335,29 @@
             /* The save button stays in reach while the form scrolls */
             .form-col .btn-row { position: sticky; bottom: 0; z-index: 2; margin: 0 calc(var(--sp-5) * -1); padding: var(--sp-3) var(--sp-5) calc(var(--sp-3) + env(safe-area-inset-bottom, 0px)); background: var(--card); border-top: 1px solid var(--line); }
             .form-col .entry-form { padding-bottom: 0; }
-            .form-col .form-foot:not(:has(.form-status:not(:empty))) { display: none; }
         }
+
+        /* ---------- Phones: short entries and folded lists ---------- */
+        @media (max-width: 767px) {
+            button.day-head { min-height: 44px; }
+            .day-meter { display: none; }
+            /* The folded client list already shows the hours per client */
+            .summary-clients { display: none; }
+            .entry-top { column-gap: var(--sp-2); }
+            /* The More button sits over the corner, so the text lines use the full width */
+            .entry-card { position: relative; grid-template-columns: 52px minmax(0, 1fr); }
+            .row-more { position: absolute; top: var(--sp-1); right: var(--sp-1); margin: 0; }
+            .entry-client { flex: 1 1 100%; padding-right: 32px; }
+            .entry-team { flex: 1 1 0; }
+            .entry-card:not(.is-open) .entry-team span, .entry-card:not(.is-open) .entry-job, .entry-card:not(.is-open) .entry-task { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .entry-card.is-open .entry-client { white-space: normal; overflow-wrap: anywhere; }
+            .report-table .client-row { align-items: center; min-height: 52px; padding: var(--sp-1) var(--sp-4); }
+            .report-table .client-row:has([aria-expanded="false"]) { border-bottom-color: var(--line); }
+            .client-fold { min-height: 44px; }
+            .report-table .data-row[hidden] { display: none; }
+            .report-table .data-row .cell-task { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+        }
+        @media (pointer: coarse) { .summary-head .select-sm { height: 44px; } }
 
         /* ---------- Colour cue: day headings stand apart from their entries ---------- */
         /* Day headings in the history: soft navy band */
@@ -1408,12 +1448,9 @@
            ===================================================== */
         var i18n = {
             id: {
-                appTag: "Timesheet kerja",
-                loginPitch: "Catat pekerjaan per klien. Unduh timesheet bulanan dalam Excel.",
+                loginPitch: "Catat pekerjaan per klien.",
                 previewTotal: "Total jam, November",
-                loginFoot: "Satu akun, semua perangkat Anda",
                 loginTitle: "Masuk ke Woker",
-                loginSub: "Gunakan akun Google Anda, atau email dan kata sandi.",
                 loginPh: "ABC-1234",
                 codeHint: "3 huruf dan 4 angka",
                 loginRemember: "Ingat saya di perangkat ini",
@@ -1434,54 +1471,44 @@
                 navNew: "Catat",
                 accountTitle: "Akun",
                 accountName: "Nama",
-                accountCode: "Kode akses",
                 switchAccount: "Ganti akun",
-                accountNameHint: "Nama baru dipakai untuk catatan berikutnya dan file Excel. Catatan lama tidak berubah.",
+                accountNameHint: "Catatan lama tetap memakai nama sebelumnya.",
                 nameSaved: "Nama disimpan",
                 closeForm: "Tutup",
                 formTitle: "Catatan baru",
                 fClient: "Klien",
-                fClientPh: "Contoh: PT Atlas",
                 fProject: "Proyek",
-                fProjectOpt: "opsional",
-                fProjectPh: "Contoh: Arbitrase BANI",
+                fProjectOpt: "Opsional",
                 fDate: "Tanggal",
-                fStart: "Waktu mulai",
-                fEnd: "Waktu selesai",
-                fEndHint: "Boleh diisi nanti",
+                fStart: "Mulai",
+                fEnd: "Selesai",
                 fAssoc: "Tim",
                 fAssocPh: "Contoh: Tana, Tini",
                 fJob: "Pekerjaan",
-                fJobPh: "Contoh: Legal Memorandum",
-                fTask: "Detail pekerjaan",
-                fTaskPh: "Uraikan pekerjaan Anda",
+                fTask: "Uraian",
                 btnSave: "Simpan",
                 btnSaving: "Menyimpan…",
-                kbdSave: "untuk simpan",
-                listTitle: "Riwayat pekerjaan",
-                ongoingTitle: "Sedang berjalan",
+                listTitle: "Riwayat",
+                ongoingTitle: "Berjalan",
                 itemCount: "entri",
                 itemCountOne: "entri",
                 emptyData: "Belum ada catatan",
-                emptyDataSub: "Catatan pekerjaan untuk {month} {year} akan muncul di sini.",
-                emptyReport: "Laporan kosong",
-                emptyReportSub: "Tambahkan catatan pekerjaan di tab Pekerjaan untuk melihat laporan bulan ini.",
+                emptyReport: "Belum ada catatan",
                 totalHours: "Total jam",
                 activities: "Aktivitas",
                 clients: "Klien",
                 running: "Berjalan",
                 byClient: "Jam per klien",
-                moreClients: "{count} klien lainnya di tabel",
-                exportBtn: "Unduh Excel",
+                moreClients: "+{count} lainnya",
+                exportBtn: "Unduh",
                 exportEmpty: "Tidak ada data untuk diunduh",
-                exportSuccess: "Timesheet diunduh",
+                exportSuccess: "Diunduh",
                 thDate: "Tgl",
                 thClient: "Klien",
                 thJob: "Pekerjaan",
-                thTask: "Detail pekerjaan",
+                thTask: "Uraian",
                 thAssoc: "Tim",
-                thTime: "Waktu dan jam",
-                endReport: "Akhir laporan",
+                thTime: "Waktu",
                 syncErr: "Koneksi bermasalah",
                 syncBusy: "Menyinkronkan…",
                 syncOk: "Tersinkron",
@@ -1491,16 +1518,15 @@
                 toastFinishedAll: "{count} pekerjaan diselesaikan",
                 fTrackTime: "Lacak waktu",
                 badgeNoTime: "Tanpa waktu",
-                badgeRun: "Berjalan sejak {time}",
+                badgeRun: "Sejak {time}",
                 badgeTime: "{start} – {end} · {hours}h",
                 since: "Sejak {time}",
-                toastSaved: "Aktivitas tersimpan",
-                toastUpdated: "Aktivitas diperbarui",
+                toastSaved: "Tersimpan",
+                toastUpdated: "Diperbarui",
                 toastFinished: "Pekerjaan diselesaikan",
-                toastDeleted: "Catatan dihapus",
+                toastDeleted: "Dihapus",
                 modalFinish: "Selesaikan pekerjaan",
                 modalEdit: "Ubah catatan",
-                modalHint: "Periksa tanggal dan waktu sebelum disimpan.",
                 modalCancel: "Batal",
                 modalConfirm: "Konfirmasi",
                 modalDeleteTxt: "Hapus catatan pekerjaan ini secara permanen?",
@@ -1515,17 +1541,20 @@
                 rangeYear: "Seluruh {year}",
                 rangeAll: "Semua bulan",
                 byClientCount: "Entri per klien",
-                moreClientsOne: "1 klien lainnya di tabel",
-                gapsTitle: "Hari yang belum lengkap",
-                gapsCount: "{count} hari",
-                gapsCountOne: "1 hari",
-                gapsEmpty: "Belum ada catatan",
+                gapsTitle: "Hari belum lengkap",
+                addTeam: "Tambah tim",
+                overlapMark: "Tumpang tindih",
+                overlapHint: "Ada waktu yang tercatat ganda pada hari ini. Jam tidak diubah.",
+                avgDay: "Rata-rata per hari",
+                vsPrev: "vs {period}",
+                accountEmail: "Email",
+                accountId: "ID akun",
                 gapsIgnore: "Abaikan",
                 gapsIgnored: "Hari diabaikan",
                 gapsFill: "Isi {date}",
-                gapsAll: "Tampilkan semua {count} hari",
-                gapsRestore: "Tampilkan lagi yang diabaikan ({count})",
-                renameTitle: "Ganti nama atau gabungkan klien",
+                gapsAll: "Tampilkan semua",
+                gapsRestore: "Tampilkan yang diabaikan",
+                renameTitle: "Ganti nama klien",
                 renameFrom: "Klien",
                 renameTo: "Nama baru",
                 renameBtn: "Ganti nama",
@@ -1545,7 +1574,7 @@
                 errIncomplete: "Mohon lengkapi Tanggal, Waktu mulai, dan Waktu selesai.",
                 btnImport: "Impor Excel",
                 importTitle: "Impor dari Excel",
-                importSub: "{count} entri terdeteksi dari “{file}”. Periksa, ubah, atau hapus centang sebelum disimpan.",
+                importSub: "{count} entri dari “{file}”",
                 importNone: "Tidak ada tabel timesheet yang dikenali dalam file ini. Pastikan terdapat kolom Tanggal, Klien, dan Pekerjaan/Detail Pekerjaan.",
                 importReadErr: "Gagal membaca file Excel.",
                 importConfirm: "Impor {count} entri",
@@ -1555,8 +1584,8 @@
                 importDup: "Kemungkinan duplikat",
                 importInclude: "Ikut diimpor",
                 importInvalid: "Entri yang ditandai merah belum lengkap (Klien, Tanggal, dan Pekerjaan/Detail wajib diisi). Perbaiki atau hapus centangnya.",
-                assocPh: "Pilih anggota tim",
-                migrateLink: "Pindahkan catatan dari kode lama",
+                assocPh: "Cari",
+                migrateLink: "Pindahkan dari kode lama",
                 migrateTitle: "Pindahkan catatan dari kode lama",
                 migrateSub: "Masukkan kode unik yang dulu Anda pakai. Semua catatannya akan disalin ke akun ini. Ini cukup dilakukan sekali.",
                 migrateBtn: "Pindahkan",
@@ -1623,7 +1652,6 @@
                 offlineNote: "Offline. Catatan disimpan di perangkat ini dan tersinkron saat online lagi.",
                 thisWeek: "Minggu ini",
                 lastWeek: "Minggu lalu",
-                ofTarget: "dari target {target}h",
                 prevWeek: "Minggu sebelumnya",
                 nextWeek: "Minggu berikutnya",
                 appearance: "Tampilan",
@@ -1658,20 +1686,19 @@
                 errTooMany: "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
                 errAuth: "Gagal masuk. Coba lagi.",
                 errPopup: "Jendela masuk Google diblokir. Izinkan pop-up untuk situs ini, lalu coba lagi.",
-                dedupeLink: "Hapus entri ganda",
+                dedupeLink: "Hapus duplikat",
                 dedupeTitle: "Hapus entri ganda",
-                dedupeSub: "Pasangan berikut bertanggal dan berklien sama, dengan jam atau uraian yang sama. Hapus centang pada entri yang ingin dipertahankan.",
+                dedupeSub: "Hapus centang pada entri yang ingin dipertahankan.",
                 dedupeBtn: "Hapus {count} entri",
                 dedupeDone: "{count} entri ganda dihapus",
                 dedupeNone: "Tidak ada entri ganda.",
                 thisMonth: "Bulan ini",
                 assocRemove: "Hapus “{name}” dari daftar",
                 assocRemoved: "“{name}” dihapus dari daftar",
-                activityOne: "aktivitas",
                 clientOne: "klien",
                 assocAdd: "Tambah “{name}”",
                 btnStart: "Mulai timer",
-                searchPh: "Cari klien, proyek, pekerjaan, atau detail",
+                searchPh: "Cari",
                 matches: "{count} hasil",
                 matchesOne: "1 hasil",
                 emptySearch: "Tidak ada catatan yang cocok dengan “{q}”.",
@@ -1680,11 +1707,10 @@
                 finishedToast: "Selesai · {hours}h",
                 settings: "Pengaturan",
                 setTarget: "Target harian (jam)",
-                setRounding: "Bulatkan jam ke atas",
-                roundNone: "Tanpa pembulatan",
-                round01: "0,1 jam (6 menit)",
-                round025: "0,25 jam (15 menit)",
-                setNote: "Pembulatan berlaku untuk total, laporan, dan unduhan Excel. Waktu yang dicatat tidak berubah.",
+                setRounding: "Bulatkan total ke atas",
+                roundNone: "Tidak",
+                round01: "6 menit",
+                round025: "15 menit",
                 shortcuts: "Pintasan keyboard",
                 scNew: "Catatan baru",
                 scSearch: "Cari riwayat",
@@ -1695,12 +1721,9 @@
                 months: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
             },
             en: {
-                appTag: "Work timesheet",
-                loginPitch: "Log your work by client. Download the month as an Excel timesheet.",
+                loginPitch: "Log your work by client.",
                 previewTotal: "Total hours, November",
-                loginFoot: "One account, all your devices",
                 loginTitle: "Log in to Woker",
-                loginSub: "Use your Google account, or an email and password.",
                 loginPh: "ABC-1234",
                 codeHint: "3 letters and 4 numbers",
                 loginRemember: "Remember me on this device",
@@ -1721,54 +1744,44 @@
                 navNew: "New",
                 accountTitle: "Account",
                 accountName: "Name",
-                accountCode: "Access code",
                 switchAccount: "Switch account",
-                accountNameHint: "The new name is used on new entries and Excel files. Earlier entries keep their name.",
+                accountNameHint: "Earlier entries keep the old name.",
                 nameSaved: "Name saved",
                 closeForm: "Close",
                 formTitle: "New entry",
                 fClient: "Client",
-                fClientPh: "e.g. PT Atlas",
                 fProject: "Project",
-                fProjectOpt: "optional",
-                fProjectPh: "e.g. BANI Arbitration",
+                fProjectOpt: "Optional",
                 fDate: "Date",
-                fStart: "Start time",
-                fEnd: "End time",
-                fEndHint: "Can be added later",
+                fStart: "Start",
+                fEnd: "End",
                 fAssoc: "Team",
                 fAssocPh: "e.g. Alice, Bob",
                 fJob: "Job title",
-                fJobPh: "e.g. Legal Memorandum",
-                fTask: "Task description",
-                fTaskPh: "Describe the work",
+                fTask: "Description",
                 btnSave: "Save",
                 btnSaving: "Saving…",
-                kbdSave: "to save",
-                listTitle: "Work history",
-                ongoingTitle: "Ongoing work",
+                listTitle: "History",
+                ongoingTitle: "Ongoing",
                 itemCount: "entries",
                 itemCountOne: "entry",
                 emptyData: "No entries yet",
-                emptyDataSub: "Work records for {month} {year} will appear here.",
-                emptyReport: "Empty report",
-                emptyReportSub: "Add work records in the Work tab to view this month's report.",
+                emptyReport: "No entries yet",
                 totalHours: "Total hours",
                 activities: "Activities",
                 clients: "Clients",
                 running: "Running",
                 byClient: "Hours by client",
-                moreClients: "{count} more clients in the table",
-                exportBtn: "Download Excel",
+                moreClients: "+{count} more",
+                exportBtn: "Download",
                 exportEmpty: "No data to download",
-                exportSuccess: "Timesheet downloaded",
+                exportSuccess: "Downloaded",
                 thDate: "Date",
                 thClient: "Client",
                 thJob: "Job title",
-                thTask: "Task description",
+                thTask: "Description",
                 thAssoc: "Team",
-                thTime: "Time and hours",
-                endReport: "End of report",
+                thTime: "Time",
                 syncErr: "Connection error",
                 syncBusy: "Syncing…",
                 syncOk: "Synced",
@@ -1778,16 +1791,15 @@
                 toastFinishedAll: "{count} tasks finished",
                 fTrackTime: "Track time",
                 badgeNoTime: "No time",
-                badgeRun: "Running since {time}",
+                badgeRun: "Since {time}",
                 badgeTime: "{start} – {end} · {hours}h",
                 since: "Since {time}",
-                toastSaved: "Activity saved",
-                toastUpdated: "Activity updated",
+                toastSaved: "Saved",
+                toastUpdated: "Updated",
                 toastFinished: "Task finished",
-                toastDeleted: "Record deleted",
+                toastDeleted: "Deleted",
                 modalFinish: "Finish task",
                 modalEdit: "Edit entry",
-                modalHint: "Check the date and times before saving.",
                 modalCancel: "Cancel",
                 modalConfirm: "Confirm",
                 modalDeleteTxt: "Permanently delete this work record?",
@@ -1802,17 +1814,20 @@
                 rangeYear: "All of {year}",
                 rangeAll: "Every month",
                 byClientCount: "Entries by client",
-                moreClientsOne: "1 more client in the table",
-                gapsTitle: "Days to complete",
-                gapsCount: "{count} days",
-                gapsCountOne: "1 day",
-                gapsEmpty: "No entries",
+                gapsTitle: "Incomplete days",
+                addTeam: "Add team",
+                overlapMark: "Overlap",
+                overlapHint: "Some time on this day is recorded twice. Hours are not changed.",
+                avgDay: "Average per day",
+                vsPrev: "vs {period}",
+                accountEmail: "Email",
+                accountId: "Account ID",
                 gapsIgnore: "Ignore",
                 gapsIgnored: "Day ignored",
                 gapsFill: "Fill in {date}",
-                gapsAll: "Show all {count} days",
-                gapsRestore: "Show ignored days again ({count})",
-                renameTitle: "Rename or merge clients",
+                gapsAll: "Show all",
+                gapsRestore: "Show ignored",
+                renameTitle: "Rename client",
                 renameFrom: "Client",
                 renameTo: "New name",
                 renameBtn: "Rename",
@@ -1832,7 +1847,7 @@
                 errIncomplete: "Please complete Date, Start time, and End time.",
                 btnImport: "Import Excel",
                 importTitle: "Import from Excel",
-                importSub: "{count} entries detected from “{file}”. Review, edit, or untick before saving.",
+                importSub: "{count} entries from “{file}”",
                 importNone: "No recognizable timesheet table found in this file. Make sure it has Date, Client, and Job/Task columns.",
                 importReadErr: "Failed to read the Excel file.",
                 importConfirm: "Import {count} entries",
@@ -1842,8 +1857,8 @@
                 importDup: "Possible duplicate",
                 importInclude: "Include in import",
                 importInvalid: "Entries marked red are incomplete (Client, Date, and Job/Task are required). Fix or untick them.",
-                assocPh: "Search team",
-                migrateLink: "Bring over entries from an old code",
+                assocPh: "Search",
+                migrateLink: "Move from an old code",
                 migrateTitle: "Bring over entries from an old code",
                 migrateSub: "Enter the unique code you used before. All its entries will be copied to this account. You only need to do this once.",
                 migrateBtn: "Bring over",
@@ -1910,7 +1925,6 @@
                 offlineNote: "Offline. Entries are saved on this device and sync when you are back online.",
                 thisWeek: "This week",
                 lastWeek: "Last week",
-                ofTarget: "of {target}h target",
                 prevWeek: "Previous week",
                 nextWeek: "Next week",
                 appearance: "Appearance",
@@ -1945,20 +1959,19 @@
                 errTooMany: "Too many attempts. Wait a moment and try again.",
                 errAuth: "Couldn't log in. Try again.",
                 errPopup: "The Google sign-in window was blocked. Allow pop-ups for this site, then try again.",
-                dedupeLink: "Remove duplicate entries",
+                dedupeLink: "Remove duplicates",
                 dedupeTitle: "Remove duplicate entries",
-                dedupeSub: "These pairs share a date and client, and the same times or description. Untick any entry you want to keep.",
+                dedupeSub: "Untick any entry you want to keep.",
                 dedupeBtn: "Remove {count} entries",
                 dedupeDone: "{count} duplicate entries removed",
                 dedupeNone: "No duplicate entries.",
                 thisMonth: "This month",
                 assocRemove: "Remove “{name}” from the list",
                 assocRemoved: "Removed “{name}” from the list",
-                activityOne: "activity",
                 clientOne: "client",
                 assocAdd: "Add “{name}”",
                 btnStart: "Start timer",
-                searchPh: "Search client, project, job or task",
+                searchPh: "Search",
                 matches: "{count} matches",
                 matchesOne: "1 match",
                 emptySearch: "No entries match “{q}”.",
@@ -1967,11 +1980,10 @@
                 finishedToast: "Finished · {hours}h",
                 settings: "Settings",
                 setTarget: "Daily target (hours)",
-                setRounding: "Round hours up to",
-                roundNone: "No rounding",
-                round01: "0.1h (6 minutes)",
-                round025: "0.25h (15 minutes)",
-                setNote: "Rounding applies to totals, the report and the Excel export. Recorded times stay unchanged.",
+                setRounding: "Round totals up to",
+                roundNone: "Off",
+                round01: "6 minutes",
+                round025: "15 minutes",
                 shortcuts: "Keyboard shortcuts",
                 scNew: "New entry",
                 scSearch: "Search history",
@@ -2049,6 +2061,9 @@
             authResolved: false,
             isLoggedIn: false,
             accessKey: '',
+            dayOpen: {},     // days folded or opened by hand, by date
+            clientOpen: {},  // same for the clients in the report
+            entryOpen: {},   // phones: entries showing their full text
             userName: '',
             authMode: 'login',
             lang: localStorage.getItem('woker_lang') || 'en',
@@ -2484,6 +2499,9 @@
             state.activeTab = 'input';
             state.query = '';
             state.reportClient = '';
+            state.dayOpen = {};
+            state.clientOpen = {};
+            state.entryOpen = {};
         };
 
         var profileRef = function() {
@@ -3160,7 +3178,6 @@
                 '        <div class="auth-preview-total"><span>' + t('previewTotal') + '</span><strong>142.5h</strong></div>' +
                 '      </div>' +
                 '    </div>' +
-                '    <p class="auth-foot">' + t('loginFoot') + '</p>' +
                 '  </aside>' +
                 '  <div class="auth-form-wrap">' +
                 '    <div class="auth-top-bar">' +
@@ -3169,7 +3186,6 @@
                 '    <div class="auth-body">' +
                 '      <div class="mobile-brand">' + brandHTML() + '</div>' +
                 '      <h2 class="auth-title">' + (creating ? t('createTitle') : t('loginTitle')) + '</h2>' +
-                '      <p class="auth-sub">' + t('loginSub') + '</p>' +
                 '      <div class="sso-buttons">' +
                 '        <button type="button" class="btn btn-ghost btn-block btn-sso" id="sso-google">' + GOOGLE_SVG + t('ssoGoogle') + '</button>' +
                 '      </div>' +
@@ -3628,17 +3644,17 @@
                 '            <div class="field-row">' +
                 '              <div class="field">' +
                 '                <label class="label" for="f-client">' + t('fClient') + '</label>' +
-                                 comboHTML('f-client', t('fClientPh')) +
+                                 comboHTML('f-client', '') +
                 '              </div>' +
                 '              <div class="field">' +
-                '                <label class="label" for="f-project">' + t('fProject') + ' <span class="label-opt">' + t('fProjectOpt') + '</span></label>' +
-                                 comboHTML('f-project', t('fProjectPh')) +
+                '                <label class="label" for="f-project">' + t('fProject') + '</label>' +
+                                 comboHTML('f-project', t('fProjectOpt')) +
                 '              </div>' +
                 '            </div>' +
                 '            <div class="field-row">' +
                 '              <div class="field">' +
                 '                <label class="label" for="f-job">' + t('fJob') + '</label>' +
-                                 comboHTML('f-job', t('fJobPh')) +
+                                 comboHTML('f-job', '') +
                 '              </div>' +
                 '              <div class="field">' +
                 '                <label class="label" for="f-date">' + t('fDate') + '</label>' +
@@ -3657,23 +3673,22 @@
                 '              <div class="field">' +
                 '                <label class="label" for="f-end">' + t('fEnd') + '</label>' +
                 '                <input id="f-end" type="time">' +
-                '                <p class="hint-optional">' + t('fEndHint') + '</p>' +
                 '              </div>' +
                 '            </div>' +
-                '            <div class="field">' +
+                '            <button type="button" class="add-team" id="add-team"><i data-lucide="user-plus"></i>' + t('addTeam') + '</button>' +
+                '            <div class="field" id="team-field" hidden>' +
                 '              <label class="label" for="f-assoc">' + t('fAssoc') + '</label>' +
                                pickerHTML('f-assoc') +
                 '            </div>' +
                 '            <div class="field field-task">' +
                 '              <label class="label" for="f-task">' + t('fTask') + '</label>' +
-                '              <textarea id="f-task" required placeholder="' + t('fTaskPh') + '"></textarea>' +
+                '              <textarea id="f-task" rows="2" required></textarea>' +
                 '            </div>' +
                 '            <div class="btn-row">' +
                 '              <button type="submit" id="submit-btn" class="btn btn-primary">' + t('btnStart') + '</button>' +
                 '            </div>' +
                 '            <div class="form-foot">' +
                 '              <p id="form-status" class="form-status"></p>' +
-                '              <span class="kbd-hint"><kbd>' + modKey + '</kbd><kbd>Enter</kbd>' + t('kbdSave') + '</span>' +
                 '            </div>' +
                 '          </form>' +
                 '          <input type="file" id="import-file" accept=".xlsx,.xls,.csv" hidden>' +
@@ -3698,7 +3713,7 @@
                 '          <div class="list-head">' +
                 '            <h3 class="list-title">' + t('listTitle') + '</h3>' +
                 '            <div class="list-actions">' +
-                '              <span class="count-badge" id="entry-count">0 ' + t('itemCount') + '</span>' +
+                '              <span class="count-badge" id="entry-count"></span>' +
                 '            </div>' +
                 '          </div>' +
                 '          <div class="search-box">' +
@@ -3725,7 +3740,6 @@
                 '    <button type="button" class="bnav-btn" id="bnav-settings"><i data-lucide="settings-2"></i><span>' + t('navSetting') + '</span></button>' +
                 '    <button type="button" class="bnav-btn" id="bnav-account"><i data-lucide="circle-user-round"></i><span>' + t('navAccount') + '</span></button>' +
                 '  </nav>' +
-                '  <footer class="app-footer">Woker · ' + t('appTag') + '</footer>' +
                 '</div>';
 
             bindAppEvents();
@@ -3742,6 +3756,23 @@
         };
 
         /* ---------- Unsaved entry: kept on this device until it is saved, so a reload or a language switch does not lose it ---------- */
+        // The team field opens on request, or when it holds a name; the description is as tall as its text
+        var fitForm = function() {
+            var task = $('#f-task');
+            if (!task) return;
+            if (pickers['f-assoc']) showTeam(!!pickers['f-assoc'].get());
+            fitTask();
+        };
+        var showTeam = function(on) {
+            $('#team-field').hidden = !on;
+            $('#add-team').hidden = on;
+        };
+        var fitTask = function() {
+            var task = $('#f-task');
+            task.style.height = 'auto';
+            if (task.scrollHeight) task.style.height = (task.scrollHeight + 2) + 'px';
+        };
+
         var draftKey = function() { return 'woker_draft_' + (state.user ? state.user.uid : ''); };
         var draftTimer = null, draftSeq = 0;
         var readDraft = function() {
@@ -3787,6 +3818,7 @@
             state.dateTouched = !!d.dateTouched;
             state.startTouched = !!d.startTouched;
             updateSubmitLabel();
+            fitForm();
         };
         var restoreDraft = async function() {
             if (state.draft) { applyDraft(state.draft); return; }
@@ -3883,6 +3915,8 @@
             $('#f-start').addEventListener('input', function () { state.startTouched = true; });
             $('#f-date').addEventListener('input', function () { state.dateTouched = true; updateSubmitLabel(); });
             pickers['f-assoc'] = mountPicker($('[data-picker="f-assoc"]'), '');
+            $('#add-team').addEventListener('click', function () { showTeam(true); $('#f-assoc').focus(); });
+            $('#f-task').addEventListener('input', fitTask);
             $('#f-client').required = true;
             $('#f-job').required = true;
             mountCombo($('[data-combo="f-client"]'), 'client');
@@ -3941,7 +3975,20 @@
                     if (entryEdit) openEditModal(entryEdit);
                     return;
                 }
-                if (delBtn) handleDelete(delBtn.dataset.id);
+                if (delBtn) { handleDelete(delBtn.dataset.id); return; }
+                var dayBtn = e.target.closest('.day-head');
+                if (dayBtn) {
+                    var open = dayBtn.getAttribute('aria-expanded') !== 'true';
+                    state.dayOpen[dayBtn.dataset.day] = open;
+                    dayBtn.setAttribute('aria-expanded', open);
+                    dayBtn.nextElementSibling.hidden = !open;
+                    return;
+                }
+                // Phones show one line of the description; a tap shows all of it
+                var card = e.target.closest('.entry-card');
+                if (card && isPhone() && !String(window.getSelection ? window.getSelection() : '')) {
+                    state.entryOpen[card.dataset.entry] = card.classList.toggle('is-open');
+                }
             };
             $('#entry-list').addEventListener('click', onListClick);
             $('#ongoing-list').addEventListener('click', onListClick);
@@ -3959,6 +4006,15 @@
                 }
                 if (e.target.closest('[data-gap-all]')) { state.gapsOpen = true; renderReport(); return; }
                 if (e.target.closest('[data-gap-restore]')) { setDaysOff(getGaps().ignored, false); return; }
+                var clientRow = e.target.closest('.client-row');
+                if (clientRow) {
+                    var foldBtn = clientRow.querySelector('.client-fold');
+                    var show = foldBtn.getAttribute('aria-expanded') !== 'true';
+                    state.clientOpen[foldBtn.dataset.client] = show;
+                    foldBtn.setAttribute('aria-expanded', show);
+                    for (var tr = clientRow.nextElementSibling; tr && !tr.classList.contains('client-row'); tr = tr.nextElementSibling) tr.hidden = !show;
+                    return;
+                }
                 var row = e.target.closest('[data-edit]');
                 if (row && !String(window.getSelection ? window.getSelection() : '')) {
                     var entryRow = state.entries.find(function (x) { return x.id === row.dataset.edit; });
@@ -4024,7 +4080,10 @@
         // Leaving phone width closes the sheet so the desktop layout stays as it was
         if (window.matchMedia) {
             var phoneMq = window.matchMedia('(max-width: 767px)');
-            var onPhoneChange = function () { if (!phoneMq.matches) closeEntrySheet(); };
+            var onPhoneChange = function () {
+                if (!phoneMq.matches) closeEntrySheet();
+                if ($('#entry-form')) { renderEntryList(); renderReport(); fitTask(); }
+            };
             if (phoneMq.addEventListener) phoneMq.addEventListener('change', onPhoneChange); else if (phoneMq.addListener) phoneMq.addListener(onPhoneChange);
         }
         document.addEventListener('keydown', function (e) {
@@ -4039,7 +4098,7 @@
                 '<h4 class="modal-title">' + t('accountTitle') + '</h4>' +
                 '<dl class="account-list">' +
                 '  <div><dt><label for="acc-name">' + t('accountName') + '</label></dt><dd><input id="acc-name" class="account-input" type="text" autocomplete="name" enterkeyhint="done" maxlength="60" value="' + esc(state.userName || '') + '" placeholder="' + esc(t('namePh')) + '"></dd></div>' +
-                '  <div><dt>' + t('accountCode') + '</dt><dd class="mono">' + esc(state.accessKey || '-') + '</dd></div>' +
+                '  <div><dt>' + t(state.accessKey.indexOf('@') > 0 ? 'accountEmail' : 'accountId') + '</dt><dd class="mono">' + esc(state.accessKey || '-') + '</dd></div>' +
                 '</dl>' +
                 '<p class="modal-hint account-hint">' + t('accountNameHint') + '</p>' +
                 '<div class="account-actions">' +
@@ -4142,16 +4201,16 @@
 
             var pendingHTML = entry._pending ? '<span class="entry-meta is-pending" title="' + t('notSynced') + '"><i data-lucide="cloud-off"></i>' + t('notSynced') + '</span>' : '';
             return (
-                '<article class="entry-card' + (running ? ' is-running' : '') + '">' +
+                '<article class="entry-card' + (running ? ' is-running' : '') + (state.entryOpen[entry.id] ? ' is-open' : '') + '" data-entry="' + esc(entry.id) + '">' +
                 '  <div class="entry-left">' + figureHTML + '</div>' +
                 '  <div class="entry-body">' +
                 '    <div class="entry-top">' +
                 '      <span class="entry-client" title="' + esc(entry.client) + '">' + esc(entry.client) + (entry.project ? '<span class="entry-project"> · ' + esc(entry.project) + '</span>' : '') + '</span>' +
-                       metaHTML + pendingHTML +
+                       metaHTML +
+                       (hasAssoc ? '<span class="entry-team"><i data-lucide="users"></i><span>' + esc(entry.associates) + '</span></span>' : '') + pendingHTML +
                 '    </div>' +
                      (entry.jobTitle ? '<p class="entry-job">' + esc(entry.jobTitle) + '</p>' : '') +
                 '    <p class="entry-task">' + esc(entry.task) + '</p>' +
-                     (hasAssoc ? '<p class="entry-assoc"><i data-lucide="users"></i>' + esc(entry.associates) + '</p>' : '') +
                      (running ? '<div class="entry-running-row"><button type="button" class="btn btn-ghost btn-sm" data-action="finish" data-id="' + esc(entry.id) + '"><i data-lucide="square"></i>' + t('btnFinish') + '</button></div>' : '') +
                 '  </div>' +
                 '  <button type="button" class="icon-btn row-more" data-action="more" data-id="' + esc(entry.id) + '" aria-label="' + t('moreActions') + '"><i data-lucide="ellipsis"></i></button>' +
@@ -4170,7 +4229,18 @@
             );
         };
 
-        var dayHeadHTML = function(date, items) {
+        // True when two finished entries share some time. An end before the start runs past midnight.
+        var hasOverlap = function(items) {
+            var mins = function (v) { var p = String(v).split(':'); return p[0] * 60 + +p[1]; };
+            var spans = items.filter(function (e) { return e.startTime && e.endTime && !e.noTime; }).map(function (e) {
+                var a = mins(e.startTime), b = mins(e.endTime);
+                return [a, b < a ? b + 1440 : b];
+            }).filter(function (x) { return x[1] > x[0]; }).sort(function (x, y) { return x[0] - y[0]; });
+            var end = -1;
+            return spans.some(function (x) { var hit = x[0] < end; end = Math.max(end, x[1]); return hit; });
+        };
+
+        var dayHeadHTML = function(date, items, open, overlap) {
             var d = new Date(date + 'T00:00:00');
             var locale = state.lang === 'id' ? 'id-ID' : 'en-US';
             var opts = { weekday: 'long', day: 'numeric', month: 'short' };
@@ -4178,11 +4248,13 @@
             var label = isNaN(d) ? '?' : d.toLocaleDateString(locale, opts);
             var total = getTotalHours(items);
             var pct = Math.min(100, (total / settings.target) * 100);
-            return '<div class="day-head">' +
-                '<span class="day-name">' + esc(label) + '</span>' +
+            return '<button type="button" class="day-head" data-day="' + esc(date) + '" aria-expanded="' + open + '">' +
+                '<span class="day-label"><span class="day-name">' + esc(label) + '</span>' +
+                (overlap ? '<span class="day-overlap" title="' + t('overlapHint') + '">' + t('overlapMark') + '</span>' : '') + '</span>' +
                 '<span class="day-total"><span class="day-meter" title="' + fmtH(total) + ' / ' + settings.target + 'h"><span style="width:' + pct.toFixed(1) + '%"' + (total >= settings.target ? ' class="is-met"' : '') + '></span></span>' +
-                '<span class="mono">' + fmtH(total) + 'h<span class="day-target"> / ' + settings.target + 'h</span></span></span>' +
-                '</div>';
+                '<span class="mono">' + fmtH(total) + 'h</span></span>' +
+                '<span class="fold-icon"><i data-lucide="chevron-down"></i></span>' +
+                '</button>';
         };
 
         // Keep running timers current without re-rendering the list
@@ -4192,6 +4264,7 @@
             });
         }, 30000);
 
+        var DAYS_OPEN = 3;
         var renderEntryList = function() {
             var listEl = $('#entry-list');
             if (!listEl) return;
@@ -4203,7 +4276,7 @@
                     return [e.client, e.project, e.jobTitle, e.task, e.associates].join(' ').toLowerCase().indexOf(q) >= 0;
                   }).sort(function (a, b) { return new Date(b.date) - new Date(a.date); })
                 : getFilteredEntries()).filter(function (e) { return !isRun(e); });
-            $('#entry-count').textContent = q ? (filtered.length === 1 ? t('matchesOne') : t('matches', { count: filtered.length })) : filtered.length + ' ' + t(filtered.length === 1 ? 'itemCountOne' : 'itemCount');
+            $('#entry-count').textContent = q ? (filtered.length === 1 ? t('matchesOne') : t('matches', { count: filtered.length })) : String(filtered.length || '');
 
             var running = state.hasLoadedOnce ? getRunningEntries().sort(function (a, b) {
                 return (b.date + ' ' + (b.startTime || '')).localeCompare(a.date + ' ' + (a.startTime || ''));
@@ -4211,7 +4284,7 @@
             var ongoingEl = $('#ongoing');
             if (ongoingEl) {
                 ongoingEl.hidden = running.length === 0;
-                $('#ongoing-count').textContent = running.length + ' ' + t(running.length === 1 ? 'itemCountOne' : 'itemCount');
+                $('#ongoing-count').textContent = running.length > 1 ? running.length : '';
                 $('#ongoing-list').innerHTML = running.map(function (e) { return entryCardHTML(e, true); }).join('');
             }
             var finishAllBtn = $('#finish-all-btn');
@@ -4241,7 +4314,6 @@
                     '<div class="empty-state">' +
                     '  <i data-lucide="inbox"></i>' +
                     '  <p class="empty-title">' + t('emptyData') + '</p>' +
-                    '  <p class="empty-sub">' + t('emptyDataSub', { month: i18n[state.lang].months[state.currentMonth], year: state.currentYear }) + '</p>' +
                        (state.entries.length === 0 ? '  <button type="button" class="btn btn-ghost btn-sm empty-action" data-action="import"><i data-lucide="file-up"></i>' + t('btnImport') + '</button>' +
                           '  <button type="button" class="btn btn-ghost btn-sm empty-action" data-action="migrate"><i data-lucide="folder-input"></i>' + t('migrateLink') + '</button>' : '') +
                     '</div>';
@@ -4256,12 +4328,16 @@
                 days[e.date].push(e);
             });
             order.sort(function (a, b) { return b.localeCompare(a); });
-            listEl.innerHTML = order.map(function (date) {
+            // Phones start with the latest days open and the older ones folded; a search shows every match
+            var phone = isPhone();
+            listEl.innerHTML = order.map(function (date, i) {
                 var items = days[date].sort(function (a, b) {
                     var ra = !a.endTime && !a.noTime ? 1 : 0, rb = !b.endTime && !b.noTime ? 1 : 0;
                     return rb - ra || String(b.startTime || '').localeCompare(String(a.startTime || ''));
                 });
-                return dayHeadHTML(date, items) + items.map(entryCardHTML).join('');
+                var open = q ? true : date in state.dayOpen ? state.dayOpen[date] : !phone || i < DAYS_OPEN;
+                return '<section class="day-group">' + dayHeadHTML(date, items, open, !q && hasOverlap(items)) +
+                    '<div class="day-items"' + (open ? '' : ' hidden') + '>' + items.map(function (e) { return entryCardHTML(e); }).join('') + '</div></section>';
             }).join('');
             refreshIcons();
         };
@@ -4298,7 +4374,7 @@
             return '<section class="card week-card" aria-label="' + esc(label) + '">' +
                 '<div class="week-head">' +
                 '  <div><p class="summary-label">' + esc(label) + '</p>' +
-                '    <p class="week-total"><span class="mono">' + fmtH(total) + 'h</span> ' + t('ofTarget', { target: weekTarget }) + '</p></div>' +
+                '    <p class="week-total"><span class="mono">' + fmtH(total) + 'h</span> / ' + weekTarget + 'h</p></div>' +
                 '  <div class="week-nav">' +
                 '    <button type="button" class="month-btn" data-week="-1" aria-label="' + t('prevWeek') + '"><i data-lucide="chevron-left"></i></button>' +
                 '    <button type="button" class="month-btn" data-week="1" aria-label="' + t('nextWeek') + '"' + (off >= 0 ? ' disabled' : '') + '><i data-lucide="chevron-right"></i></button>' +
@@ -4364,12 +4440,12 @@
             var shown = state.gapsOpen ? days : days.slice(0, GAPS_SHOWN);
             return '<section class="card gaps-card" aria-labelledby="gaps-title">' +
                 '<div class="gaps-head"><p class="summary-label" id="gaps-title">' + t('gapsTitle') + '</p>' +
-                '<span class="count-badge">' + (days.length === 1 ? t('gapsCountOne') : t('gapsCount', { count: days.length })) + '</span></div>' +
+                '<span class="count-badge">' + (days.length || '') + '</span></div>' +
                 (days.length ? '<ul class="gaps-list">' + shown.map(function (g) {
                     var label = esc(g.date.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' }));
                     return '<li><button type="button" class="gap-fill" data-gap="' + g.key + '" aria-label="' + t('gapsFill', { date: label }) + '"><i data-lucide="plus"></i><span class="gap-day">' + label + '</span>' +
-                        '<span class="gap-state">' + (g.empty ? t('gapsEmpty') : '<span class="mono">' + fmtH(g.hours) + 'h / ' + settings.target + 'h</span>') + '</span></button>' +
-                        '<button type="button" class="btn-link small gap-ignore" data-gap-ignore="' + g.key + '" aria-label="' + t('gapsIgnore') + ' ' + label + '">' + t('gapsIgnore') + '</button></li>';
+                        '<span class="gap-state">' + '<span class="mono">' + fmtH(g.hours) + 'h</span>' + '</span></button>' +
+                        '<button type="button" class="icon-btn gap-ignore" data-gap-ignore="' + g.key + '" aria-label="' + t('gapsIgnore') + ' ' + label + '" title="' + t('gapsIgnore') + '"><i data-lucide="x"></i></button></li>';
                 }).join('') + '</ul>' : '') +
                 (days.length > shown.length || gaps.ignored.length ? '<div class="gaps-foot">' +
                     (days.length > shown.length ? '<button type="button" class="btn-link small" data-gap-all>' + t('gapsAll', { count: days.length }) + '</button>' : '') +
@@ -4401,7 +4477,6 @@
                 : monthEntries;
             var total = getTotalHours(filtered);
             var clientCount = new Set(filtered.map(function (e) { return e.client; })).size;
-            var runningCount = filtered.filter(function (e) { return !e.endTime && !e.noTime; }).length;
             var clientSelect =
                 '<select id="report-client" class="select-sm" aria-label="' + t('clients') + '">' +
                 '<option value="">' + t('allClients') + '</option>' +
@@ -4425,18 +4500,39 @@
                 }).join('') + '</select>';
 
             var metaParts = [
-                i18n[state.lang].months[state.currentMonth] + ' ' + state.currentYear,
-                filtered.length + ' ' + (filtered.length === 1 ? t('activityOne') : t('activities').toLowerCase()),
+                filtered.length + ' ' + t(filtered.length === 1 ? 'itemCountOne' : 'itemCount'),
                 clientCount + ' ' + (clientCount === 1 ? t('clientOne') : t('clients').toLowerCase())
             ];
-            if (runningCount > 0) metaParts.push('<span class="is-live">' + runningCount + ' ' + t('running').toLowerCase() + '</span>');
+
+            // Average over the days that have hours, and the change from the month before.
+            // While the month is still running, only the same days of the month before count.
+            var stats = '';
+            var dayCount = new Set(filtered.filter(function (e) { return e.hours > 0; }).map(function (e) { return e.date; })).size;
+            var prev = new Date(state.currentYear, state.currentMonth - 1, 1), now = new Date();
+            var prevKey = isoDate(prev).slice(0, 7);
+            var prevLast = new Date(state.currentYear, state.currentMonth, 0).getDate();
+            var running = state.currentMonth === now.getMonth() && state.currentYear === now.getFullYear();
+            var upTo = running && now.getDate() < prevLast ? now.getDate() : 0;
+            var prevTotal = getTotalHours(allEntries().filter(function (e) {
+                return String(e.date).slice(0, 7) === prevKey && (!upTo || +e.date.slice(8, 10) <= upTo) && (!state.reportClient || e.client === state.reportClient);
+            }));
+            if (total > 0) {
+                var prevName = i18n[state.lang].months[prev.getMonth()];
+                var period = !upTo ? prevName : upTo === 1 ? (state.lang === 'id' ? '1 ' + prevName : prevName + ' 1')
+                    : state.lang === 'id' ? '1 sampai ' + upTo + ' ' + prevName : prevName + ' 1 to ' + upTo;
+                var diff = Math.round((total - prevTotal) * 100) / 100;
+                stats = '<dl class="summary-stats">' +
+                    '<div><dt>' + t('avgDay') + '</dt><dd><span class="mono">' + (Math.round(total / dayCount * 100) / 100) + 'h</span></dd></div>' +
+                    (prevTotal > 0 ? '<div><dt>' + t('vsPrev', { period: period }) + '</dt><dd><span class="mono">' + (diff > 0 ? '+' : diff < 0 ? '\u2212' : '') + fmtH(Math.abs(diff)) + 'h</span></dd></div>' : '') +
+                    '</dl>';
+            }
 
             hero.innerHTML =
                 '<div class="report-summary">' +
                 '  <div class="card summary-total">' +
                 '    <div class="summary-head"><p class="summary-label">' + t('totalHours') + '</p>' + clientSelect + '</div>' +
                 '    <div class="summary-figure">' + fmtH(total) + '<span>h</span></div>' +
-                '    <p class="summary-meta">' + metaParts.join(' · ') + '</p>' +
+                '    <p class="summary-meta">' + metaParts.join(' · ') + '</p>' + stats +
                 '    <div class="summary-actions">' + rangeSelect + '<button type="button" id="export-btn" class="btn btn-primary"' + (canExport ? '' : ' disabled') + '>' +
                 '      <i data-lucide="download"></i>' + t('exportBtn') +
                 '    </button>' +
@@ -4453,7 +4549,7 @@
                                '<div class="client-bar-track"><div class="client-bar-fill" style="width:' + Math.max(2, (sizeOf(g) / maxSize) * 100).toFixed(1) + '%"></div></div></li>';
                        }).join('') +
                 '    </ol>' +
-                     (groups.length > topGroups.length ? '<p class="client-bars-more">' + t(groups.length - topGroups.length === 1 ? 'moreClientsOne' : 'moreClients', { count: groups.length - topGroups.length }) + '</p>' : '') +
+                     (groups.length > topGroups.length ? '<p class="client-bars-more">' + t('moreClients', { count: groups.length - topGroups.length }) + '</p>' : '') +
                 '  </div>' : '') +
                 '</div>';
 
@@ -4464,21 +4560,25 @@
                     '<div class="report-empty"><div class="empty-state">' +
                     '  <i data-lucide="file-spreadsheet"></i>' +
                     '  <p class="empty-title">' + t('emptyReport') + '</p>' +
-                    '  <p class="empty-sub">' + t('emptyReportSub') + '</p>' +
                     '</div></div>';
                 refreshIcons();
                 return;
             }
 
-            var rows = '';
-            getGroupedEntries(filtered).forEach(function (group) {
+            var rows = '', phone = isPhone();
+            // Largest client first, in the same order as the bars
+            var tableGroups = getGroupedEntries(filtered).sort(function (x, y) {
+                return getTotalHours(y[1]) - getTotalHours(x[1]) || y[1].length - x[1].length;
+            });
+            tableGroups.forEach(function (group) {
                 var clientName = group[0];
                 var clientTasks = group[1];
                 var clientTotal = getTotalHours(clientTasks);
+                var open = clientName in state.clientOpen ? state.clientOpen[clientName] : !phone || tableGroups.length === 1;
 
                 rows +=
                     '<tr class="client-row">' +
-                    '  <td colspan="5" class="client-name">' + esc(clientName) + '</td>' +
+                    '  <td colspan="5" class="client-name"><button type="button" class="client-fold" data-client="' + esc(clientName) + '" aria-expanded="' + open + '"><span class="fold-icon"><i data-lucide="chevron-down"></i></span><span>' + esc(clientName) + ' <small aria-label="' + clientTasks.length + ' ' + t(clientTasks.length === 1 ? 'itemCountOne' : 'itemCount') + '">' + clientTasks.length + '</small></span></button></td>' +
                     '  <td class="num client-total">' + fmtH(clientTotal) + 'h</td>' +
                     '</tr>';
 
@@ -4499,12 +4599,12 @@
                         '    <div class="cell-times">' + (e.endTime ? esc(e.startTime) + ' – ' + esc(e.endTime) : t('since', { time: esc(e.startTime) })) + '</div>';
                     }
                     rows +=
-                        '<tr class="data-row" data-edit="' + esc(e.id) + '">' +
+                        '<tr class="data-row" data-edit="' + esc(e.id) + '"' + (open ? '' : ' hidden') + '>' +
                         '  <td class="cell-date">' + dateLabel + '</td>' +
-                        '  <td class="cell-client">' + (e.project ? esc(e.project) : '<span class="cell-empty">-</span>') + '</td>' +
+                        '  <td class="cell-client">' + (e.project ? esc(e.project) : '<span class="cell-empty"></span>') + '</td>' +
                         '  <td class="cell-job"><button type="button" class="cell-edit" title="' + t('modalEdit') + '" aria-label="' + t('modalEdit') + ': ' + esc(e.jobTitle || e.client) + '">' + (e.jobTitle ? esc(e.jobTitle) : '-') + '</button></td>' +
                         '  <td class="cell-task">' + esc(e.task) + '</td>' +
-                        '  <td class="cell-assoc">' + (e.associates && e.associates !== '-' ? '<i data-lucide="users"></i>' + esc(e.associates) : '<span class="cell-empty">-</span>') + '</td>' +
+                        '  <td class="cell-assoc">' + (e.associates && e.associates !== '-' ? '<i data-lucide="users"></i>' + esc(e.associates) : '<span class="cell-empty"></span>') + '</td>' +
                         '  <td class="num cell-time">' + timeCell + '</td>' +
                         '</tr>';
                 });
@@ -4518,8 +4618,7 @@
                 '    </tr></thead>' +
                 '    <tbody>' + rows + '</tbody>' +
                 '  </table>' +
-                '</div>' +
-                '<div class="report-footer">' + t('endReport') + '</div>';
+                '</div>';
             refreshIcons();
         };
 
@@ -4655,12 +4754,14 @@
             setSubmitting(true);
             var fs = window.FirebaseServices;
             try {
+                state.dayOpen[date] = true;
                 await writeLocal(fs.addDoc(entriesCol(), await sealFields(newEntry)));
                 $('#f-client').value = '';
                 $('#f-project').value = '';
                 $('#f-job').value = '';
                 $('#f-task').value = '';
                 if (pickers['f-assoc']) pickers['f-assoc'].set('');
+                fitForm();
                 $('#f-end').value = '';
                 $('#f-start').value = getCurrentTime();
                 $('#f-date').value = getToday();
@@ -4720,6 +4821,7 @@
             $('#f-job').value = entry.jobTitle || '';
             $('#f-task').value = entry.task || '';
             if (pickers['f-assoc']) pickers['f-assoc'].set(entry.associates);
+            fitForm();
             $('#f-date').value = getToday();
             $('#f-track').checked = true;
             $('#time-fields').hidden = false;
@@ -5072,7 +5174,6 @@
                 '        <option value="0.25"' + (settings.rounding === 0.25 ? ' selected' : '') + '>' + t('round025') + '</option>' +
                 '      </select></div>' +
                 '  </div>' +
-                '  <p class="modal-hint">' + t('setNote') + '</p>' +
                 '</div>' +
                 '<p class="label settings-group">' + t('setEntries') + '</p>' +
                 '<div class="settings-links">' +
@@ -5162,7 +5263,6 @@
                 '    <label class="label" for="fm-end">' + t('fEnd') + '</label>' +
                 '    <input id="fm-end" type="time" value="' + getCurrentTime() + '">' +
                 '  </div>' +
-                '  <p class="modal-hint">' + t('modalHint') + '</p>' +
                 '</div>' +
                 '<div class="modal-actions">' +
                 '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
@@ -5267,8 +5367,8 @@
                        comboHTML('me-client', '', entry.client) +
                 '    </div>' +
                 '    <div class="field">' +
-                '      <label class="label" for="me-project">' + t('fProject') + ' <span class="label-opt">' + t('fProjectOpt') + '</span></label>' +
-                       comboHTML('me-project', '', entry.project || '') +
+                '      <label class="label" for="me-project">' + t('fProject') + '</label>' +
+                       comboHTML('me-project', t('fProjectOpt'), entry.project || '') +
                 '    </div>' +
                 '  </div>' +
                 '  <div class="field-row">' +
@@ -5323,6 +5423,7 @@
                 try {
                     var docRef = entryRef(entry.id);
                     if (project) setHiddenOf('project', project, false);
+                    state.dayOpen[date] = true;
                     await writeLocal(fs.updateDoc(docRef, await sealFields({
                         client: client.toUpperCase(),
                         project: project,
