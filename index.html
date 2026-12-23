@@ -603,7 +603,10 @@
         .entry-top { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--sp-3); row-gap: var(--sp-1); }
         .entry-client { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
         .entry-meta { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 12px; line-height: 16px; color: var(--text-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
-        .entry-meta .lucide { width: 14px; height: 14px; }
+        .entry-meta .lucide { width: 14px; height: 14px; flex-shrink: 0; }
+        .entry-team { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; font-size: 12px; line-height: 16px; color: var(--text-3); }
+        .entry-team span { min-width: 0; overflow-wrap: anywhere; }
+        .entry-team .lucide { width: 14px; height: 14px; flex-shrink: 0; align-self: center; }
         .entry-meta.is-running { color: var(--live); }
 
         .entry-project { font-weight: 500; color: var(--text-2); }
@@ -613,8 +616,6 @@
         @media (max-width: 560px) { .import-spacer { display: none; } }
         .entry-job { overflow-wrap: anywhere; margin: 2px 0 0; font-size: 14px; line-height: 20px; color: var(--text); }
         .entry-task { overflow-wrap: anywhere; margin: 2px 0 0; font-size: 14px; line-height: 22px; color: var(--text-2); }
-        .entry-assoc { margin: var(--sp-2) 0 0; display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--text-3); }
-        .entry-assoc .lucide { width: 14px; height: 14px; }
         .entry-running-row { margin-top: var(--sp-3); }
 
         .entry-actions { display: flex; gap: 2px; align-self: flex-start; }
@@ -816,6 +817,15 @@
             border-bottom: 1px solid var(--line);
             font-size: 13px; line-height: 20px;
         }
+        button.day-head { width: 100%; min-height: 36px; border-width: 0 0 1px; border-radius: 0; font-family: var(--font); color: var(--text); text-align: left; cursor: pointer; }
+        button.day-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; box-shadow: none; }
+        .day-group:last-child .day-head[aria-expanded="false"], .day-group:last-child .entry-card:last-child { border-bottom: none; }
+        .day-group:not(:last-child) .entry-card:last-child { border-bottom: 1px solid var(--line); }
+        .day-label { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--sp-3); }
+        .day-overlap { font-size: 12px; line-height: 16px; color: var(--text-2); }
+        .fold-icon { display: inline-flex; flex-shrink: 0; color: var(--text-3); transition: transform var(--t-fast) var(--ease); }
+        .fold-icon .lucide { width: 16px; height: 16px; }
+        [aria-expanded="false"] > .fold-icon { transform: rotate(-90deg); }
         .day-name { font-weight: 500; color: var(--text); }
         .day-total { display: inline-flex; align-items: center; gap: var(--sp-3); color: var(--text); font-size: 13px; }
         .day-target { color: var(--text-3); }
@@ -1024,9 +1034,7 @@
             .app.is-work #tab-input { flex: 1; min-height: 0; }
             .app.is-work .work-grid { height: 100%; align-items: stretch; }
             .app.is-work .form-col { min-height: 0; overflow-y: auto; }
-            .app.is-work .entry-form { min-height: 100%; padding: var(--sp-5) var(--sp-6); gap: var(--sp-3); }
-            .app.is-work .entry-form .field-task { flex: 1; min-height: 0; }
-            .app.is-work .entry-form .field-task textarea { flex: 1; min-height: 56px; resize: none; }
+            .app.is-work .entry-form { padding: var(--sp-5) var(--sp-6); gap: var(--sp-3); }
             .app.is-work .form-title { line-height: 20px; }
             .app.is-work .app-footer { display: none; }
         }
@@ -1288,6 +1296,25 @@
         .gap-ignore { flex-shrink: 0; min-height: 44px; color: var(--text-2); font-weight: 400; }
         .gaps-foot { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin-top: var(--sp-3); }
 
+        /* ---------- New entry: the description grows with the text, the team opens on request ---------- */
+        .entry-form .field-task textarea { min-height: 66px; max-height: 320px; resize: none; }
+        .add-team { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0; background: none; border: none; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--accent); }
+        .add-team[hidden] { display: none; }
+        .add-team .lucide { width: 16px; height: 16px; }
+        @media (pointer: coarse) { .add-team { min-height: 44px; font-size: 15px; margin: calc(var(--sp-2) * -1) 0; } }
+
+        /* ---------- Report: average and change under the total ---------- */
+        .summary-stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); margin: 0 0 var(--sp-6); padding-top: var(--sp-4); border-top: 1px solid var(--line); }
+        .summary-stats div { display: flex; flex-direction: column; }
+        .summary-stats dt { font-size: 13px; line-height: 16px; color: var(--text-2); }
+        .summary-stats dd { margin: auto 0 0; padding-top: var(--sp-1); font-size: 12px; line-height: 16px; color: var(--text-3); }
+        .summary-stats .mono { display: block; font-size: 20px; line-height: 28px; font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+
+        /* ---------- Report: each client folds ---------- */
+        .client-fold { display: inline-flex; align-items: center; gap: var(--sp-2); max-width: 100%; min-height: 24px; padding: 0; background: none; border: none; font: inherit; color: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+        .client-row { cursor: pointer; }
+        .client-fold small { font-size: 12px; font-weight: 400; color: var(--text-3); white-space: nowrap; }
+
         /* ---------- Recent client and project pairs ---------- */
         .recent { display: flex; gap: var(--sp-2); overflow-x: auto; scrollbar-width: none; flex-shrink: 0; margin: 0 calc(var(--sp-1) * -1); padding: 2px var(--sp-1); }
         .recent[hidden] { display: none; }
@@ -1318,6 +1345,26 @@
             .form-col .entry-form { padding-bottom: 0; }
             .form-col .form-foot:not(:has(.form-status:not(:empty))) { display: none; }
         }
+
+        /* ---------- Phones: short entries and folded lists ---------- */
+        @media (max-width: 767px) {
+            button.day-head { min-height: 44px; }
+            .day-meter { display: none; }
+            .entry-top { column-gap: var(--sp-2); }
+            /* The More button sits over the corner, so the text lines use the full width */
+            .entry-card { position: relative; grid-template-columns: 52px minmax(0, 1fr); }
+            .row-more { position: absolute; top: var(--sp-1); right: var(--sp-1); margin: 0; }
+            .entry-client { flex: 1 1 100%; padding-right: 32px; }
+            .entry-team { flex: 1 1 0; }
+            .entry-card:not(.is-open) .entry-team span, .entry-card:not(.is-open) .entry-job, .entry-card:not(.is-open) .entry-task { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .entry-card.is-open .entry-client { white-space: normal; overflow-wrap: anywhere; }
+            .report-table .client-row { align-items: center; min-height: 52px; padding: var(--sp-1) var(--sp-4); }
+            .report-table .client-row:has([aria-expanded="false"]) { border-bottom-color: var(--line); }
+            .client-fold { min-height: 44px; }
+            .report-table .data-row[hidden] { display: none; }
+            .report-table .data-row .cell-task { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+        }
+        @media (pointer: coarse) { .summary-head .select-sm { height: 44px; } }
 
         /* ---------- Colour cue: day headings stand apart from their entries ---------- */
         /* Day headings in the history: soft navy band */
@@ -1434,7 +1481,6 @@
                 navNew: "Catat",
                 accountTitle: "Akun",
                 accountName: "Nama",
-                accountCode: "Kode akses",
                 switchAccount: "Ganti akun",
                 accountNameHint: "Nama baru dipakai untuk catatan berikutnya dan file Excel. Catatan lama tidak berubah.",
                 nameSaved: "Nama disimpan",
@@ -1517,6 +1563,17 @@
                 byClientCount: "Entri per klien",
                 moreClientsOne: "1 klien lainnya di tabel",
                 gapsTitle: "Hari yang belum lengkap",
+                addTeam: "Tambah tim",
+                overlapMark: "Waktu tumpang tindih",
+                overlapHint: "Ada waktu yang tercatat ganda pada hari ini. Jam tidak diubah.",
+                avgDay: "Rata-rata per hari",
+                avgDaySub: "{count} hari dengan jam",
+                avgDaySubOne: "1 hari dengan jam",
+                vsPrev: "Dibanding {period}",
+                vsPrevSub: "{hours}h saat itu",
+                vsPrevNone: "Belum ada jam saat itu",
+                accountEmail: "Email",
+                accountId: "ID akun",
                 gapsCount: "{count} hari",
                 gapsCountOne: "1 hari",
                 gapsEmpty: "Belum ada catatan",
@@ -1721,7 +1778,6 @@
                 navNew: "New",
                 accountTitle: "Account",
                 accountName: "Name",
-                accountCode: "Access code",
                 switchAccount: "Switch account",
                 accountNameHint: "The new name is used on new entries and Excel files. Earlier entries keep their name.",
                 nameSaved: "Name saved",
@@ -1804,6 +1860,17 @@
                 byClientCount: "Entries by client",
                 moreClientsOne: "1 more client in the table",
                 gapsTitle: "Days to complete",
+                addTeam: "Add team",
+                overlapMark: "Times overlap",
+                overlapHint: "Some time on this day is recorded twice. Hours are not changed.",
+                avgDay: "Average per day",
+                avgDaySub: "{count} days with hours",
+                avgDaySubOne: "1 day with hours",
+                vsPrev: "Compared with {period}",
+                vsPrevSub: "{hours}h then",
+                vsPrevNone: "No hours then",
+                accountEmail: "Email",
+                accountId: "Account ID",
                 gapsCount: "{count} days",
                 gapsCountOne: "1 day",
                 gapsEmpty: "No entries",
@@ -2049,6 +2116,9 @@
             authResolved: false,
             isLoggedIn: false,
             accessKey: '',
+            dayOpen: {},     // days folded or opened by hand, by date
+            clientOpen: {},  // same for the clients in the report
+            entryOpen: {},   // phones: entries showing their full text
             userName: '',
             authMode: 'login',
             lang: localStorage.getItem('woker_lang') || 'en',
@@ -2484,6 +2554,9 @@
             state.activeTab = 'input';
             state.query = '';
             state.reportClient = '';
+            state.dayOpen = {};
+            state.clientOpen = {};
+            state.entryOpen = {};
         };
 
         var profileRef = function() {
@@ -3660,13 +3733,14 @@
                 '                <p class="hint-optional">' + t('fEndHint') + '</p>' +
                 '              </div>' +
                 '            </div>' +
-                '            <div class="field">' +
+                '            <button type="button" class="add-team" id="add-team"><i data-lucide="user-plus"></i>' + t('addTeam') + '</button>' +
+                '            <div class="field" id="team-field" hidden>' +
                 '              <label class="label" for="f-assoc">' + t('fAssoc') + '</label>' +
                                pickerHTML('f-assoc') +
                 '            </div>' +
                 '            <div class="field field-task">' +
                 '              <label class="label" for="f-task">' + t('fTask') + '</label>' +
-                '              <textarea id="f-task" required placeholder="' + t('fTaskPh') + '"></textarea>' +
+                '              <textarea id="f-task" rows="2" required placeholder="' + t('fTaskPh') + '"></textarea>' +
                 '            </div>' +
                 '            <div class="btn-row">' +
                 '              <button type="submit" id="submit-btn" class="btn btn-primary">' + t('btnStart') + '</button>' +
@@ -3742,6 +3816,23 @@
         };
 
         /* ---------- Unsaved entry: kept on this device until it is saved, so a reload or a language switch does not lose it ---------- */
+        // The team field opens on request, or when it holds a name; the description is as tall as its text
+        var fitForm = function() {
+            var task = $('#f-task');
+            if (!task) return;
+            if (pickers['f-assoc']) showTeam(!!pickers['f-assoc'].get());
+            fitTask();
+        };
+        var showTeam = function(on) {
+            $('#team-field').hidden = !on;
+            $('#add-team').hidden = on;
+        };
+        var fitTask = function() {
+            var task = $('#f-task');
+            task.style.height = 'auto';
+            if (task.scrollHeight) task.style.height = (task.scrollHeight + 2) + 'px';
+        };
+
         var draftKey = function() { return 'woker_draft_' + (state.user ? state.user.uid : ''); };
         var draftTimer = null, draftSeq = 0;
         var readDraft = function() {
@@ -3787,6 +3878,7 @@
             state.dateTouched = !!d.dateTouched;
             state.startTouched = !!d.startTouched;
             updateSubmitLabel();
+            fitForm();
         };
         var restoreDraft = async function() {
             if (state.draft) { applyDraft(state.draft); return; }
@@ -3883,6 +3975,8 @@
             $('#f-start').addEventListener('input', function () { state.startTouched = true; });
             $('#f-date').addEventListener('input', function () { state.dateTouched = true; updateSubmitLabel(); });
             pickers['f-assoc'] = mountPicker($('[data-picker="f-assoc"]'), '');
+            $('#add-team').addEventListener('click', function () { showTeam(true); $('#f-assoc').focus(); });
+            $('#f-task').addEventListener('input', fitTask);
             $('#f-client').required = true;
             $('#f-job').required = true;
             mountCombo($('[data-combo="f-client"]'), 'client');
@@ -3941,7 +4035,20 @@
                     if (entryEdit) openEditModal(entryEdit);
                     return;
                 }
-                if (delBtn) handleDelete(delBtn.dataset.id);
+                if (delBtn) { handleDelete(delBtn.dataset.id); return; }
+                var dayBtn = e.target.closest('.day-head');
+                if (dayBtn) {
+                    var open = dayBtn.getAttribute('aria-expanded') !== 'true';
+                    state.dayOpen[dayBtn.dataset.day] = open;
+                    dayBtn.setAttribute('aria-expanded', open);
+                    dayBtn.nextElementSibling.hidden = !open;
+                    return;
+                }
+                // Phones show one line of the description; a tap shows all of it
+                var card = e.target.closest('.entry-card');
+                if (card && isPhone() && !String(window.getSelection ? window.getSelection() : '')) {
+                    state.entryOpen[card.dataset.entry] = card.classList.toggle('is-open');
+                }
             };
             $('#entry-list').addEventListener('click', onListClick);
             $('#ongoing-list').addEventListener('click', onListClick);
@@ -3959,6 +4066,15 @@
                 }
                 if (e.target.closest('[data-gap-all]')) { state.gapsOpen = true; renderReport(); return; }
                 if (e.target.closest('[data-gap-restore]')) { setDaysOff(getGaps().ignored, false); return; }
+                var clientRow = e.target.closest('.client-row');
+                if (clientRow) {
+                    var foldBtn = clientRow.querySelector('.client-fold');
+                    var show = foldBtn.getAttribute('aria-expanded') !== 'true';
+                    state.clientOpen[foldBtn.dataset.client] = show;
+                    foldBtn.setAttribute('aria-expanded', show);
+                    for (var tr = clientRow.nextElementSibling; tr && !tr.classList.contains('client-row'); tr = tr.nextElementSibling) tr.hidden = !show;
+                    return;
+                }
                 var row = e.target.closest('[data-edit]');
                 if (row && !String(window.getSelection ? window.getSelection() : '')) {
                     var entryRow = state.entries.find(function (x) { return x.id === row.dataset.edit; });
@@ -4024,7 +4140,10 @@
         // Leaving phone width closes the sheet so the desktop layout stays as it was
         if (window.matchMedia) {
             var phoneMq = window.matchMedia('(max-width: 767px)');
-            var onPhoneChange = function () { if (!phoneMq.matches) closeEntrySheet(); };
+            var onPhoneChange = function () {
+                if (!phoneMq.matches) closeEntrySheet();
+                if ($('#entry-form')) { renderEntryList(); renderReport(); fitTask(); }
+            };
             if (phoneMq.addEventListener) phoneMq.addEventListener('change', onPhoneChange); else if (phoneMq.addListener) phoneMq.addListener(onPhoneChange);
         }
         document.addEventListener('keydown', function (e) {
@@ -4039,7 +4158,7 @@
                 '<h4 class="modal-title">' + t('accountTitle') + '</h4>' +
                 '<dl class="account-list">' +
                 '  <div><dt><label for="acc-name">' + t('accountName') + '</label></dt><dd><input id="acc-name" class="account-input" type="text" autocomplete="name" enterkeyhint="done" maxlength="60" value="' + esc(state.userName || '') + '" placeholder="' + esc(t('namePh')) + '"></dd></div>' +
-                '  <div><dt>' + t('accountCode') + '</dt><dd class="mono">' + esc(state.accessKey || '-') + '</dd></div>' +
+                '  <div><dt>' + t(state.accessKey.indexOf('@') > 0 ? 'accountEmail' : 'accountId') + '</dt><dd class="mono">' + esc(state.accessKey || '-') + '</dd></div>' +
                 '</dl>' +
                 '<p class="modal-hint account-hint">' + t('accountNameHint') + '</p>' +
                 '<div class="account-actions">' +
@@ -4142,16 +4261,16 @@
 
             var pendingHTML = entry._pending ? '<span class="entry-meta is-pending" title="' + t('notSynced') + '"><i data-lucide="cloud-off"></i>' + t('notSynced') + '</span>' : '';
             return (
-                '<article class="entry-card' + (running ? ' is-running' : '') + '">' +
+                '<article class="entry-card' + (running ? ' is-running' : '') + (state.entryOpen[entry.id] ? ' is-open' : '') + '" data-entry="' + esc(entry.id) + '">' +
                 '  <div class="entry-left">' + figureHTML + '</div>' +
                 '  <div class="entry-body">' +
                 '    <div class="entry-top">' +
                 '      <span class="entry-client" title="' + esc(entry.client) + '">' + esc(entry.client) + (entry.project ? '<span class="entry-project"> · ' + esc(entry.project) + '</span>' : '') + '</span>' +
-                       metaHTML + pendingHTML +
+                       metaHTML +
+                       (hasAssoc ? '<span class="entry-team"><i data-lucide="users"></i><span>' + esc(entry.associates) + '</span></span>' : '') + pendingHTML +
                 '    </div>' +
                      (entry.jobTitle ? '<p class="entry-job">' + esc(entry.jobTitle) + '</p>' : '') +
                 '    <p class="entry-task">' + esc(entry.task) + '</p>' +
-                     (hasAssoc ? '<p class="entry-assoc"><i data-lucide="users"></i>' + esc(entry.associates) + '</p>' : '') +
                      (running ? '<div class="entry-running-row"><button type="button" class="btn btn-ghost btn-sm" data-action="finish" data-id="' + esc(entry.id) + '"><i data-lucide="square"></i>' + t('btnFinish') + '</button></div>' : '') +
                 '  </div>' +
                 '  <button type="button" class="icon-btn row-more" data-action="more" data-id="' + esc(entry.id) + '" aria-label="' + t('moreActions') + '"><i data-lucide="ellipsis"></i></button>' +
@@ -4170,7 +4289,18 @@
             );
         };
 
-        var dayHeadHTML = function(date, items) {
+        // True when two finished entries share some time. An end before the start runs past midnight.
+        var hasOverlap = function(items) {
+            var mins = function (v) { var p = String(v).split(':'); return p[0] * 60 + +p[1]; };
+            var spans = items.filter(function (e) { return e.startTime && e.endTime && !e.noTime; }).map(function (e) {
+                var a = mins(e.startTime), b = mins(e.endTime);
+                return [a, b < a ? b + 1440 : b];
+            }).filter(function (x) { return x[1] > x[0]; }).sort(function (x, y) { return x[0] - y[0]; });
+            var end = -1;
+            return spans.some(function (x) { var hit = x[0] < end; end = Math.max(end, x[1]); return hit; });
+        };
+
+        var dayHeadHTML = function(date, items, open, overlap) {
             var d = new Date(date + 'T00:00:00');
             var locale = state.lang === 'id' ? 'id-ID' : 'en-US';
             var opts = { weekday: 'long', day: 'numeric', month: 'short' };
@@ -4178,11 +4308,13 @@
             var label = isNaN(d) ? '?' : d.toLocaleDateString(locale, opts);
             var total = getTotalHours(items);
             var pct = Math.min(100, (total / settings.target) * 100);
-            return '<div class="day-head">' +
-                '<span class="day-name">' + esc(label) + '</span>' +
+            return '<button type="button" class="day-head" data-day="' + esc(date) + '" aria-expanded="' + open + '">' +
+                '<span class="day-label"><span class="day-name">' + esc(label) + '</span>' +
+                (overlap ? '<span class="day-overlap" title="' + t('overlapHint') + '">' + t('overlapMark') + '</span>' : '') + '</span>' +
                 '<span class="day-total"><span class="day-meter" title="' + fmtH(total) + ' / ' + settings.target + 'h"><span style="width:' + pct.toFixed(1) + '%"' + (total >= settings.target ? ' class="is-met"' : '') + '></span></span>' +
                 '<span class="mono">' + fmtH(total) + 'h<span class="day-target"> / ' + settings.target + 'h</span></span></span>' +
-                '</div>';
+                '<span class="fold-icon"><i data-lucide="chevron-down"></i></span>' +
+                '</button>';
         };
 
         // Keep running timers current without re-rendering the list
@@ -4192,6 +4324,7 @@
             });
         }, 30000);
 
+        var DAYS_OPEN = 3;
         var renderEntryList = function() {
             var listEl = $('#entry-list');
             if (!listEl) return;
@@ -4256,12 +4389,16 @@
                 days[e.date].push(e);
             });
             order.sort(function (a, b) { return b.localeCompare(a); });
-            listEl.innerHTML = order.map(function (date) {
+            // Phones start with the latest days open and the older ones folded; a search shows every match
+            var phone = isPhone();
+            listEl.innerHTML = order.map(function (date, i) {
                 var items = days[date].sort(function (a, b) {
                     var ra = !a.endTime && !a.noTime ? 1 : 0, rb = !b.endTime && !b.noTime ? 1 : 0;
                     return rb - ra || String(b.startTime || '').localeCompare(String(a.startTime || ''));
                 });
-                return dayHeadHTML(date, items) + items.map(entryCardHTML).join('');
+                var open = q ? true : date in state.dayOpen ? state.dayOpen[date] : !phone || i < DAYS_OPEN;
+                return '<section class="day-group">' + dayHeadHTML(date, items, open, !q && hasOverlap(items)) +
+                    '<div class="day-items"' + (open ? '' : ' hidden') + '>' + items.map(function (e) { return entryCardHTML(e); }).join('') + '</div></section>';
             }).join('');
             refreshIcons();
         };
@@ -4431,12 +4568,35 @@
             ];
             if (runningCount > 0) metaParts.push('<span class="is-live">' + runningCount + ' ' + t('running').toLowerCase() + '</span>');
 
+            // Average over the days that have hours, and the change from the month before.
+            // While the month is still running, only the same days of the month before count.
+            var stats = '';
+            var dayCount = new Set(filtered.filter(function (e) { return e.hours > 0; }).map(function (e) { return e.date; })).size;
+            var prev = new Date(state.currentYear, state.currentMonth - 1, 1), now = new Date();
+            var prevKey = isoDate(prev).slice(0, 7);
+            var prevLast = new Date(state.currentYear, state.currentMonth, 0).getDate();
+            var running = state.currentMonth === now.getMonth() && state.currentYear === now.getFullYear();
+            var upTo = running && now.getDate() < prevLast ? now.getDate() : 0;
+            var prevTotal = getTotalHours(allEntries().filter(function (e) {
+                return String(e.date).slice(0, 7) === prevKey && (!upTo || +e.date.slice(8, 10) <= upTo) && (!state.reportClient || e.client === state.reportClient);
+            }));
+            if (total > 0) {
+                var prevName = i18n[state.lang].months[prev.getMonth()];
+                var period = !upTo ? prevName : upTo === 1 ? (state.lang === 'id' ? '1 ' + prevName : prevName + ' 1')
+                    : state.lang === 'id' ? '1 sampai ' + upTo + ' ' + prevName : prevName + ' 1 to ' + upTo;
+                var diff = Math.round((total - prevTotal) * 100) / 100;
+                stats = '<dl class="summary-stats">' +
+                    '<div><dt>' + t('avgDay') + '</dt><dd><span class="mono">' + (Math.round(total / dayCount * 100) / 100) + 'h</span>' + (dayCount === 1 ? t('avgDaySubOne') : t('avgDaySub', { count: dayCount })) + '</dd></div>' +
+                    '<div><dt>' + t('vsPrev', { period: period }) + '</dt><dd><span class="mono">' + (prevTotal > 0 ? (diff > 0 ? '+' : diff < 0 ? '\u2212' : '') + fmtH(Math.abs(diff)) + 'h' : '-') + '</span>' +
+                    (prevTotal > 0 ? t('vsPrevSub', { hours: fmtH(prevTotal) }) : t('vsPrevNone')) + '</dd></div></dl>';
+            }
+
             hero.innerHTML =
                 '<div class="report-summary">' +
                 '  <div class="card summary-total">' +
                 '    <div class="summary-head"><p class="summary-label">' + t('totalHours') + '</p>' + clientSelect + '</div>' +
                 '    <div class="summary-figure">' + fmtH(total) + '<span>h</span></div>' +
-                '    <p class="summary-meta">' + metaParts.join(' · ') + '</p>' +
+                '    <p class="summary-meta">' + metaParts.join(' · ') + '</p>' + stats +
                 '    <div class="summary-actions">' + rangeSelect + '<button type="button" id="export-btn" class="btn btn-primary"' + (canExport ? '' : ' disabled') + '>' +
                 '      <i data-lucide="download"></i>' + t('exportBtn') +
                 '    </button>' +
@@ -4470,15 +4630,16 @@
                 return;
             }
 
-            var rows = '';
-            getGroupedEntries(filtered).forEach(function (group) {
+            var rows = '', tableGroups = getGroupedEntries(filtered), phone = isPhone();
+            tableGroups.forEach(function (group) {
                 var clientName = group[0];
                 var clientTasks = group[1];
                 var clientTotal = getTotalHours(clientTasks);
+                var open = clientName in state.clientOpen ? state.clientOpen[clientName] : !phone || tableGroups.length === 1;
 
                 rows +=
                     '<tr class="client-row">' +
-                    '  <td colspan="5" class="client-name">' + esc(clientName) + '</td>' +
+                    '  <td colspan="5" class="client-name"><button type="button" class="client-fold" data-client="' + esc(clientName) + '" aria-expanded="' + open + '"><span class="fold-icon"><i data-lucide="chevron-down"></i></span><span>' + esc(clientName) + ' <small>' + clientTasks.length + ' ' + t(clientTasks.length === 1 ? 'itemCountOne' : 'itemCount') + '</small></span></button></td>' +
                     '  <td class="num client-total">' + fmtH(clientTotal) + 'h</td>' +
                     '</tr>';
 
@@ -4499,7 +4660,7 @@
                         '    <div class="cell-times">' + (e.endTime ? esc(e.startTime) + ' – ' + esc(e.endTime) : t('since', { time: esc(e.startTime) })) + '</div>';
                     }
                     rows +=
-                        '<tr class="data-row" data-edit="' + esc(e.id) + '">' +
+                        '<tr class="data-row" data-edit="' + esc(e.id) + '"' + (open ? '' : ' hidden') + '>' +
                         '  <td class="cell-date">' + dateLabel + '</td>' +
                         '  <td class="cell-client">' + (e.project ? esc(e.project) : '<span class="cell-empty">-</span>') + '</td>' +
                         '  <td class="cell-job"><button type="button" class="cell-edit" title="' + t('modalEdit') + '" aria-label="' + t('modalEdit') + ': ' + esc(e.jobTitle || e.client) + '">' + (e.jobTitle ? esc(e.jobTitle) : '-') + '</button></td>' +
@@ -4655,12 +4816,14 @@
             setSubmitting(true);
             var fs = window.FirebaseServices;
             try {
+                state.dayOpen[date] = true;
                 await writeLocal(fs.addDoc(entriesCol(), await sealFields(newEntry)));
                 $('#f-client').value = '';
                 $('#f-project').value = '';
                 $('#f-job').value = '';
                 $('#f-task').value = '';
                 if (pickers['f-assoc']) pickers['f-assoc'].set('');
+                fitForm();
                 $('#f-end').value = '';
                 $('#f-start').value = getCurrentTime();
                 $('#f-date').value = getToday();
@@ -4720,6 +4883,7 @@
             $('#f-job').value = entry.jobTitle || '';
             $('#f-task').value = entry.task || '';
             if (pickers['f-assoc']) pickers['f-assoc'].set(entry.associates);
+            fitForm();
             $('#f-date').value = getToday();
             $('#f-track').checked = true;
             $('#time-fields').hidden = false;
@@ -5323,6 +5487,7 @@
                 try {
                     var docRef = entryRef(entry.id);
                     if (project) setHiddenOf('project', project, false);
+                    state.dayOpen[date] = true;
                     await writeLocal(fs.updateDoc(docRef, await sealFields({
                         client: client.toUpperCase(),
                         project: project,
