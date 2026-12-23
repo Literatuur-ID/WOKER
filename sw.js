@@ -1,6 +1,6 @@
 // Woker service worker: keeps the app itself available without signal.
 // Entries are synced separately by Firebase's own offline cache.
-const CACHE = 'woker-v2';
+const CACHE = 'woker-v3';
 const SHELL = [
   './',
   './index.html',
@@ -8,12 +8,18 @@ const SHELL = [
   './logo.png',
   './manifest.webmanifest',
   './vendor/lucide-0.469.0.min.js',
+  './vendor/fonts/plex.css',
+  './vendor/fonts/ibm-plex-sans-latin-400-normal.woff2',
+  './vendor/fonts/ibm-plex-sans-latin-500-normal.woff2',
+  './vendor/fonts/ibm-plex-sans-latin-600-normal.woff2',
+  './vendor/fonts/ibm-plex-mono-latin-400-normal.woff2',
+  './vendor/fonts/ibm-plex-mono-latin-500-normal.woff2',
   './icons/favicon-64.png',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png'
 ];
-// Fonts and the Firebase library, the only files loaded from other sites
-const CDN = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|www\.gstatic\.com\/firebasejs)\//;
+// The Firebase library, the only file loaded from another site
+const CDN = /^https:\/\/www\.gstatic\.com\/firebasejs\//;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
