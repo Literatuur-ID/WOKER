@@ -17,10 +17,10 @@
     <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
 
-    <!-- Type: IBM Plex Sans for the interface, IBM Plex Mono for figures -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Type: IBM Plex Sans for the interface, IBM Plex Mono for figures, both served from this site -->
+    <link rel="preload" href="vendor/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="vendor/fonts/ibm-plex-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="vendor/fonts/plex.css">
 
     <!-- Icon set, served from this site. The Excel libraries in vendor/ load only when needed. -->
     <script src="vendor/lucide-0.469.0.min.js"></script>
@@ -126,7 +126,7 @@
             --live: #f0a35e;
             --live-soft: rgba(240, 163, 94, 0.12);
             --positive: #4cc38a;
-            --negative: #e5484d;
+            --negative: #f0656a;
             --negative-soft: rgba(229, 72, 77, 0.14);
 
             --shadow-sm: none;
@@ -245,7 +245,7 @@
         .btn-ghost { background: var(--card); color: var(--text); border-color: var(--line-strong); }
         @media (hover: hover) and (pointer: fine) { .btn-ghost:hover:not(:disabled) { background: var(--raised); } }
 
-        .btn-danger { background: var(--negative); color: #fff; }
+        .btn-danger { background: #dc2626; color: #fff; }
         @media (hover: hover) and (pointer: fine) { .btn-danger:hover:not(:disabled) { filter: brightness(0.94); } }
 
         .btn-sm { height: 32px; padding: 0 var(--sp-3); font-size: 13px; }
@@ -629,7 +629,7 @@
         .empty-title { margin: 0 0 var(--sp-1); font-size: 15px; line-height: 22px; font-weight: 500; color: var(--text); }
         .empty-sub { margin: 0 auto; max-width: 320px; font-size: 14px; line-height: 20px; color: var(--text-3); }
 
-        .skeleton-card { display: grid; grid-template-columns: 40px 1fr; gap: var(--sp-4); padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid var(--line); }
+        .skeleton-card { display: grid; grid-template-columns: 56px 1fr; gap: var(--sp-4); padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid var(--line); }
         .skeleton-card:last-child { border-bottom: none; }
         .sk { background: var(--raised); border-radius: 4px; animation: shimmer 1.4s ease-in-out infinite; }
         .sk-badge { width: 28px; height: 24px; }
@@ -670,7 +670,6 @@
         .client-bar-track { height: 6px; margin-top: 6px; border-radius: 3px; background: var(--raised); overflow: hidden; }
         .client-bar-fill { height: 100%; border-radius: 3px; background: var(--text-3); opacity: 0.55; }
         .client-bars li:first-child .client-bar-fill { background: var(--accent); opacity: 1; }
-        .client-bars-more { margin: var(--sp-3) 0 0; font-size: 12px; color: var(--text-3); }
 
         .report-card { overflow: hidden; padding: 0; }
         .table-scroll { overflow-x: auto; }
@@ -1315,7 +1314,7 @@
         .recent::-webkit-scrollbar { display: none; }
         .recent-chip { flex: 0 0 auto; max-width: 200px; height: 30px; padding: 0 var(--sp-3); display: inline-flex; align-items: center; gap: 6px; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-sm); cursor: pointer; font-size: 12px; color: var(--text-2); }
         .recent-chip b { flex: 0 1 auto; min-width: 0; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .recent-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .recent-chip span { flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         @media (hover: hover) and (pointer: fine) { .recent-chip:hover { border-color: var(--line-strong); } }
         @media (pointer: coarse) { .recent-chip { height: 40px; font-size: 14px; } }
 
@@ -1364,11 +1363,43 @@
         .day-head { background: var(--tint); border-bottom-color: var(--line); }
         .day-name { color: var(--text); }
 
+        /* ---------- Press feedback, since the browser's own tap flash is off ---------- */
+        .icon-btn:active, .month-btn:active:not(:disabled), button.month-label:active, .lang-toggle-btn:active, .recent-chip:active { background: var(--line-strong); }
+        .mp-month:active:not(.is-selected) { background: var(--raised); }
+        .segmented button:active, .bnav-btn:not(.bnav-new):active { color: var(--text); }
+        .bnav-btn:not(.bnav-new):active .lucide { transform: scale(0.92); }
+        button.day-head:active { background: var(--raised); }
+        .client-row:active td, .report-table .data-row:active { background: var(--raised); }
+        .btn-link:active, .add-team:active, .gap-fill:active { opacity: 0.6; }
+
+        /* ---------- Dialogs: a closing one lets taps through, and scrolling stays inside ---------- */
+        .modal-overlay:not(.open) { pointer-events: none; }
+        .modal-panel, .dedupe-list, .import-list { overscroll-behavior: contain; }
+        .modal-panel:focus { outline: none; box-shadow: var(--shadow-float); }
+        @media (max-width: 767px) { body.dialog-open { overflow: hidden; } }
+
+        /* ---------- Report: a client bar filters the page ---------- */
+        .client-bar { display: block; width: 100%; padding: 0; background: none; border: none; font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: var(--r-xs); }
+        .client-bar > span { display: flex; }
+        .client-bar .client-bar-track, .client-bar .client-bar-fill { display: block; }
+        .client-bar:active { opacity: 0.6; }
+        @media (hover: hover) and (pointer: fine) { .client-bar:hover .client-bar-name { color: var(--accent); } }
+        .summary-clients .btn-link { margin-top: var(--sp-3); }
+        .is-live-total { color: var(--live) !important; }
+
+        ::selection { background: var(--accent-soft); }
+        input, textarea { caret-color: var(--accent); }
+        @media (pointer: coarse) {
+            .segmented button, .recent-chip { min-height: 44px; }
+            .import-grid input { height: 44px; }
+        }
+
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     </style>
 </head>
 <body>
     <div id="root"></div>
+    <div id="toast-root" role="status" aria-live="polite"></div>
 
     <!-- Plain link to the privacy policy, readable without JavaScript (required for Google sign-in branding) -->
     <footer class="site-foot">
@@ -2072,7 +2103,7 @@
             entries: [],
             currentMonth: new Date().getMonth(),
             currentYear: new Date().getFullYear(),
-            activeTab: 'input',
+            activeTab: (function () { try { return sessionStorage.getItem('woker_tab') === 'rekap' ? 'rekap' : 'input'; } catch (e) { return 'input'; } })(),
             isSubmitting: false,
             startTouched: false,
             dateTouched: false,
@@ -2271,11 +2302,6 @@
            ===================================================== */
         var showToast = function(message, icon, action) {
             var rootEl = $('#toast-root');
-            if (!rootEl) {
-                rootEl = document.createElement('div');
-                rootEl.id = 'toast-root';
-                document.body.appendChild(rootEl);
-            }
             var toast = document.createElement('div');
             toast.className = 'toast';
             toast.innerHTML = '<i data-lucide="' + (icon || 'check-circle-2') + '"></i><span>' + esc(message) + '</span>';
@@ -2298,10 +2324,23 @@
             setTimeout(dismiss, action ? 6000 : 2600);
         };
 
+        // While a dialog is open, the page behind it cannot be reached by keyboard or screen reader
+        var syncDialogs = function() {
+            var open = document.querySelectorAll('.modal-overlay:not([data-closing])');
+            var top = open[open.length - 1] || null;
+            Array.prototype.forEach.call(document.body.children, function (el) {
+                if (el.id !== 'toast-root') el.inert = !!top && el !== top;
+            });
+            document.body.classList.toggle('dialog-open', !!top);
+        };
+
         var openModal = function(innerHTML, dismissible) {
             var overlay = document.createElement('div');
             overlay.className = 'modal-overlay';
-            overlay.innerHTML = '<div class="modal-panel">' + innerHTML + '</div>';
+            overlay.innerHTML = '<div class="modal-panel" role="dialog" aria-modal="true" tabindex="-1">' + innerHTML + '</div>';
+            var heading = overlay.querySelector('.modal-title');
+            if (heading) overlay.firstChild.setAttribute('aria-label', heading.textContent);
+            overlay.opener = document.activeElement;
             if (dismissible) {
                 overlay.addEventListener('click', function (e) {
                     if (e.target === overlay) closeModal(overlay);
@@ -2311,21 +2350,33 @@
                 if (e.key === 'Escape' && !overlay.dataset.busy) closeModal(overlay);
             });
             document.body.appendChild(overlay);
+            syncDialogs();
             refreshIcons();
             requestAnimationFrame(function () {
+                if ('closing' in overlay.dataset) return;
                 overlay.classList.add('open');
                 // On touch screens, focusing a field would pop up the keyboard straight away
                 var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-                var first = overlay.querySelector(touch ? '.modal-actions .btn:last-child, [data-modal-close], [data-modal-cancel], .sheet-close' : 'input:not([type="checkbox"]):not([role="combobox"]), textarea, .modal-actions .btn:last-child, [data-modal-close], .sheet-close');
-                if (first) first.focus();
+                var first = touch ? null : overlay.querySelector('input:not([type="checkbox"]):not([role="combobox"]):not(#set-target), textarea, .modal-actions .btn:last-child, [data-modal-close]');
+                (first || overlay.querySelector('.modal-panel')).focus({ preventScroll: true });
             });
             return overlay;
         };
 
         var closeModal = function(overlay) {
+            if ('closing' in overlay.dataset) return;
+            overlay.dataset.closing = '';
             overlay.classList.remove('open');
-            setTimeout(function () { overlay.remove(); }, 200);
+            syncDialogs();
+            // Back to the control that opened it. Fields are skipped on touch, where they would raise the keyboard.
+            var o = overlay.opener;
+            if (o && o !== document.body && o.isConnected && !(isPhone() && /^(INPUT|TEXTAREA|SELECT)$/.test(o.tagName))) o.focus({ preventScroll: true });
+            // Phones slide the sheet out for 280 ms; removing it earlier cuts the slide off
+            setTimeout(function () { overlay.remove(); }, 300);
         };
+
+        // A long drag or a quick flick down closes a sheet
+        var pulledDown = function(dy, t0) { return dy > 96 || (dy > 24 && dy / Math.max(1, Date.now() - t0) > 0.4); };
 
         // A dialog that behaves as a sheet: an × to close, and on phones a grabber to swipe it down
         var makeSheet = function(overlay) {
@@ -2336,12 +2387,12 @@
                 '<button type="button" class="icon-btn sheet-close" aria-label="' + t('closeForm') + '"><i data-lucide="x"></i></button>');
             refreshIcons();
             panel.querySelector('.sheet-close').addEventListener('click', function () { closeModal(overlay); });
-            var y0 = null, dy = 0;
+            var y0 = null, dy = 0, t0 = 0;
             panel.addEventListener('touchstart', function (e) {
                 if (panel.scrollTop > 0 || e.target.closest('button, input, select, textarea, a')) return;
                 var top = panel.getBoundingClientRect().top;
                 if (e.touches[0].clientY - top > 72) return;
-                y0 = e.touches[0].clientY; dy = 0; panel.style.transition = 'none';
+                y0 = e.touches[0].clientY; dy = 0; t0 = Date.now(); panel.style.transition = 'none';
             }, { passive: true });
             panel.addEventListener('touchmove', function (e) {
                 if (y0 === null) return;
@@ -2351,17 +2402,17 @@
             var end = function () {
                 if (y0 === null) return;
                 y0 = null; panel.style.transition = ''; panel.style.transform = '';
-                if (dy > 96) closeModal(overlay);
+                if (pulledDown(dy, t0)) closeModal(overlay);
             };
             panel.addEventListener('touchend', end);
-            panel.addEventListener('touchcancel', end);
+            panel.addEventListener('touchcancel', function () { dy = 0; end(); });
             return overlay;
         };
 
         var showInfoModal = function(message, customTitle) {
             var title = customTitle || 'Info';
             var overlay = openModal(
-                '<h4 class="modal-title">' + esc(title) + '</h4>' +
+                '<h2 class="modal-title">' + esc(title) + '</h2>' +
                 '<p class="modal-sub">' + esc(message) + '</p>' +
                 '<div class="modal-actions"><button class="btn btn-primary" data-modal-close>' + (state.lang==='id'?'Tutup':'Close') + '</button></div>',
                 true
@@ -2372,7 +2423,7 @@
         var showConfirm = function(message, confirmBtnText, onConfirm) {
             var overlay = openModal(
                 '<div class="modal-icon danger"><i data-lucide="alert-triangle"></i></div>' +
-                '<h4 class="modal-title">' + t('modalConfirm') + '</h4>' +
+                '<h2 class="modal-title">' + t('modalConfirm') + '</h2>' +
                 '<p class="modal-sub">' + esc(message) + '</p>' +
                 '<div class="modal-actions">' +
                 '  <button class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
@@ -2496,7 +2547,8 @@
             state.userName = '';
             state.entries = [];
             state.hasLoadedOnce = false;
-            state.activeTab = 'input';
+            state.activeTab = 'input'; tabScroll = {}; shownTab = null; state.barsOpen = false;
+            try { sessionStorage.removeItem('woker_tab'); } catch (e) {}
             state.query = '';
             state.reportClient = '';
             state.dayOpen = {};
@@ -2949,7 +3001,7 @@
         };
         var showRecoveryCode = function (code, onSaved) {
             var overlay = openModal(
-                '<h4 class="modal-title">' + t('encRecoveryTitle') + '</h4>' +
+                '<h2 class="modal-title">' + t('encRecoveryTitle') + '</h2>' +
                 '<p class="modal-sub">' + t('encRecoverySub') + '</p>' +
                 '<code class="enc-code" id="enc-code">' + esc(code) + '</code>' +
                 '<button type="button" class="btn btn-ghost btn-block" id="enc-copy"><i data-lucide="copy"></i>' + t('encCopy') + '</button>' +
@@ -2976,7 +3028,7 @@
         var openEncryption = function () {
             var on = encOn();
             var overlay = openModal(
-                '<h4 class="modal-title">' + t('encTitle') + '</h4>' +
+                '<h2 class="modal-title">' + t('encTitle') + '</h2>' +
                 '<p class="modal-sub">' + (on ? t('encOnSub') : t('encOffSub')) + '</p>' +
                 (on
                     ? '<div class="enc-actions">' +
@@ -3037,7 +3089,7 @@
 
         var openChangePass = function () {
             var overlay = openModal(
-                '<h4 class="modal-title">' + t('encChange') + '</h4>' +
+                '<h2 class="modal-title">' + t('encChange') + '</h2>' +
                 encFormHTML([{ id: 'enc-cur', label: t('encCurrent'), ac: 'current-password' }, { id: 'enc-p1', label: t('encNewPass') }, { id: 'enc-p2', label: t('encPass2') }]) +
                 '<div class="modal-actions">' +
                 '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
@@ -3073,7 +3125,7 @@
 
         var openNewRecovery = function () {
             var overlay = openModal(
-                '<h4 class="modal-title">' + t('encNewRecovery') + '</h4>' +
+                '<h2 class="modal-title">' + t('encNewRecovery') + '</h2>' +
                 encFormHTML([{ id: 'enc-cur', label: t('encCurrent'), ac: 'current-password' }]) +
                 '<div class="modal-actions">' +
                 '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
@@ -3637,7 +3689,7 @@
                 '          <form id="entry-form" class="card entry-form" autocomplete="off">' +
                 '            <span class="sheet-grabber" aria-hidden="true"></span>' +
                 '            <div class="form-head">' +
-                '              <h3 class="form-title">' + t('formTitle') + '</h3>' +
+                '              <h2 class="form-title">' + t('formTitle') + '</h2>' +
                 '              <button type="button" class="icon-btn form-close" id="form-close" aria-label="' + t('closeForm') + '"><i data-lucide="x"></i></button>' +
                 '            </div>' +
                 '            <div class="recent" id="recent" role="group" aria-label="' + t('recentLabel') + '" hidden></div>' +
@@ -3688,7 +3740,7 @@
                 '              <button type="submit" id="submit-btn" class="btn btn-primary">' + t('btnStart') + '</button>' +
                 '            </div>' +
                 '            <div class="form-foot">' +
-                '              <p id="form-status" class="form-status"></p>' +
+                '              <p id="form-status" class="form-status" role="status"></p>' +
                 '            </div>' +
                 '          </form>' +
                 '          <input type="file" id="import-file" accept=".xlsx,.xls,.csv" hidden>' +
@@ -3700,7 +3752,7 @@
                 '        <div class="list-col">' +
                 '          <section class="ongoing" id="ongoing" aria-labelledby="ongoing-title" hidden>' +
                 '            <div class="list-head">' +
-                '              <h3 class="list-title" id="ongoing-title">' + t('ongoingTitle') + '</h3>' +
+                '              <h2 class="list-title" id="ongoing-title">' + t('ongoingTitle') + '</h2>' +
                 '              <div class="list-actions">' +
                 '                <button type="button" id="finish-all-btn" class="btn btn-ghost btn-sm" hidden>' +
                 '                  <i data-lucide="check-check"></i>' + t('btnFinishAll') +
@@ -3711,7 +3763,7 @@
                 '            <div id="ongoing-list" class="entry-list ongoing-list"></div>' +
                 '          </section>' +
                 '          <div class="list-head">' +
-                '            <h3 class="list-title">' + t('listTitle') + '</h3>' +
+                '            <h2 class="list-title">' + t('listTitle') + '</h2>' +
                 '            <div class="list-actions">' +
                 '              <span class="count-badge" id="entry-count"></span>' +
                 '            </div>' +
@@ -3859,8 +3911,8 @@
             $('#tab-btn-rekap').addEventListener('click', function () { setActiveTab('rekap'); });
 
             // Phone bottom navigation
-            $('#bnav-work').addEventListener('click', function () { closeEntrySheet(); setActiveTab('input'); });
-            $('#bnav-report').addEventListener('click', function () { closeEntrySheet(); setActiveTab('rekap'); });
+            $('#bnav-work').addEventListener('click', function () { closeEntrySheet(); tapTab('input'); });
+            $('#bnav-report').addEventListener('click', function () { closeEntrySheet(); tapTab('rekap'); });
             $('#bnav-new').addEventListener('click', function () { openEntrySheet(); });
             $('#bnav-settings').addEventListener('click', function () { closeEntrySheet(); openSettings(); });
             $('#bnav-account').addEventListener('click', function () { closeEntrySheet(); openAccount(); });
@@ -3868,11 +3920,11 @@
             $('#entry-backdrop').addEventListener('click', function () { closeEntrySheet(); });
             // Swipe the sheet down by its top edge to close it; typed values stay in the form
             (function () {
-                var col = document.querySelector('.form-col'), y0 = null, dy = 0;
+                var col = document.querySelector('.form-col'), y0 = null, dy = 0, t0 = 0;
                 col.addEventListener('touchstart', function (e) {
                     if (!isPhone() || !document.querySelector('.app.entry-open') || col.scrollTop > 0) return;
                     if (!e.target.closest('.form-head, .sheet-grabber') || e.target.closest('button')) return;
-                    y0 = e.touches[0].clientY; dy = 0; col.classList.add('is-dragging');
+                    y0 = e.touches[0].clientY; dy = 0; t0 = Date.now(); col.classList.add('is-dragging');
                 }, { passive: true });
                 col.addEventListener('touchmove', function (e) {
                     if (y0 === null) return;
@@ -3882,10 +3934,10 @@
                 var end = function () {
                     if (y0 === null) return;
                     y0 = null; col.classList.remove('is-dragging'); col.style.transform = '';
-                    if (dy > 96) closeEntrySheet();
+                    if (pulledDown(dy, t0)) closeEntrySheet();
                 };
                 col.addEventListener('touchend', end);
-                col.addEventListener('touchcancel', end);
+                col.addEventListener('touchcancel', function () { dy = 0; end(); });
             })();
 
 
@@ -4004,6 +4056,20 @@
                     showToast(t('gapsIgnored'), 'calendar-off', { label: t('undo'), fn: function () { setDaysOff([day], false); } });
                     return;
                 }
+                if (e.target.closest('[data-bars-all]')) {
+                    state.barsOpen = true; renderReport();
+                    var seventh = document.querySelectorAll('.client-bar')[6];
+                    if (seventh) seventh.focus({ preventScroll: true });
+                    return;
+                }
+                var bar = e.target.closest('[data-bar]');
+                if (bar) {
+                    var name = bar.dataset.bar;
+                    state.reportClient = state.reportClient === name ? '' : name;
+                    renderReport();
+                    document.querySelectorAll('[data-bar]').forEach(function (b) { if (b.dataset.bar === name) b.focus({ preventScroll: true }); });
+                    return;
+                }
                 if (e.target.closest('[data-gap-all]')) { state.gapsOpen = true; renderReport(); return; }
                 if (e.target.closest('[data-gap-restore]')) { setDaysOff(getGaps().ignored, false); return; }
                 var clientRow = e.target.closest('.client-row');
@@ -4025,6 +4091,8 @@
                 if (wk && !wk.disabled) {
                     state.weekOffset = (state.weekOffset || 0) + parseInt(wk.dataset.week, 10);
                     renderReport();
+                    var again = document.querySelector('[data-week="' + wk.dataset.week + '"]:not(:disabled)') || document.querySelector('[data-week="-1"]');
+                    if (again) again.focus({ preventScroll: true });
                 }
             });
             $('#tab-rekap').addEventListener('change', function (e) {
@@ -4040,8 +4108,13 @@
             });
         };
 
+        // Each tab keeps its own scroll position, and a reload returns to the same tab
+        var tabScroll = {}, shownTab = null;
         var setActiveTab = function(tab) {
-            state.activeTab = tab;
+            var from = shownTab;
+            if (from && from !== tab) tabScroll[from] = window.scrollY;
+            shownTab = state.activeTab = tab;
+            try { sessionStorage.setItem('woker_tab', tab); } catch (e) {}
             var appEl = document.querySelector('.app');
             if (appEl) appEl.classList.toggle('is-work', tab === 'input');
             $('#tab-input').hidden = tab !== 'input';
@@ -4052,6 +4125,13 @@
             $('#bnav-report').classList.toggle('active', tab === 'rekap');
             if (tab === 'input') { $('#bnav-work').setAttribute('aria-current', 'page'); $('#bnav-report').removeAttribute('aria-current'); }
             else { $('#bnav-report').setAttribute('aria-current', 'page'); $('#bnav-work').removeAttribute('aria-current'); }
+            if (from && from !== tab) window.scrollTo(0, tabScroll[tab] || 0);
+        };
+        // Tapping the tab you are on goes back to the top
+        var tapTab = function(tab) {
+            if (shownTab !== tab) { setActiveTab(tab); return; }
+            var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
         };
 
         /* ---------- Phones: the New Entry form opens as a sheet from the + button ---------- */
@@ -4095,7 +4175,7 @@
 
         var openAccount = function() {
             var overlay = openModal(
-                '<h4 class="modal-title">' + t('accountTitle') + '</h4>' +
+                '<h2 class="modal-title">' + t('accountTitle') + '</h2>' +
                 '<dl class="account-list">' +
                 '  <div><dt><label for="acc-name">' + t('accountName') + '</label></dt><dd><input id="acc-name" class="account-input" type="text" autocomplete="name" enterkeyhint="done" maxlength="60" value="' + esc(state.userName || '') + '" placeholder="' + esc(t('namePh')) + '"></dd></div>' +
                 '  <div><dt>' + t(state.accessKey.indexOf('@') > 0 ? 'accountEmail' : 'accountId') + '</dt><dd class="mono">' + esc(state.accessKey || '-') + '</dd></div>' +
@@ -4464,6 +4544,13 @@
             if (!isPhone()) { window.scrollTo(0, 0); $('#f-client').focus(); }
         };
 
+        // A client with no finished hours shows the running timer, or a dash when the entries have no time
+        var hoursOrLive = function(items, total) {
+            if (total > 0) return fmtH(total) + 'h';
+            var run = items.filter(function (e) { return !e.endTime && !e.noTime; })[0];
+            if (run) return '<span class="is-live-total js-elapsed" data-date="' + esc(run.date) + '" data-start="' + esc(run.startTime) + '">' + elapsedLabel(run.date, run.startTime) + '</span>';
+            return items.every(function (e) { return e.noTime; }) ? '\u2014' : fmtH(total) + 'h';
+        };
         var renderReport = function() {
             var hero = $('#report-hero');
             var tableCard = $('#report-table');
@@ -4484,14 +4571,14 @@
                 '</select>';
 
             var groups = getGroupedEntries(monthEntries).map(function (g) {
-                return { name: g[0], hours: getTotalHours(g[1]), count: g[1].length };
+                return { name: g[0], hours: getTotalHours(g[1]), count: g[1].length, entries: g[1] };
             });
             // A month saved without times has no hours to compare, so it compares the number of entries
             var byCount = groups.length > 0 && !groups.some(function (g) { return g.hours > 0; });
             var sizeOf = function (g) { return byCount ? g.count : g.hours; };
             groups.sort(function (x, y) { return sizeOf(y) - sizeOf(x); });
             var maxSize = groups.length ? Math.max(sizeOf(groups[0]), 0.01) : 1;
-            var topGroups = groups.slice(0, 6);
+            var topGroups = state.barsOpen ? groups : groups.slice(0, 6);
 
             var canExport = exportSource(state.reportClient).length > 0;
             var rangeSelect = '<select id="export-range" class="select-sm" aria-label="' + t('rangeLabel') + '">' +
@@ -4544,12 +4631,13 @@
                 '    <p class="summary-label">' + t(byCount ? 'byClientCount' : 'byClient') + '</p>' +
                 '    <ol class="client-bars' + (state.reportClient ? ' has-selection' : '') + '">' +
                        topGroups.map(function (g) {
-                           return '<li' + (state.reportClient === g.name ? ' class="is-selected"' : '') + '><div class="client-bar-head"><span class="client-bar-name" title="' + esc(g.name) + '">' + esc(g.name) + '</span>' +
-                               '<span class="client-bar-hours">' + (byCount ? g.count : fmtH(g.hours) + 'h') + '</span></div>' +
-                               '<div class="client-bar-track"><div class="client-bar-fill" style="width:' + Math.max(2, (sizeOf(g) / maxSize) * 100).toFixed(1) + '%"></div></div></li>';
+                           var on = state.reportClient === g.name;
+                           return '<li' + (on ? ' class="is-selected"' : '') + '><button type="button" class="client-bar" data-bar="' + esc(g.name) + '" aria-pressed="' + on + '"><span class="client-bar-head"><span class="client-bar-name" title="' + esc(g.name) + '">' + esc(g.name) + '</span>' +
+                               '<span class="client-bar-hours">' + (byCount ? g.count : hoursOrLive(g.entries, g.hours)) + '</span></span>' +
+                               '<span class="client-bar-track"><span class="client-bar-fill" style="width:' + (sizeOf(g) > 0 ? Math.max(2, (sizeOf(g) / maxSize) * 100) : 0).toFixed(1) + '%"></span></span></button></li>';
                        }).join('') +
                 '    </ol>' +
-                     (groups.length > topGroups.length ? '<p class="client-bars-more">' + t('moreClients', { count: groups.length - topGroups.length }) + '</p>' : '') +
+                     (groups.length > topGroups.length ? '<button type="button" class="btn-link small" data-bars-all>' + t('moreClients', { count: groups.length - topGroups.length }) + '</button>' : '') +
                 '  </div>' : '') +
                 '</div>';
 
@@ -4579,7 +4667,7 @@
                 rows +=
                     '<tr class="client-row">' +
                     '  <td colspan="5" class="client-name"><button type="button" class="client-fold" data-client="' + esc(clientName) + '" aria-expanded="' + open + '"><span class="fold-icon"><i data-lucide="chevron-down"></i></span><span>' + esc(clientName) + ' <small aria-label="' + clientTasks.length + ' ' + t(clientTasks.length === 1 ? 'itemCountOne' : 'itemCount') + '">' + clientTasks.length + '</small></span></button></td>' +
-                    '  <td class="num client-total">' + fmtH(clientTotal) + 'h</td>' +
+                    '  <td class="num client-total">' + hoursOrLive(clientTasks, clientTotal) + '</td>' +
                     '</tr>';
 
                 clientTasks.forEach(function (e) {
@@ -4936,7 +5024,7 @@
                 return '<span class="dd-text">' + esc(e.client) + (e.project ? ' · ' + esc(e.project) : '') + (e.task ? ': ' + esc(e.task) : '') + '</span>';
             };
             var overlay = openModal(
-                '<h4 class="modal-title">' + t('dedupeTitle') + '</h4>' +
+                '<h2 class="modal-title">' + t('dedupeTitle') + '</h2>' +
                 '<p class="modal-sub">' + t('dedupeSub') + '</p>' +
                 '<ul class="dedupe-list">' + dups.map(function (d, i) {
                     var e = d.entry;
@@ -4980,7 +5068,7 @@
             var names = Object.keys(count).sort(function (a, b) { return a.localeCompare(b); });
             if (!names.length) { showInfoModal(t('emptyData')); return; }
             var overlay = openModal(
-                '<h4 class="modal-title">' + t('renameTitle') + '</h4>' +
+                '<h2 class="modal-title">' + t('renameTitle') + '</h2>' +
                 '<form class="modal-fields" id="rn-form" autocomplete="off">' +
                 '  <div class="field"><label class="label" for="rn-from">' + t('renameFrom') + '</label>' +
                 '    <select id="rn-from">' + names.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + ' (' + count[n] + ')</option>'; }).join('') + '</select></div>' +
@@ -5049,7 +5137,7 @@
         /* ---------- One-time move of entries saved under an old unique code ---------- */
         var openMigrateModal = function() {
             var overlay = openModal(
-                '<h4 class="modal-title">' + t('migrateTitle') + '</h4>' +
+                '<h2 class="modal-title">' + t('migrateTitle') + '</h2>' +
                 '<p class="modal-sub">' + t('migrateSub') + '</p>' +
                 '<div class="modal-fields">' +
                 '  <input id="mig-code" class="code-input" type="text" maxlength="8" placeholder="ABC-1234" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="' + t('migrateTitle') + '">' +
@@ -5151,7 +5239,7 @@
                 return '  <button type="button" class="settings-link' + (cls || '') + '" id="' + id + '"><i data-lucide="' + icon + '"></i><span>' + label + '</span><i data-lucide="chevron-right"></i></button>';
             };
             var overlay = openModal(
-                '<h4 class="modal-title">' + t('settings') + '</h4>' +
+                '<h2 class="modal-title">' + t('settings') + '</h2>' +
                 '<div class="modal-fields">' +
                 '  <div class="field"><span class="label">' + t('appearance') + '</span>' +
                 '    <div class="segmented" role="radiogroup" aria-label="' + t('appearance') + '">' +
@@ -5248,7 +5336,7 @@
 
         var openFinishModal = function(entry) {
             var overlay = openModal(
-                '<h4 class="modal-title">' + t('modalFinish') + '</h4>' +
+                '<h2 class="modal-title">' + t('modalFinish') + '</h2>' +
                 '<p class="modal-sub">' + esc(entry.jobTitle || entry.client) + '</p>' +
                 '<div class="modal-fields">' +
                 '  <div class="field">' +
@@ -5304,7 +5392,7 @@
             var now = getCurrentTime();
 
             var overlay = openModal(
-                '<h4 class="modal-title">' + t('btnFinishAll') + '</h4>' +
+                '<h2 class="modal-title">' + t('btnFinishAll') + '</h2>' +
                 '<p class="modal-sub">' + t('modalFinishAllTxt', { count: running.length }) + '</p>' +
                 '<div class="modal-fields">' +
                 '  <label class="track-toggle">' +
@@ -5359,7 +5447,7 @@
 
         var openEditModal = function(entry) {
             var overlay = openModal(
-                '<h4 class="modal-title">' + t('modalEdit') + '</h4>' +
+                '<h2 class="modal-title">' + t('modalEdit') + '</h2>' +
                 '<div class="modal-fields">' +
                 '  <div class="field-row">' +
                 '    <div class="field">' +
@@ -5619,7 +5707,7 @@
             }).join('');
 
             var overlay = openModal(
-                '<h4 class="modal-title">' + t('importTitle') + '</h4>' +
+                '<h2 class="modal-title">' + t('importTitle') + '</h2>' +
                 '<p class="modal-sub">' + t('importSub', { count: items.length, file: esc(fileName) }) + '</p>' +
                 '<div class="import-list">' + rowsHTML + '</div>' +
                 '<div class="modal-actions">' +
@@ -5754,7 +5842,7 @@
         // without a fresh tap. In that case one more tap on "Send now" opens it.
         var offerShare = function(file) {
             var overlay = openModal(
-                '<h4 class="modal-title">' + t('shareReady') + '</h4>' +
+                '<h2 class="modal-title">' + t('shareReady') + '</h2>' +
                 '<p class="modal-sub">' + esc(file.name) + '</p>' +
                 '<div class="modal-actions">' +
                 '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
