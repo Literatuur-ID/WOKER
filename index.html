@@ -445,6 +445,7 @@
         .app { min-height: 100vh; min-height: 100dvh; background: var(--bg); }
         .sidebar { display: none; }
         .app-header { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+        .app-header .brand, .segmented.page-seg { display: none; }
         .page-title, .ws-top h1 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
 
         .month-nav { display: flex; align-items: center; gap: var(--sp-1); }
@@ -486,7 +487,7 @@
             .side-create .lucide { width: 28px; height: 28px; padding: 6px; background: var(--raised); border-radius: 7px; }
             .side-group { display: flex; flex-direction: column; gap: 2px; margin-bottom: var(--sp-5); }
             .side-label { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 32px; padding-left: var(--sp-2); font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-3); }
-            .side-label > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .side-label > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             .side-label .icon-btn { width: 28px; height: 28px; }
             .side-label select { flex: 1; min-width: 0; height: 28px; margin-left: -4px; padding: 0 20px 0 4px; border: none; border-radius: var(--r-xs); outline: none; appearance: none; -webkit-appearance: none; font-size: 12px; font-weight: 500; color: var(--text-3); text-overflow: ellipsis; cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2371717a' stroke-width='1.5'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E") no-repeat right 4px center; }
             .side-item {
@@ -1396,19 +1397,21 @@
         .task-row.is-project { background: var(--c-soft); border-color: transparent; }
         .task-row.is-project .task-title { color: var(--c-ink); }
 
-        /* Projects as cards: the stages as steps, then how many tasks are done */
+        /* Projects as cards: a picture with the stage, then how many tasks are done */
         .proj-cards { display: flex; gap: var(--sp-3); margin: 0 calc(var(--sp-6) * -1) var(--sp-6); padding: 2px var(--sp-6) var(--sp-3); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 var(--sp-6); scrollbar-width: none; }
         .proj-cards::-webkit-scrollbar { display: none; }
+        .proj-list { display: flex; flex-direction: column; gap: var(--sp-3); }
         .proj-card { flex: 0 0 248px; display: flex; flex-direction: column; min-width: 0; padding: 6px 6px var(--sp-4); background: var(--card); border: 1px solid var(--line-strong); border-radius: 18px; box-shadow: var(--shadow-sm); scroll-snap-align: start; text-align: left; cursor: pointer; font-size: 14px; line-height: 20px; color: var(--text); transition: border-color var(--t-fast) var(--ease); }
         .proj-card strong, .proj-card small { margin: 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .proj-card strong { margin-top: var(--sp-3); font-weight: 600; }
-        .proj-card small { min-height: 18px; font-size: 13px; line-height: 18px; color: var(--text-3); }
-        .stage-art { position: relative; display: block; height: 104px; border-radius: 13px; background: var(--c-soft); overflow: hidden; }
-        .stage-name { position: absolute; left: var(--sp-3); top: 10px; right: var(--sp-3); font-size: 12px; line-height: 16px; font-weight: 600; color: var(--c-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .stage-bars { position: absolute; left: 14px; right: 14px; bottom: 0; top: 34px; display: flex; align-items: flex-end; justify-content: center; gap: 8px; }
-        .stage-bars i { flex: 1; max-width: 30px; border-radius: 7px 7px 0 0; background: var(--card); opacity: 0.75; }
-        .stage-bars .is-past, .stage-bars .is-now { opacity: 1; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0 3px, transparent 3px 9px) var(--c); }
-        .stage-bars .is-past { opacity: 0.38; }
+        .proj-card small { display: flex; justify-content: space-between; gap: var(--sp-2); min-height: 18px; font-size: 13px; line-height: 18px; color: var(--text-3); }
+        .proj-card small > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        .proj-card .ws-late { flex: none; }
+        .cover { position: relative; display: block; height: 104px; border-radius: 13px; background: var(--c-soft); overflow: hidden; }
+        .cover > svg, .cover > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+        .cover-box { position: relative; }
+        .cover-box .icon-btn { position: absolute; right: 10px; bottom: 10px; background: var(--card); border-radius: 50%; box-shadow: var(--shadow-sm); }
+        .stage-name { position: absolute; left: var(--sp-2); top: var(--sp-2); max-width: calc(100% - 16px); padding: 3px 9px; border-radius: 11px; background: var(--card); font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .progress { display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-3) 10px 0; font-size: 12px; line-height: 16px; color: var(--text-3); font-variant-numeric: tabular-nums; }
         .progress i { flex: 1; height: 4px; border-radius: 2px; background: var(--line-strong); overflow: hidden; }
         .progress b { display: block; height: 100%; border-radius: 2px; background: var(--c); }
@@ -1467,12 +1470,25 @@
         .pick-list label:has(input:checked) { background: var(--brand); border-color: transparent; color: var(--on-brand); font-weight: 500; }
         .pick-list label:has(input:focus-visible) { box-shadow: var(--focus); }
         .pick-list input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+        .pic-tag { padding: 1px 7px; border-radius: 9px; background: var(--tint); font-size: 12px; line-height: 16px; font-weight: 500; color: var(--accent); white-space: nowrap; }
+        .members-head { display: flex; align-items: center; gap: var(--sp-1); min-height: 24px; margin-bottom: var(--sp-4); padding-right: var(--sp-10); }
+        .modal-panel .members-head .modal-title { margin: 0; padding: 0; min-width: 0; overflow-wrap: anywhere; }
+        .members-head .icon-btn { flex: none; margin: -10px 0; }
+        .pic-tools { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); margin-top: var(--sp-3); }
+        .pic-tools .btn { padding: 0 var(--sp-2); }
+        .member-title { font-size: 13px; color: var(--text-2); white-space: nowrap; }
+        #wc-view .cover { height: 160px; }
         .member-list { margin: 0 0 var(--sp-5); border-top: 1px solid var(--line); }
         .member-row { display: flex; align-items: center; gap: var(--sp-2); min-height: 52px; border-bottom: 1px solid var(--line); }
         .member-row > div { flex: 1; min-width: 0; }
         .member-row strong, .member-row small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .member-row strong { font-weight: 500; }
         .member-row small { font-size: 12px; line-height: 16px; color: var(--text-3); }
+        @media (max-width: 359px) {
+            .member-row { flex-wrap: wrap; padding: var(--sp-2) 0; }
+            .member-row > div { flex-basis: 60%; }
+            .member-row .select-sm { order: 1; flex: 1 1 100%; max-width: none; }
+        }
         .modal-actions .is-left { margin-right: auto; color: var(--negative); }
 
         @media (hover: hover) and (pointer: fine) {
@@ -1619,10 +1635,13 @@
             /* Heading bar and round buttons */
             .app-header, .ws-top { min-height: 36px; padding-top: calc(var(--sp-4) + env(safe-area-inset-top, 0px)); margin-bottom: var(--sp-4); }
             .app-header { padding-left: max(var(--sp-4), env(safe-area-inset-left, 0px)); padding-right: max(var(--sp-4), env(safe-area-inset-right, 0px)); }
-            .app.is-ws .app-header { display: none; }
-            .page-title { font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: -0.02em; }
-            .ws-top .brand-icon { width: 32px; height: 32px; padding: 7px; border-radius: 10px; }
-            .ws-top .brand-text { font-size: 20px; letter-spacing: -0.01em; }
+            .app.is-ws .app-header, .app.is-ws .segmented.page-seg { display: none; }
+            .app-header .page-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+            .app-header .brand { display: flex; }
+            .segmented.page-seg { display: flex; margin-bottom: var(--sp-3); }
+            .page-seg button { flex: 1; min-height: 36px; }
+            .app-header .brand-icon, .ws-top .brand-icon { width: 32px; height: 32px; padding: 7px; border-radius: 10px; }
+            .app-header .brand-text, .ws-top .brand-text { font-size: 20px; letter-spacing: -0.01em; }
             .ws-top:not(.is-home) { display: grid; grid-template-columns: 36px minmax(0, 1fr) 36px; }
             .ws-top:not(.is-home) h1 { font-weight: 500; text-align: center; }
             .round-btn { position: relative; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-sm); color: var(--text-2); }
@@ -1662,9 +1681,7 @@
             .list-col:has(#history-search:not(:placeholder-shown)) > .perf { display: none; }
             .perf { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); margin-bottom: var(--sp-3); padding: var(--sp-4); }
             .perf p { margin: 0; line-height: 18px; color: var(--text-2); }
-            .perf strong { display: block; margin-bottom: 10px; font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
-            .perf .btn { position: relative; min-height: 32px; height: 32px; padding: 0 14px; font-size: 13px; }
-            .perf .btn::after { content: ""; position: absolute; inset: -6px; }
+            .perf strong { display: block; margin-top: 2px; font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
             .perf-grid { flex: 0 1 226px; display: grid; grid-auto-flow: column; grid-template-rows: repeat(6, auto); grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 2px; }
             .perf-grid i { aspect-ratio: 1; border-radius: 1.5px; background: var(--raised); }
             .perf-grid .is-goal { background: var(--tint); }
@@ -1729,6 +1746,9 @@
             .task-sub { margin-top: 3px; font-size: 14px; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             .task-check, .goal-row .task-check { position: relative; width: 20px; height: 20px; margin: 0; }
             .task-check::after { content: ""; position: absolute; inset: -12px; }
+            .goal-row { margin-left: 0; gap: 10px; }
+            .goal-row .task-check { margin: 12px 0; }
+            .goal-row > .icon-btn { margin-right: -13px; }
             .task-check .lucide { width: 18px; height: 18px; }
             .task-main { margin-right: var(--sp-3); }
             .task-foot { gap: 6px; min-height: 24px; margin-top: var(--sp-2); font-size: 14px; line-height: 18px; }
@@ -1745,8 +1765,11 @@
             .proj-card strong { margin: var(--sp-4) 10px 0; font-size: 14px; line-height: 18px; font-weight: 500; }
             .proj-card small { min-height: 18px; margin: 3px 10px 0; font-size: 14px; line-height: 18px; }
             .proj-card .progress { margin: 10px 10px 0; }
-            .stage-art { height: 120px; border-radius: 19px; }
-            .stage-name { left: 10px; right: 10px; }
+            .cover { height: 120px; border-radius: 19px; }
+            .stage-name { left: 10px; top: 10px; max-width: calc(100% - 20px); }
+            .proj-list .proj-card { flex: none; }
+            .cover-box { margin-bottom: var(--sp-4); }
+            .cover-box .cover { height: 148px; border-radius: var(--r-lg); }
             .progress { gap: 6px; font-size: 12px; }
             .board { display: flex; flex-direction: column; gap: var(--sp-4); }
 
@@ -2225,9 +2248,14 @@
                 wsMine: "Saya",
                 wsIcs: "Unduh ke kalender",
                 wsMembers: "Anggota",
-                wsRole: "Peran",
-                wsRoleMember: "Associate: proyek timnya saja",
-                wsRoleLead: "Lead: semua Klien, kelola anggota",
+                wsTitle: "Jabatan",
+                wsPic: "PIC",
+                wsCoPic: "Co-PIC",
+                wsRename: "Ubah nama kantor",
+                wsPicture: "Gambar",
+                wsPicFile: "Unggah foto",
+                wsPicRandom: "Gambar acak",
+                wsPicErr: "Foto ini tidak dapat dibaca. Coba foto lain.",
                 wsInvite: "Undang",
                 wsInvited: "{name} dapat masuk dengan email itu",
                 wsCopyLink: "Salin tautan",
@@ -2239,7 +2267,7 @@
                 wsDeleteTxt: "Hapus {name} beserta semua Klien, proyek, dan task untuk seluruh tim? Ini tidak dapat dikembalikan.",
                 wsDeleteProject: "Hapus {name} beserta semua task dan goals? Ini tidak dapat dikembalikan.",
                 wsNew: "Workspace baru",
-                wsWorkspaceName: "Nama workspace",
+                wsWorkspaceName: "Nama kantor",
                 wsCreate: "Buat",
                 wsVerify: "Verifikasi email",
                 wsVerifySend: "Kirim email verifikasi",
@@ -2247,7 +2275,7 @@
                 wsVerified: "Sudah saya verifikasi",
                 wsNotVerified: "Email belum terverifikasi",
                 wsOff: "Workspace belum dapat dibuka",
-                wsLastLead: "Anda satu-satunya lead di sebuah workspace. Jadikan anggota lain lead atau hapus workspace itu dulu.",
+                wsLastLead: "Hanya Anda yang dapat mengelola sebuah workspace. Beri anggota lain jabatan Middle Associate ke atas atau hapus workspace itu dulu.",
                 months: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
             },
             en: {
@@ -2578,9 +2606,14 @@
                 wsMine: "Mine",
                 wsIcs: "Download to calendar",
                 wsMembers: "Members",
-                wsRole: "Role",
-                wsRoleMember: "Associate: own projects only",
-                wsRoleLead: "Lead: all clients, manages members",
+                wsTitle: "Position",
+                wsPic: "PIC",
+                wsCoPic: "Co-PIC",
+                wsRename: "Rename firm",
+                wsPicture: "Picture",
+                wsPicFile: "Upload photo",
+                wsPicRandom: "Random picture",
+                wsPicErr: "This photo cannot be read. Try another one.",
                 wsInvite: "Invite",
                 wsInvited: "{name} can sign in with that email",
                 wsCopyLink: "Copy link",
@@ -2592,7 +2625,7 @@
                 wsDeleteTxt: "Delete {name} with all its clients, projects and tasks for the whole team? This cannot be undone.",
                 wsDeleteProject: "Delete {name} with all its tasks and goals? This cannot be undone.",
                 wsNew: "New workspace",
-                wsWorkspaceName: "Workspace name",
+                wsWorkspaceName: "Firm name",
                 wsCreate: "Create",
                 wsVerify: "Verify your email",
                 wsVerifySend: "Send verification email",
@@ -2600,7 +2633,7 @@
                 wsVerified: "I have verified it",
                 wsNotVerified: "Email not verified yet",
                 wsOff: "Workspaces cannot be opened yet",
-                wsLastLead: "You are the only lead in a workspace. Make another member a lead or delete that workspace first.",
+                wsLastLead: "You are the only one who can manage a workspace. Give another member the position of Middle Associate or above, or delete that workspace first.",
                 months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
             }
         };
@@ -4273,7 +4306,7 @@
 
                 '  <div class="app-panel">' +
                 '  <header class="app-header">' +
-                '    <h1 class="page-title" id="page-title"></h1>' +
+                '    <h1 class="page-title" id="page-title"></h1>' + brandHTML() +
                 '    <nav class="month-nav" aria-label="Month">' +
                 '      <button type="button" class="month-btn" id="prev-month" aria-label="Previous month"><i data-lucide="chevron-left"></i></button>' +
                 '      <button type="button" class="month-label" id="month-label" aria-haspopup="dialog" aria-expanded="false"><span class="month-name" id="month-name"></span><span class="month-year" id="month-year"></span></button>' +
@@ -4283,6 +4316,9 @@
                 '  </header>' +
 
                 '  <main class="app-main">' +
+                '    <div class="segmented page-seg" id="page-seg" role="radiogroup" aria-label="' + t('tabWork') + '">' +
+                '      <button type="button" role="radio" data-tab="input">' + t('tabWork') + '</button><button type="button" role="radio" data-tab="rekap">' + t('tabReport') + '</button>' +
+                '    </div>' +
 
                 '    <section id="tab-input" class="tab-panel">' +
                 '      <div class="work-grid">' +
@@ -4394,7 +4430,7 @@
                 '    <div class="bnav-pill">' +
                 '      <button type="button" class="bnav-btn" id="bnav-work" aria-label="' + t('tabWork') + '"><i data-lucide="briefcase"></i></button>' +
                 '      <button type="button" class="bnav-btn" id="bnav-ws" aria-label="' + t('tabClients') + '"><i data-lucide="folder-kanban"></i></button>' +
-                '      <button type="button" class="bnav-btn" id="bnav-report" aria-label="' + t('tabReport') + '"><i data-lucide="chart-pie"></i></button>' +
+                '      <button type="button" class="bnav-btn" id="bnav-cal" aria-label="' + t('wsView_calendar') + '"><i data-lucide="calendar-days"></i></button>' +
                 '      <button type="button" class="bnav-btn" id="bnav-account" aria-label="' + t('navAccount') + '"><i data-lucide="user-round"></i></button>' +
                 '    </div>' +
                 '    <button type="button" class="bnav-new" id="bnav-new" aria-label="' + t('wsAdd') + '"><i data-lucide="plus"></i></button>' +
@@ -4523,15 +4559,19 @@
                 lsSet('woker_side', sideMin() ? 'full' : 'min');
                 syncSidebar();
             });
-            $('#month-glance').addEventListener('click', function (e) { if (e.target.closest('button')) setActiveTab('rekap'); });
+            $('#page-seg').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) setActiveTab(b.dataset.tab); });
             syncSidebar();
             bindWorkspace();
 
             // Phone bottom navigation
             $('#bnav-work').addEventListener('click', function () { closeEntrySheet(); tapTab('input'); });
-            $('#bnav-report').addEventListener('click', function () { closeEntrySheet(); tapTab('rekap'); });
+            $('#bnav-cal').addEventListener('click', function () { closeEntrySheet(); if (shownTab === 'ws' && onCalendar()) tapTab('ws'); else wsView('calendar'); });
             $('#bnav-new').addEventListener('click', openNew);
-            $('#bnav-ws').addEventListener('click', function () { closeEntrySheet(); if (shownTab === 'ws' && state.ws.open) wsOpen(''); else tapTab('ws'); });
+            $('#bnav-ws').addEventListener('click', function () {
+                closeEntrySheet();
+                var ws = state.ws;
+                if (ws.view === 'calendar' || (shownTab === 'ws' && (ws.open || ws.view === 'team'))) wsView('projects'); else tapTab('ws');
+            });
             $('#bnav-account').addEventListener('click', function () { closeEntrySheet(); openAccount(); });
             $('#form-close').addEventListener('click', function () { closeEntrySheet(); });
             $('#entry-backdrop').addEventListener('click', function () { closeEntrySheet(); });
@@ -4739,6 +4779,16 @@
             $('#side-toggle').setAttribute('aria-expanded', String(!min));
         };
 
+        // Phones: the report belongs to Work, and the Workspace has two places, its projects and the calendar
+        var onCalendar = function() { return state.ws.view === 'calendar' && !state.ws.open; };
+        var syncNav = function() {
+            var here = state.activeTab !== 'ws' ? 'bnav-work' : onCalendar() ? 'bnav-cal' : 'bnav-ws';
+            document.querySelectorAll('.bnav-btn').forEach(function (b) {
+                b.classList.toggle('active', b.id === here);
+                if (b.id === here) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+            });
+        };
+
         // Each tab keeps its own scroll position, and a reload returns to the same tab
         var tabScroll = {}, shownTab = null;
         var setActiveTab = function(tab) {
@@ -4750,12 +4800,8 @@
             appEl.classList.toggle('is-work', tab === 'input');
             appEl.classList.toggle('is-ws', tab === 'ws');
             $('#page-title').textContent = t(tab === 'rekap' ? 'tabReport' : 'tabWork');
-            [['input', '#bnav-work'], ['ws', '#bnav-ws'], ['rekap', '#bnav-report']].forEach(function (x) {
-                var on = x[0] === tab;
-                $('#tab-' + x[0]).hidden = !on;
-                $(x[1]).classList.toggle('active', on);
-                if (on) $(x[1]).setAttribute('aria-current', 'page'); else $(x[1]).removeAttribute('aria-current');
-            });
+            ['input', 'ws', 'rekap'].forEach(function (x) { $('#tab-' + x).hidden = x !== tab; });
+            $('#page-seg').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.tab === tab)); });
             renderWorkspace();
             if (from && from !== tab) scroller().scrollTop = tabScroll[tab] || 0;
         };
@@ -5383,8 +5429,7 @@
                 cols++;
                 for (var r = 6; r > 0; r--) cells += '<i class="' + (hours > step * (r - 1) + 0.01 ? 'is-on' : r <= 4 && hours ? 'is-goal' : '') + '"></i>';
             }
-            el.innerHTML = '<div><p>' + t('totalHours') + '</p><strong>' + fmtH(getTotalHours(getFilteredEntries())) + '</strong>' +
-                '<button type="button" class="btn btn-primary btn-sm">' + t('tabReport') + '</button></div>' +
+            el.innerHTML = '<div><p>' + t('totalHours') + '</p><strong>' + fmtH(getTotalHours(getFilteredEntries())) + '</strong></div>' +
                 '<div class="perf-grid" aria-hidden="true" style="--cols:' + cols + '">' + cells + '</div>';
         };
 
@@ -6894,9 +6939,14 @@
             arbitration: { id: ['Permohonan', 'Penunjukan arbiter', 'Pemeriksaan', 'Putusan'], en: ['Request', 'Tribunal appointment', 'Hearings', 'Award'] },
             transaction: { id: ['Uji tuntas', 'Penyusunan', 'Negosiasi', 'Penandatanganan', 'Closing'], en: ['Due diligence', 'Drafting', 'Negotiation', 'Signing', 'Closing'] }
         };
+        // From Middle Associate up: every client and project, and the members. A Junior Associate: the projects they are on.
+        var WS_TITLES = [['junior', 'Junior Associate'], ['middle', 'Middle Associate'], ['senior', 'Senior Associate'], ['counsel', 'Counsel'], ['partner', 'Partner']];
         var wsMe = function() { return ((state.user && state.user.email) || '').toLowerCase(); };
         var wsCur = function() { return state.ws.list.find(function (w) { return w.id === state.ws.id; }) || null; };
         var wsIsLead = function() { var w = wsCur(); return !!w && (w.leads || []).indexOf(wsMe()) >= 0; };
+        var wsTitle = function(w, email) { return (w.titles && w.titles[email]) || ((w.leads || []).indexOf(email) >= 0 ? 'partner' : 'junior'); };
+        // The PIC and Co-PIC of a project (first and second in p.pics) manage that project, whatever their position
+        var wsCanEdit = function(p) { return wsIsLead() || (p.pics || []).indexOf(wsMe()) >= 0; };
         var wsName = function(email) {
             var w = wsCur();
             return (w && w.names && w.names[email]) || String(email).split('@')[0];
@@ -7000,7 +7050,7 @@
         };
         var wsLeave = function(w) {
             var fs = window.FirebaseServices, me = wsMe();
-            var args = [wsRef(w.id), 'emails', fs.arrayRemove(me), new fs.FieldPath('names', me), fs.deleteField()];
+            var args = [wsRef(w.id), 'emails', fs.arrayRemove(me), new fs.FieldPath('names', me), fs.deleteField(), new fs.FieldPath('titles', me), fs.deleteField()];
             if ((w.leads || []).indexOf(me) >= 0) args.push('leads', fs.arrayRemove(me));
             return fs.updateDoc.apply(null, args);
         };
@@ -7117,21 +7167,74 @@
             var all = projectTasks(p);
             return all.length ? Math.round(all.filter(function (k) { return k.status === 'done'; }).length / all.length * 100) : 0;
         };
-        // The stages as steps: behind it, the current one, still to come
-        var stageArtHTML = function(p) {
-            var stages = p.stages || [], n = stages.length;
-            return '<span class="stage-art"><span class="stage-name">' + esc(stages[p.stage] || '') + '</span><span class="stage-bars" aria-hidden="true">' + stages.map(function (s, i) {
-                return '<i class="' + (i < p.stage ? 'is-past' : i === p.stage ? 'is-now' : '') + '" style="height:' + Math.round(26 + 74 * (i + 1) / n) + '%"></i>';
-            }).join('') + '</span></span>';
+        // The picture of a project: its own photo, or a drawing made from a seed in the client's colour
+        var artMade = {};
+        var coverArt = function(seed) {
+            if (artMade[seed]) return artMade[seed];
+            var n = 2166136261, shapes = '', i, x, y;
+            Array.from(seed).forEach(function (ch) { n = Math.imul(n ^ ch.codePointAt(0), 16777619); });
+            var rnd = function (from, to) {
+                n = n + 0x6D2B79F5 | 0;
+                var v = Math.imul(n ^ n >>> 15, 1 | n);
+                v = v + Math.imul(v ^ v >>> 7, 61 | v) ^ v;
+                return from + ((v ^ v >>> 14) >>> 0) / 4294967296 * (to - from);
+            };
+            var pick = function (list) { return list[Math.floor(rnd(0, list.length))]; };
+            var fill = function (shade) { return shade === 'w' ? ' fill="var(--card)" fill-opacity="0.85"' : ' fill="var(--c)" fill-opacity="' + shade + '"'; };
+            for (i = 0; i < 4; i++) rnd(0, 1); // seeds that look alike part ways
+            var kind = Math.floor(rnd(0, 5));
+            if (kind === 0) { // hills under a sun
+                shapes = '<circle cx="' + rnd(150, 310).toFixed() + '" cy="' + rnd(38, 60).toFixed() + '" r="' + rnd(18, 30).toFixed() + '"' + fill('w') + '/>';
+                [0.22, 0.42, 0.85].forEach(function (shade, k) {
+                    y = 78 + k * 24;
+                    shapes += '<path d="M0 ' + (y + rnd(-14, 14)).toFixed() + 'C' + rnd(50, 110).toFixed() + ' ' + (y - rnd(16, 44)).toFixed() + ' ' + rnd(130, 180).toFixed() + ' ' + (y + rnd(4, 26)).toFixed() + ' ' + rnd(190, 230).toFixed() + ' ' + (y - rnd(0, 12)).toFixed() + 'S320 ' + (y - rnd(10, 40)).toFixed() + ' 360 ' + (y + rnd(-8, 12)).toFixed() + 'V150H0Z"' + fill(shade) + '/>';
+                });
+            } else if (kind === 1) { // tiles of quarter circles
+                for (x = 0; x < 360; x += 60) for (y = -15; y < 150; y += 60) {
+                    var turn = pick([0, 90, 180, 270]), shade = pick(['w', 0.18, 0.4, 0.85, 0.85]), form = pick([0, 0, 0, 1, 2, 3]);
+                    shapes += form === 3 ? '' : '<g transform="translate(' + x + ' ' + y + ') rotate(' + turn + ' 30 30)">' + (form === 0 ? '<path d="M0 0H60A60 60 0 0 1 0 60Z"' : form === 1 ? '<circle cx="30" cy="30" r="22"' : '<path d="M0 0H60A30 30 0 0 1 0 0Z"') + fill(shade) + '/></g>';
+                }
+            } else if (kind === 2) { // rings from two corners
+                var left = pick([0, 1]);
+                [[left ? 40 : 320, 150, 7], [left ? 330 : 30, 10, 4]].forEach(function (c) {
+                    for (i = c[2]; i > 0; i--) shapes += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + i * 22 + '"' + (i % 2 ? fill(pick([0.85, 0.42])) : ' fill="var(--c-soft)"') + '/>';
+                });
+            } else if (kind === 3) { // leaves
+                for (x = rnd(18, 34); x < 350; x += rnd(40, 58)) {
+                    var top = rnd(22, 74), tone = pick([0.85, 0.42, 0.42]), wide = rnd(9, 13);
+                    shapes += '<g' + fill(tone) + '><rect x="' + (x - 1).toFixed() + '" y="' + top.toFixed() + '" width="2" height="150"/>';
+                    for (y = top; y < 150; y += 24) shapes += '<path d="M' + x.toFixed() + ' ' + (y + 22).toFixed() + 'q-' + (wide * 2).toFixed() + ' -4 -' + (wide * 1.7).toFixed() + ' -20q' + (wide * 1.7).toFixed() + ' 0 ' + (wide * 1.7).toFixed() + ' 20q' + (wide * 2).toFixed() + ' -4 ' + (wide * 1.7).toFixed() + ' -20q-' + (wide * 1.7).toFixed() + ' 0 -' + (wide * 1.7).toFixed() + ' 20z"/>';
+                    shapes += '</g>';
+                }
+            } else { // buildings
+                shapes = '<circle cx="' + rnd(150, 310).toFixed() + '" cy="' + rnd(30, 48).toFixed() + '" r="' + rnd(14, 22).toFixed() + '"' + fill('w') + '/>';
+                for (x = -6; x < 360; x += w + 6) {
+                    var w = Math.round(rnd(32, 58)), h = Math.round(rnd(44, 112)), dark = pick([0.85, 0.42, 0.24]);
+                    shapes += '<path d="' + pick(['M' + x + ' 150V' + (150 - h) + 'h' + w + 'V150z', 'M' + x + ' 150V' + (150 - h) + 'l' + w + ' -14V150z', 'M' + x + ' 150V' + (150 - h) + 'a' + w / 2 + ' ' + w / 2 + ' 0 0 1 ' + w + ' 0V150z']) + '"' + fill(dark) + '/>';
+                    for (y = 164 - h; y < 140; y += 16) for (i = x + 8; i + 6 <= x + w - 6; i += 12) shapes += '<rect x="' + i + '" y="' + y + '" width="5" height="7" rx="1"' + fill('w') + '/>';
+                }
+            }
+            return artMade[seed] = '<svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + shapes + '</svg>';
+        };
+        var COVER_PHOTO = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
+        var coverHTML = function(p, extra) {
+            var c = String(p.cover || p.id);
+            return '<span class="cover">' + (COVER_PHOTO.test(c) ? '<img src="' + c + '" alt="">' : coverArt(c)) + (extra || '') + '</span>';
+        };
+        var coverEditHTML = function(p) {
+            return '<div class="cover-box">' + coverHTML(p) + roundBtn('cover', 'image', t('wsPicture'), ' data-project="' + esc(p.id) + '"') + '</div>';
+        };
+        var lateHTML = function(x) { return x.late ? '<span class="ws-late">' + t('wsLateCount', { count: x.late }) + '</span>' : ''; };
+        // A project: its picture with the stage it is in, then how many tasks are done
+        var projectCardHTML = function(p) {
+            var pct = progressOf(p), x = projectInfo(p);
+            return '<button type="button" class="proj-card ' + wsColor(p.client) + '" data-ws="open" data-project="' + esc(p.id) + '">' + coverHTML(p, x.stage ? '<span class="stage-name">' + esc(x.stage) + '</span>' : '') +
+                '<strong>' + esc(p.name || p.client) + '</strong><small><span>' + esc(p.name ? p.client : '') + '</span>' + lateHTML(x) + '</small>' +
+                '<span class="progress"><i><b style="width:' + pct + '%"></b></i><span>' + pct + '%</span></span></button>';
         };
         var projectCardsHTML = function(list) {
             return '<div class="group-head"><h2>' + t('fProject') + '</h2><button type="button" class="btn-link" data-ws="view" data-view="projects">' + t('wsSeeAll') + '</button></div>' +
-                (list.length ? '<div class="proj-cards">' : '<div>') + list.map(function (p) {
-                    var pct = progressOf(p);
-                    return '<button type="button" class="proj-card ' + wsColor(p.client) + '" data-ws="open" data-project="' + esc(p.id) + '">' + stageArtHTML(p) +
-                        '<strong>' + esc(p.name || p.client) + '</strong><small>' + esc(p.name ? p.client : '') + '</small>' +
-                        '<span class="progress"><i><b style="width:' + pct + '%"></b></i><span>' + pct + '%</span></span></button>';
-                }).join('') + '</div>';
+                (list.length ? '<div class="proj-cards">' : '<div>') + list.map(projectCardHTML).join('') + '</div>';
         };
         var wsEmptyHTML = function(text, action) {
             return '<div class="empty-state"><p class="empty-title">' + esc(text) + '</p>' + (action || '') + '</div>';
@@ -7164,9 +7267,9 @@
         var wsStatus = function(p) { return p.status === 'done' || p.status === 'hold' ? p.status : 'active'; };
         var wsTasksHTML = function() {
             var me = wsMe(), today = getToday(), all = state.ws.taskAll;
-            var tasks = openTasks().filter(function (k) { return (all || (k.who || []).indexOf(me) >= 0) && matches(k.title + ' ' + (k.note || '') + ' ' + projectLabel(k.project) + ' ' + wsNames(k.who)); });
-            var cards = wsActive().filter(function (p) { return (all || (p.team || []).indexOf(me) >= 0) && matches(projectLabel(p) + ' ' + wsNames(p.team)); });
-            cards = cards.length || (state.ws.projects.length && !state.ws.query) ? projectCardsHTML(cards) : '';
+            var tasks = openTasks().filter(function (k) { return all || (k.who || []).indexOf(me) >= 0; });
+            var cards = wsActive().filter(function (p) { return all || (p.team || []).indexOf(me) >= 0; });
+            cards = state.ws.projects.length ? projectCardsHTML(cards) : '';
             if (!tasks.length) return cards + wsEmptyHTML(t('wsNoTasks'), state.ws.projects.length || !wsIsLead() ? '' : wsNewProjectBtn());
             var groups = [['wsLate', []], ['wsToday', []], ['wsNext', []], ['wsNoDate', []]];
             tasks.forEach(function (k) {
@@ -7177,7 +7280,8 @@
                 return '<section class="task-group">' + groupHeadHTML(t(g[0]), g[1].length) + taskListHTML(g[1]) + '</section>';
             }).join('');
         };
-        // The clients with their projects. Larger screens add a timeline from start to deadline.
+        // Phones: a picture card per project; its tasks show once it is opened.
+        // Larger screens: the clients with their projects on a timeline from start to deadline.
         var DAY_W = 14;
         var daysBetween = function(a, b) { return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000); };
         var projectInfo = function(p) {
@@ -7187,18 +7291,10 @@
         var wsProjectListHTML = function() {
             var list = state.ws.projects.filter(function (p) { return wsStatus(p) === state.ws.status && matches(projectLabel(p) + ' ' + wsNames(p.team)); });
             if (!list.length) return wsEmptyHTML(t('wsNoProjects'), wsIsLead() && !state.ws.projects.length ? wsNewProjectBtn() : '');
+            if (isPhone()) return groupHeadHTML(t('fProject'), list.length) + '<div class="proj-list">' + list.map(projectCardHTML).join('') + '</div>';
             var clients = {}, names;
             list.forEach(function (p) { (clients[p.client] = clients[p.client] || []).push(p); });
             names = Object.keys(clients).sort(byText);
-            var lateHTML = function (x) { return x.late ? ' · <span class="ws-late">' + t('wsLateCount', { count: x.late }) + '</span>' : ''; };
-            if (isPhone()) return names.map(function (c) {
-                return '<section class="task-group">' + groupHeadHTML(c, clients[c].length) + '<div class="task-list">' + clients[c].map(function (p) {
-                    var x = projectInfo(p), pct = progressOf(p);
-                    return '<button type="button" class="task-row proj-row ' + wsColor(c) + '" data-ws="open" data-project="' + esc(p.id) + '"><span class="task-title">' + esc(p.name || c) + '</span><span class="task-sub">' + esc(x.stage) + lateHTML(x) + '</span>' +
-                        '<span class="task-foot">' + whoHTML(p.team) + '<span class="task-when' + (x.overdue ? ' ws-late' : '') + '">' + dueLabel(p.due) + '</span></span>' +
-                        '<span class="progress"><i><b style="width:' + pct + '%"></b></i><span>' + pct + '%</span></span></button>';
-                }).join('') + '</div></section>';
-            }).join('');
 
             var today = getToday(), locale = state.lang === 'id' ? 'id-ID' : 'en-GB';
             var startOf = function (p) { return p.createdAt ? isoDate(new Date(p.createdAt)) : today; };
@@ -7224,7 +7320,7 @@
                         var end = p.due ? Math.min(weeks * 7, daysBetween(from, p.due) + 1) * DAY_W : Math.max(now, left) + 14 * DAY_W;
                         var width = Math.max(DAY_W * 2, end - left), wide = width > 150;
                         var stage = '<b>' + esc(x.stage) + '</b><small>' + x.step + '</small>';
-                        return '<div class="proj-row ' + wsColor(c) + '"><button type="button" class="tl-name"' + ref + '>' + tileHTML(c) + '<span><strong>' + esc(p.name || c) + '</strong><small>' + t('wsOpenCount', { count: x.open }) + lateHTML(x) + '</small></span>' + avatarsHTML(p.team || [], 3) + '</button>' +
+                        return '<div class="proj-row ' + wsColor(c) + '"><button type="button" class="tl-name"' + ref + '>' + tileHTML(c) + '<span><strong>' + esc(p.name || c) + '</strong><small>' + [t('wsOpenCount', { count: x.open }), lateHTML(x)].filter(Boolean).join(' · ') + '</small></span>' + avatarsHTML(p.team || [], 3) + '</button>' +
                             '<div class="tl-track"><button type="button" class="tl-bar' + (p.due ? '' : ' is-open') + '"' + ref + ' tabindex="-1" aria-hidden="true" style="left:' + left + 'px;width:' + width + 'px">' + (wide ? '<span>' + stage + '</span>' : '') + '</button>' +
                             '<span class="tl-end' + (x.overdue ? ' ws-late' : '') + '" style="left:' + (left + width) + 'px">' + (wide ? '' : stage) + dueLabel(p.due) + '</span></div></div>';
                     }).join('');
@@ -7345,9 +7441,10 @@
             var tasks = projectTasks(p).sort(byDue), x = projectInfo(p), phone = isPhone();
             var open = tasks.filter(function (k) { return k.status !== 'done'; });
             var done = tasks.filter(function (k) { return k.status === 'done'; }).sort(function (a, b) { return byText(b.doneAt || '', a.doneAt || ''); });
+            var pics = p.pics || [], team = pics.concat((p.team || []).filter(function (e) { return pics.indexOf(e) < 0; }));
             var row = function (label, value) { return '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>'; };
             return '<div class="ws-detail ' + wsColor(p.client) + '"><div class="ws-main">' +
-                (phone ? '<h2 class="proj-title">' + esc(p.name || p.client) + '</h2>' : '') +
+                (phone ? coverEditHTML(p) + '<h2 class="proj-title">' + esc(p.name || p.client) + '</h2>' : '') +
                 '<ol class="stage-list" aria-label="' + t('wsStages') + '">' + (p.stages || []).map(function (s, i) {
                     return '<li class="' + (i < p.stage ? 'is-past' : i === p.stage ? 'is-now' : '') + '"><button type="button" data-ws="stage" data-project="' + esc(p.id) + '" data-stage="' + i + '"' + (i === p.stage ? ' aria-current="step"' : '') + '>' + esc(s) + '</button></li>';
                 }).join('') + '</ol>' +
@@ -7355,8 +7452,8 @@
                 (open.length ? taskListHTML(open, { noProject: true }) : done.length ? '' : wsEmptyHTML(t('wsNoTasks'))) + '</section>' +
                 (done.length ? '<section class="task-group"><button type="button" class="group-head done-fold" data-ws="done-fold" aria-expanded="' + !!state.ws.doneOpen + '"><span class="fold-icon"><i data-lucide="chevron-down"></i></span><h2>' + t('wsDone') + '</h2><span class="count-pill">' + done.length + '</span></button>' +
                     (state.ws.doneOpen ? taskListHTML(done, { noProject: true }) : '') + '</section>' : '') +
-                '</div><aside class="ws-side">' +
-                '<dl class="facts">' + row(t('fAssoc'), (p.team || []).map(function (e) { return '<span class="who"><span class="avatar" aria-hidden="true">' + esc(initials(wsName(e))) + '</span><span>' + esc(wsName(e)) + '</span></span>'; }).join('') || t('wsNobody')) +
+                '</div><aside class="ws-side">' + (phone ? '' : coverEditHTML(p)) +
+                '<dl class="facts">' + row(t('fAssoc'), team.map(function (e) { return '<span class="who"><span class="avatar" aria-hidden="true">' + esc(initials(wsName(e))) + '</span><span>' + esc(wsName(e)) + '</span>' + (pics.indexOf(e) >= 0 ? '<span class="pic-tag">' + t(pics.indexOf(e) ? 'wsCoPic' : 'wsPic') + '</span>' : '') + '</span>'; }).join('') || t('wsNobody')) +
                 (p.due ? row(t('wsDue'), '<span class="' + (x.overdue ? 'ws-late' : '') + '">' + dueLabel(p.due) + '</span>') : '') +
                 (wsStatus(p) === 'active' ? '' : row(t('wsStatus'), t('wsStatus_' + p.status))) + '</dl>' +
                 wsGoalsHTML(p, 'week') + wsGoalsHTML(p, 'month') +
@@ -7366,25 +7463,25 @@
         var wsSwitchHTML = function() {
             return '<select id="ws-switch" aria-label="Workspace">' + optionsHTML(state.ws.list.map(function (x) { return [x.id, x.name]; }), state.ws.id) + '</select>';
         };
-        // The page heading. Phones: the logo and name on the first page, then a round back button and a centred title.
+        // The page heading. Phones: the logo and name over the projects, then a round back button and a centred title.
         var wsTopHTML = function(project) {
             var ws = state.ws, w = wsCur(), lead = wsIsLead(), tools = '', name;
             var back = roundBtn('back', 'arrow-left', t('wsBack'));
             if (isPhone()) {
-                if (!project && ws.view === 'tasks') {
+                if (!project && (ws.view === 'tasks' || ws.view === 'projects')) {
                     return '<header class="ws-top is-home"><h1>' + brandHTML() + '</h1><div class="ws-tools">' +
-                        roundBtn('view', 'users-round', t('wsView_team'), ' data-view="team"') + roundBtn('view', 'calendar-days', t('wsView_calendar'), ' data-view="calendar"') + '</div></header>' + (ws.list.length > 1 ? wsSwitchHTML() : '');
+                        roundBtn('view', 'users-round', t('wsView_team'), ' data-view="team"') + '</div></header>' + (ws.list.length > 1 ? wsSwitchHTML() : '');
                 }
                 name = project ? (project.name ? project.client : '') : t('wsView_' + ws.view);
-                if (project) tools = lead ? roundBtn('edit-project', 'ellipsis', t('wsEdit'), ' data-project="' + esc(project.id) + '"') : '';
+                if (project) tools = wsCanEdit(project) ? roundBtn('edit-project', 'ellipsis', t('wsEdit'), ' data-project="' + esc(project.id) + '"') : '';
                 else if (ws.view === 'team') tools = roundBtn('members', 'user-plus', t('wsMembers'));
                 else if (ws.view === 'calendar') tools = roundBtn('cal-menu', 'ellipsis', t('wsMore'));
-                return '<header class="ws-top">' + back + '<h1>' + esc(name) + '</h1><div class="ws-tools">' + tools + '</div></header>';
+                return '<header class="ws-top">' + (onCalendar() ? '<span></span>' : back) + '<h1>' + esc(name) + '</h1><div class="ws-tools">' + tools + '</div></header>';
             }
             var task = wsActive().length || project ? addBtn('new-task', t('wsTask'), project) : '';
             if (project) {
                 return '<header class="ws-top">' + tileHTML(project.client) + '<div class="ws-title"><h1>' + esc(project.name || project.client) + '</h1><nav aria-label="' + t('wsView_projects') + '"><button type="button" class="crumb" data-ws="view" data-view="projects">' + t('wsView_projects') + '</button>' + (project.name ? '<span>' + esc(project.client) + '</span>' : '') + '</nav></div>' +
-                    '<div class="ws-tools">' + (lead ? '<button type="button" class="btn btn-ghost btn-sm" data-ws="edit-project" data-project="' + esc(project.id) + '">' + t('wsEdit') + '</button>' : '') + task + '</div></header>';
+                    '<div class="ws-tools">' + (wsCanEdit(project) ? '<button type="button" class="btn btn-ghost btn-sm" data-ws="edit-project" data-project="' + esc(project.id) + '">' + t('wsEdit') + '</button>' : '') + task + '</div></header>';
             }
             if (ws.view === 'tasks') tools = segHTML('who', t('wsShow'), [['', t('wsMine')], ['1', t('wsAll')]], ws.taskAll ? '1' : '') + task;
             else if (ws.view === 'projects') tools = searchHTML('') + '<select id="ws-status" class="select-sm" aria-label="' + t('wsStatus') + '">' + optionsHTML(statusOptions(), ws.status) + '</select>' + (lead ? addBtn('new-project', t('fProject')) : '');
@@ -7453,6 +7550,7 @@
                 html += '<nav class="side-group" aria-label="Workspace"><div class="side-label">' + (ws.list.length > 1
                         ? wsSwitchHTML()
                         : '<span title="' + esc(w.name) + '">' + esc(w.name) + '</span>') +
+                    (lead ? '<button type="button" class="icon-btn" data-ws="rename" aria-label="' + t('wsRename') + '" title="' + t('wsRename') + '"><i data-lucide="pencil-line"></i></button>' : '') +
                     '<button type="button" class="icon-btn" data-ws="members" aria-label="' + t('wsMembers') + '" title="' + t('wsMembers') + '"><i data-lucide="user-plus"></i></button></div>' +
                     WS_VIEWS.map(function (v) {
                         return item('data-ws="view" data-view="' + v + '"', { tasks: 'circle-check-big', projects: 'briefcase', team: 'users-round', calendar: 'calendar-days' }[v], t('wsView_' + v), onWs && !open && ws.view === v);
@@ -7482,6 +7580,7 @@
 
         var renderWorkspace = function() {
             renderSidebar();
+            syncNav();
             var el = $('#tab-ws');
             if (!el || state.activeTab !== 'ws') return;
             var ws = state.ws, w = wsCur(), body, project = ws.open ? wsProject(ws.open) : null;
@@ -7494,7 +7593,7 @@
 
             if (!w) el.innerHTML = '<div class="ws-body">' + wsStartHTML() + '</div>';
             else {
-                body = project ? wsDetailHTML : ws.view === 'projects' ? wsProjectsHTML : ws.view === 'team' ? wsTeamHTML : ws.view === 'calendar' ? wsCalendarHTML : wsHomeHTML;
+                body = project ? wsDetailHTML : ws.view === 'projects' || (isPhone() && ws.view === 'tasks') ? wsProjectsHTML : ws.view === 'team' ? wsTeamHTML : ws.view === 'calendar' ? wsCalendarHTML : wsTasksHTML;
                 el.innerHTML = wsTopHTML(project) + '<div class="ws-body is-' + (project ? 'detail' : ws.view) + '">' + (ws.projectsLoaded ? body(project) : wsLoadingHTML) + '</div>';
             }
             el.dataset.page = page;
@@ -7514,9 +7613,6 @@
         var showNow = function() {
             var tl = document.querySelector('#tab-ws .tl');
             if (tl) tl.closest('.ws-body').scrollLeft = Math.max(0, tl.dataset.now - 14 * DAY_W);
-        };
-        var wsHomeHTML = function() {
-            return (isPhone() ? searchHTML(filterHTML('ws-who', t('wsShow'), [['', t('wsMine')], ['1', t('wsAll')]], state.ws.taskAll ? '1' : '')) : '') + '<div id="ws-list">' + wsTasksHTML() + '</div>';
         };
         // Go to a page of the Workspace, from anywhere in the app
         var wsShow = function() {
@@ -7593,17 +7689,31 @@
         var rawItem = function(project, kind, id) { return Object.assign({}, ((project[kind] || {})[id]) || {}); };
 
         var openProjectForm = function(project) {
-            var w = wsCur(), p = project || { client: '', name: '', team: [wsMe()], stages: WS_STAGES.general[state.lang], stage: 0, status: 'active', due: '' };
+            var w = wsCur(), p = project || { client: '', name: '', team: [wsMe()], pics: [wsMe()], stages: WS_STAGES.general[state.lang], stage: 0, status: 'active', due: '' };
+            var picOptions = function (n) {
+                var cur = (p.pics || [])[n] || '';
+                return optionsHTML((n || !cur ? [['', '-']] : []).concat(byPosition(w, w.emails).map(function (e) { return [e, wsName(e)]; })), cur);
+            };
             var overlay = wsDialog(t(project ? 'wsEditProject' : 'wsNewProject'),
                 '<div class="field"><label class="label" for="wp-client">' + t('fClient') + '</label>' + comboHTML('wp-client', '', p.client) + '</div>' +
                 '<div class="field"><label class="label" for="wp-name">' + t('fProject') + '</label>' + comboHTML('wp-name', t('fProjectOpt'), p.name) + '</div>' +
+                '<div class="field-row is-pair"><div class="field"><label class="label" for="wp-pic">' + t('wsPic') + '</label><select id="wp-pic">' + picOptions(0) + '</select></div>' +
+                '<div class="field"><label class="label" for="wp-copic">' + t('wsCoPic') + '</label><select id="wp-copic">' + picOptions(1) + '</select></div></div>' +
                 '<div class="field"><span class="label">' + t('fAssoc') + '</span><div class="pick-list" id="wp-team">' + pickListHTML(w.emails, p.team || []) + '</div></div>' +
                 '<div class="field-row is-pair"><div class="field"><label class="label" for="wp-due">' + t('wsDue') + '</label><input id="wp-due" type="date" value="' + esc(p.due || '') + '"></div>' +
                 (project
                     ? '<div class="field"><label class="label" for="wp-status">' + t('wsStatus') + '</label><select id="wp-status">' + optionsHTML(['active', 'hold', 'done'].map(function (s) { return [s, t('wsStatus_' + s)]; }), wsStatus(p)) + '</select></div>'
                     : '<div class="field"><label class="label" for="wp-type">' + t('wsType') + '</label><select id="wp-type">' + optionsHTML(Object.keys(WS_STAGES).map(function (s) { return [s, t('wsType_' + s)]; }), 'general') + '</select></div>') + '</div>' +
                 '<div class="field"><label class="label" for="wp-stages">' + t('wsStagesHint') + '</label><textarea id="wp-stages" rows="5" required>' + esc((p.stages || []).join('\n')) + '</textarea></div>',
-                wsFormActions(!!project));
+                wsFormActions(!!project && wsIsLead()));
+            // The PIC and Co-PIC are always on the team
+            var pics = function () {
+                return ['#wp-pic', '#wp-copic'].map(function (id) { return overlay.querySelector(id).value; }).filter(function (e, n, all) { return e && all.indexOf(e) === n; });
+            };
+            overlay.addEventListener('change', function (e) {
+                if (e.target.id !== 'wp-pic' && e.target.id !== 'wp-copic') return;
+                overlay.querySelectorAll('#wp-team input').forEach(function (i) { if (pics().indexOf(i.value) >= 0) i.checked = true; });
+            });
             var val = function (id) { return overlay.querySelector(id).value.trim(); };
             overlay.querySelector('#wp-client').required = true;
             mountCombo(overlay.querySelector('[data-combo="wp-client"]'), 'client');
@@ -7619,8 +7729,10 @@
                 if (!client || !stages.length) return;
                 // The current stage follows its name when the list is reordered
                 var at = stages.indexOf((p.stages || [])[p.stage]);
+                var team = picked(overlay.querySelector('#wp-team'));
+                pics().forEach(function (e) { if (team.indexOf(e) < 0) team.push(e); });
                 var data = {
-                    client: client, name: val('#wp-name'), team: picked(overlay.querySelector('#wp-team')), due: val('#wp-due'),
+                    client: client, name: val('#wp-name'), pics: pics(), team: team, due: val('#wp-due'),
                     stages: stages, stage: at >= 0 ? at : Math.min(p.stage || 0, stages.length - 1),
                     status: project ? val('#wp-status') : 'active'
                 };
@@ -7636,7 +7748,8 @@
                 closeModal(overlay);
                 wsShow();
             });
-            if (project) overlay.querySelector('[data-delete]').addEventListener('click', function () {
+            var del = overlay.querySelector('[data-delete]');
+            if (del) del.addEventListener('click', function () {
                 closeModal(overlay);
                 showConfirm(t('wsDeleteProject', { name: projectLabel(project) }), t('modalDeleteBtn'), function () {
                     var fs = window.FirebaseServices;
@@ -7647,10 +7760,71 @@
             });
         };
 
+        // A photo is cut to the shape of the card and made small enough to be kept with the project
+        var shrinkPhoto = function(file) {
+            return createImageBitmap(file).then(function (img) {
+                var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d'), out = '';
+                canvas.width = Math.min(800, img.width);
+                canvas.height = Math.round(canvas.width * Math.min(0.6, img.height / img.width));
+                var cut = canvas.height / canvas.width * img.width;
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, (img.height - cut) / 2, img.width, cut, 0, 0, canvas.width, canvas.height);
+                for (var q = 0.8; q > 0.2 && (!out || out.length > 120000); q -= 0.15) out = canvas.toDataURL('image/jpeg', q);
+                if (out.length > 200000) throw new Error('photo too large');
+                return out;
+            });
+        };
+        var openCover = function(p) {
+            var cover = p.cover || p.id;
+            var overlay = wsDialog(t('wsPicture'), '<div class="' + wsColor(p.client) + '" id="wc-view"></div>' +
+                '<div class="pic-tools"><button type="button" class="btn btn-ghost" data-do="file"><i data-lucide="image-up"></i>' + t('wsPicFile') + '</button>' +
+                '<button type="button" class="btn btn-ghost" data-do="random"><i data-lucide="shuffle"></i>' + t('wsPicRandom') + '</button></div>' +
+                '<input type="file" id="wc-file" accept="image/*" hidden>', wsFormActions(false));
+            var file = overlay.querySelector('#wc-file');
+            var draw = function () { overlay.querySelector('#wc-view').innerHTML = coverHTML({ id: p.id, cover: cover }); };
+            draw();
+            refreshIcons();
+            overlay.addEventListener('click', function (e) {
+                var b = e.target.closest('[data-do]');
+                if (!b) return;
+                if (b.dataset.do === 'file') { file.click(); return; }
+                cover = 'v' + wsId();
+                draw();
+            });
+            file.addEventListener('change', function () {
+                var photo = file.files[0];
+                file.value = '';
+                if (photo) shrinkPhoto(photo).then(function (v) { cover = v; draw(); }, function (err) { console.warn('Photo not read:', err); showInfoModal(t('wsPicErr')); });
+            });
+            overlay.querySelector('form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                closeModal(overlay);
+                if (cover !== (p.cover || p.id)) wsSave(p, { cover: cover });
+            });
+        };
+
+        var openRename = function() {
+            var w = wsCur(), fs = window.FirebaseServices;
+            var overlay = wsDialog(t('wsRename'), '<div class="field"><label class="label" for="wr-name">' + t('wsWorkspaceName') + '</label><input id="wr-name" type="text" maxlength="80" required value="' + esc(w.name) + '"></div>', wsFormActions(false));
+            overlay.querySelector('form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                var name = overlay.querySelector('#wr-name').value.trim();
+                if (!name) return;
+                closeModal(overlay);
+                if (name !== w.name) writeLocal(fs.updateDoc(wsRef(w.id), { name: name }));
+            });
+        };
+
+        // Partners first, then by name
+        var byPosition = function(w, emails) {
+            var rank = function (e) { return WS_TITLES.findIndex(function (x) { return x[0] === wsTitle(w, e); }); };
+            return emails.slice().sort(function (a, b) { return rank(b) - rank(a) || byText(wsName(a), wsName(b)); });
+        };
         var openMembers = function() {
             var fs = window.FirebaseServices, id = state.ws.id, lead = wsIsLead(), me = wsMe();
             var w = wsCur();
-            var overlay = openModal('<h2 class="modal-title">' + esc(w.name) + '</h2><div class="ws-members"></div>', true);
+            var overlay = openModal('<div class="members-head"><h2 class="modal-title">' + esc(w.name) + '</h2>' + (lead ? '<button type="button" class="icon-btn" data-rename aria-label="' + t('wsRename') + '" title="' + t('wsRename') + '"><i data-lucide="pencil-line"></i></button>' : '') + '</div><div class="ws-members"></div>', true);
             makeSheet(overlay);
             var box = overlay.querySelector('.ws-members');
             var fail = function (err) { console.error('Workspace save error:', err); showInfoModal(t('syncErr')); };
@@ -7661,18 +7835,18 @@
             var draw = function () {
                 w = state.ws.list.find(function (x) { return x.id === id; });
                 if (!w) { closeModal(overlay); return; }
-                var roles = [['member', 'Associate'], ['lead', 'Lead']];
-                box.innerHTML = '<div class="member-list">' + w.emails.slice().sort(function (a, b) { return byText(wsName(a), wsName(b)); }).map(function (e) {
-                        var isLead = w.leads.indexOf(e) >= 0;
+                box.innerHTML = '<div class="member-list">' + byPosition(w, w.emails).map(function (e) {
+                        // Nobody can take their own access away here, so a workspace always has someone to manage it
+                        var titles = e === me ? WS_TITLES.slice(1) : WS_TITLES;
                         return '<div class="member-row"><div><strong>' + esc(wsName(e)) + '</strong><small>' + esc(e) + '</small></div>' +
-                            (lead && e !== me
-                                ? '<select class="select-sm" data-role="' + esc(e) + '" aria-label="' + t('wsRole') + ': ' + esc(wsName(e)) + '">' + optionsHTML(roles, isLead ? 'lead' : 'member') + '</select>' +
-                                  '<button type="button" class="icon-btn" data-remove="' + esc(e) + '" aria-label="' + t('modalDeleteBtn') + ': ' + esc(wsName(e)) + '"><i data-lucide="x"></i></button>'
-                                : '<span class="count-badge">' + (isLead ? 'Lead' : 'Associate') + '</span>') + '</div>';
+                            (lead
+                                ? '<select class="select-sm" data-title="' + esc(e) + '" aria-label="' + t('wsTitle') + ': ' + esc(wsName(e)) + '">' + optionsHTML(titles, wsTitle(w, e)) + '</select>' +
+                                  (e === me ? '<span class="icon-btn" aria-hidden="true"></span>' : '<button type="button" class="icon-btn" data-remove="' + esc(e) + '" aria-label="' + t('modalDeleteBtn') + ': ' + esc(wsName(e)) + '"><i data-lucide="x"></i></button>')
+                                : '<span class="member-title">' + WS_TITLES.find(function (x) { return x[0] === wsTitle(w, e); })[1] + '</span>') + '</div>';
                     }).join('') + '</div>' +
                     (lead ? '<form class="modal-fields" id="ws-invite"><div class="field-row"><div class="field"><label class="label" for="wi-name">' + t('accountName') + '</label><input id="wi-name" type="text" maxlength="60" required autocomplete="off"></div>' +
                         '<div class="field"><label class="label" for="wi-email">' + t('emailLabel') + '</label><input id="wi-email" type="email" maxlength="200" required autocomplete="off" autocapitalize="off"></div></div>' +
-                        '<div class="field"><label class="label" for="wi-role">' + t('wsRole') + '</label><select id="wi-role">' + optionsHTML([['member', t('wsRoleMember')], ['lead', t('wsRoleLead')]], 'member') + '</select></div>' +
+                        '<div class="field"><label class="label" for="wi-title">' + t('wsTitle') + '</label><select id="wi-title">' + optionsHTML(WS_TITLES, 'junior') + '</select></div>' +
                         '<button type="submit" class="btn btn-primary">' + t('wsInvite') + '</button></form>' : '') +
                     '<div class="settings-links">' +
                     '<button type="button" class="settings-link" data-new><i data-lucide="plus"></i><span>' + t('wsNew') + '</span></button>' +
@@ -7681,13 +7855,15 @@
                 refreshIcons();
             };
             draw();
+            if (lead) overlay.querySelector('[data-rename]').addEventListener('click', function () { closeModal(overlay); openRename(); });
             box.addEventListener('submit', function (e) {
                 e.preventDefault();
                 var name = box.querySelector('#wi-name').value.trim(), email = box.querySelector('#wi-email').value.trim().toLowerCase();
                 if (!name || !email) return;
                 if (w.emails.indexOf(email) >= 0) { showInfoModal(t('wsAlready')); return; }
-                var args = ['emails', fs.arrayUnion(email), new fs.FieldPath('names', email), name];
-                if (box.querySelector('#wi-role').value === 'lead') args.push('leads', fs.arrayUnion(email));
+                var title = box.querySelector('#wi-title').value;
+                var args = ['emails', fs.arrayUnion(email), new fs.FieldPath('names', email), name, new fs.FieldPath('titles', email), title];
+                if (title !== 'junior') args.push('leads', fs.arrayUnion(email));
                 box.querySelector('[type="submit"]').disabled = true;
                 fs.updateDoc.apply(null, [wsRef(id)].concat(args)).then(function () {
                     draw();
@@ -7695,8 +7871,8 @@
                 }, function (err) { box.querySelector('[type="submit"]').disabled = false; fail(err); });
             });
             box.addEventListener('change', function (e) {
-                var who = e.target.dataset.role;
-                if (who) change(['leads', e.target.value === 'lead' ? fs.arrayUnion(who) : fs.arrayRemove(who)]);
+                var who = e.target.dataset.title, title = e.target.value;
+                if (who) change([new fs.FieldPath('titles', who), title, 'leads', title === 'junior' ? fs.arrayRemove(who) : fs.arrayUnion(who)]);
             });
             box.addEventListener('click', function (e) {
                 var rm = e.target.closest('[data-remove]');
@@ -7704,8 +7880,10 @@
                     var who = rm.dataset.remove;
                     showConfirm(t('wsRemoveTxt', { name: wsName(who) }), t('modalDeleteBtn'), function () {
                         // The name stays, so finished work still shows who did it
-                        change(['emails', fs.arrayRemove(who), 'leads', fs.arrayRemove(who)]).then(function () {
-                            state.ws.projects.forEach(function (p) { if ((p.team || []).indexOf(who) >= 0) wsSave(p, { team: fs.arrayRemove(who) }); });
+                        change(['emails', fs.arrayRemove(who), 'leads', fs.arrayRemove(who), new fs.FieldPath('titles', who), fs.deleteField()]).then(function () {
+                            state.ws.projects.forEach(function (p) {
+                                if ((p.team || []).indexOf(who) >= 0) wsSave(p, { team: fs.arrayRemove(who), pics: fs.arrayRemove(who) });
+                            });
                         });
                     });
                 } else if (e.target.closest('[data-new]')) {
@@ -7719,12 +7897,13 @@
             });
         };
         var createWorkspace = function(name) {
-            var fs = window.FirebaseServices, me = wsMe(), names = {}, ref = fs.doc(wsCol());
+            var fs = window.FirebaseServices, me = wsMe(), names = {}, titles = {}, ref = fs.doc(wsCol());
             names[me] = state.userName;
+            titles[me] = 'partner';
             state.ws.id = ref.id;
             state.ws.open = '';
             state.ws.view = 'projects';
-            fs.setDoc(ref, { name: name, emails: [me], leads: [me], names: names, createdAt: new Date().toISOString() })
+            fs.setDoc(ref, { name: name, emails: [me], leads: [me], names: names, titles: titles, createdAt: new Date().toISOString() })
                 .catch(function (err) { console.error('Workspace create error:', err); showInfoModal(t(err && err.code === 'permission-denied' ? 'wsOff' : 'syncErr')); });
         };
         var openNewWorkspace = function() {
@@ -7843,6 +8022,8 @@
                 else if (d.ws === 'back') { if (state.ws.open) wsOpen(''); else wsView('tasks'); }
                 else if (d.ws === 'fold') { state.ws.fold[d.client] = b.getAttribute('aria-expanded') !== 'true'; renderSidebar(); }
                 else if (d.ws === 'members') openMembers();
+                else if (d.ws === 'rename') openRename();
+                else if (p && d.ws === 'cover') openCover(p);
                 else if (d.ws === 'new-project') openProjectForm();
                 else if (d.ws === 'new-task') openTaskForm(p);
                 else if (d.ws === 'ics') downloadIcs();
@@ -7914,13 +8095,12 @@
             el.addEventListener('input', function (e) {
                 if (e.target.id !== 'ws-search') return;
                 state.ws.query = e.target.value.trim();
-                $('#ws-list').innerHTML = state.ws.view === 'projects' ? wsProjectListHTML() : wsTasksHTML();
+                $('#ws-list').innerHTML = wsProjectListHTML();
                 refreshIcons();
                 showNow();
             });
             el.addEventListener('change', function (e) {
                 if (e.target.id === 'ws-status') { state.ws.status = e.target.value; renderWorkspace(); }
-                else if (e.target.id === 'ws-who') { state.ws.taskAll = !!e.target.value; renderWorkspace(); }
             });
         };
 

@@ -2,8 +2,9 @@ rules_version = '2';
 
 // Woker security rules.
 // Each person can read and write only the entries under their own account.
-// A workspace is shared: leads see and manage every project, everyone else
-// sees only the projects whose team lists them.
+// A workspace is shared. 'leads' holds everyone from Middle Associate up: they see and manage
+// every project. Everyone else sees only the projects whose team lists them.
+// Each project also names a PIC and a Co-PIC, of any position, who manage that project.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -25,12 +26,13 @@ service cloud.firestore {
 
     match /artifacts/{appId}/workspaces/{wsId} {
       function validWorkspace(d) {
-        return d.keys().hasOnly(['name', 'emails', 'leads', 'names', 'createdAt'])
+        return d.keys().hasOnly(['name', 'emails', 'leads', 'names', 'titles', 'createdAt'])
                && d.name is string && d.name.size() > 0 && d.name.size() <= 80
                && d.emails is list && d.emails.size() <= 200
                && d.leads is list && d.leads.size() > 0
                && d.emails.hasAll(d.leads)
-               && d.names is map;
+               && d.names is map
+               && d.get('titles', {}) is map;
       }
       function changed() {
         return request.resource.data.diff(resource.data).affectedKeys();
@@ -46,9 +48,10 @@ service cloud.firestore {
                     && validWorkspace(request.resource.data)
                     && (me() in resource.data.leads
                         || (me() in resource.data.emails
-                            && changed().hasOnly(['emails', 'names'])
+                            && changed().hasOnly(['emails', 'names', 'titles'])
                             && request.resource.data.emails == resource.data.emails.removeAll([me()])
-                            && request.resource.data.names.diff(resource.data.names).affectedKeys().hasOnly([me()])));
+                            && request.resource.data.names.diff(resource.data.names).affectedKeys().hasOnly([me()])
+                            && request.resource.data.get('titles', {}).diff(resource.data.get('titles', {})).affectedKeys().hasOnly([me()])));
       allow delete: if verified() && me() in resource.data.leads;
 
       match /projects/{projectId} {
@@ -57,21 +60,26 @@ service cloud.firestore {
         }
         function isLead() { return verified() && me() in ws().leads; }
         function onTeam() { return verified() && me() in resource.data.team && me() in ws().emails; }
+        function isPic() { return onTeam() && me() in resource.data.get('pics', []); }
         function validProject(d) {
           return d.client is string && d.client.size() > 0
                  && d.name is string
                  && d.team is list
+                 && d.get('pics', []) is list && d.get('pics', []).size() <= 2 && d.team.hasAll(d.get('pics', []))
+                 && d.get('cover', '') is string && d.get('cover', '').size() <= 200000
                  && d.updatedBy == me();
         }
 
         allow read: if isLead() || onTeam();
         allow create: if isLead() && validProject(request.resource.data);
-        // The team updates progress. Client, name, deadline, team and status stay with the leads.
+        // The team updates progress and the picture. Client, name, deadline, team, status, PIC and
+        // Co-PIC stay with the PIC, the Co-PIC and the leads of the workspace.
         allow update: if validProject(request.resource.data)
                       && (isLead()
+                          || isPic()
                           || (onTeam()
                               && request.resource.data.diff(resource.data).affectedKeys()
-                                   .hasOnly(['stage', 'goals', 'endGoal', 'tasks', 'updatedAt', 'updatedBy'])));
+                                   .hasOnly(['stage', 'goals', 'tasks', 'cover', 'updatedAt', 'updatedBy'])));
         allow delete: if isLead();
       }
     }
