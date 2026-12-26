@@ -1401,14 +1401,56 @@
         .ws-filter { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-4); }
         .ws-filter .search-box { flex: 1; min-width: 0; margin: 0; }
 
-        .task-row { display: flex; align-items: flex-start; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-2); border-bottom: 1px solid var(--line); }
-        .task-row:last-child { border-bottom: none; }
+        .task-group { margin-bottom: var(--sp-8); }
+        .task-group > .list-head { justify-content: flex-start; }
+        .task-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--sp-3); }
+        /* A task card: the bar on the left tells its state */
+        .task-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-2); align-content: space-between; padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-6); background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
+        .task-row::before { content: ""; position: absolute; left: 10px; top: var(--sp-4); bottom: var(--sp-4); width: 4px; border-radius: 2px; background: var(--line-strong); }
+        .task-row.is-doing::before { background: var(--accent); }
+        .task-row.is-late::before { background: var(--negative); }
+        .task-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--sp-2); min-height: 32px; margin-top: var(--sp-1); font-size: 13px; color: var(--text-2); }
+        .task-foot .who { flex: 1; }
+        .who { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+        .who > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .avatars { display: flex; flex-shrink: 0; }
+        .avatar { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--tint); color: var(--accent); box-shadow: 0 0 0 2px var(--card); font-size: 10px; font-weight: 600; }
+        .avatar + .avatar { margin-left: -3px; }
+        .avatar.is-more { background: var(--raised); color: var(--text-2); }
+        .task-when { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+        .task-when .lucide { width: 14px; height: 14px; }
+
+        /* Active projects as a row of cards, scrolled sideways */
+        .proj-cards { display: flex; gap: var(--sp-3); margin: 0 calc(var(--sp-4) * -1) var(--sp-8); padding: 2px var(--sp-4) var(--sp-2); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 var(--sp-4); scrollbar-width: none; }
+        .proj-cards::-webkit-scrollbar { display: none; }
+        .proj-card { flex: 0 0 min(260px, 76vw); display: flex; flex-direction: column; min-height: 148px; padding: var(--sp-4); background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); scroll-snap-align: start; text-align: left; cursor: pointer; font-size: 14px; line-height: 20px; color: var(--text); }
+        .proj-card small { font-size: 12px; line-height: 16px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .proj-card strong { font-weight: 500; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin: 2px 0 var(--sp-3); }
+        .proj-card-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-top: auto; font-size: 13px; color: var(--text-2); }
+        .proj-card .proj-steps { margin-top: var(--sp-3); }
+        .proj-card .proj-steps i { max-width: none; }
+        @media (hover: hover) and (pointer: fine) { .proj-card:hover strong { color: var(--accent); } }
+
+        /* Week: seven days to pick from, then that day's schedule */
+        .week-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-3); }
+        .week-head h2 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 500; }
+        .week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-1); padding-bottom: var(--sp-4); margin-bottom: var(--sp-5); border-bottom: 1px solid var(--line-strong); }
+        .week-day { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); min-height: 68px; padding: var(--sp-2) 0 var(--sp-3); background: none; border: 1px solid transparent; border-radius: var(--r-lg); cursor: pointer; font-size: 13px; line-height: 18px; color: var(--text-3); }
+        .week-day b { font-size: 16px; line-height: 20px; font-weight: 500; color: var(--text); }
+        .week-day.is-today b { color: var(--accent); font-weight: 600; }
+        .week-day[aria-pressed="true"] { background: var(--card); border-color: var(--line); box-shadow: var(--shadow-sm); }
+        .week-day i { position: absolute; bottom: 6px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+        .week-row { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--sp-3); max-width: 760px; margin-bottom: var(--sp-3); }
+        .week-time { padding-top: var(--sp-4); font-size: 13px; line-height: 20px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+        .task-row.is-project { display: block; padding-top: var(--sp-4); padding-bottom: var(--sp-4); text-align: left; cursor: pointer; font-size: 14px; line-height: 20px; color: var(--text); }
+        .task-row.is-project::before { background: var(--brand); }
+
         .task-check { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; background: none; border: none; border-radius: var(--r-sm); cursor: pointer; color: var(--text-3); }
         .task-check .lucide { width: 20px; height: 20px; }
         .task-check.is-doing { color: var(--accent); }
         .task-check.is-done { color: var(--positive); }
-        .task-main { flex: 1; min-width: 0; padding: 6px 0; background: none; border: none; border-radius: var(--r-xs); text-align: left; cursor: pointer; font-size: 14px; line-height: 20px; color: var(--text); }
-        .task-title { display: block; overflow-wrap: anywhere; }
+        .task-main { min-width: 0; padding: 6px 0; background: none; border: none; border-radius: var(--r-xs); text-align: left; cursor: pointer; font-size: 14px; line-height: 20px; color: var(--text); }
+        .task-title { display: block; font-weight: 500; overflow-wrap: anywhere; }
         .task-row.is-done .task-title { color: var(--text-3); text-decoration: line-through; }
         .task-sub { display: flex; flex-wrap: wrap; column-gap: var(--sp-3); font-size: 12px; line-height: 18px; color: var(--text-3); }
         .task-sub span { min-width: 0; overflow-wrap: anywhere; }
@@ -1427,7 +1469,6 @@
         .proj-steps { display: flex; gap: 3px; margin-top: 6px; }
         .proj-steps i { flex: 1; max-width: 32px; height: 4px; border-radius: 2px; background: var(--line-strong); }
         .proj-steps i.is-on { background: var(--accent); }
-        .proj-team { font-size: 13px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .proj-due { font-size: 13px; color: var(--text-2); text-align: right; }
         .proj-due.ws-late { color: var(--negative); }
 
@@ -1441,7 +1482,9 @@
         .stage-list .is-now button { background: var(--brand); border-color: transparent; color: var(--on-brand); }
         .ws-detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); align-items: start; }
         @media (min-width: 1024px) { .ws-detail { grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); } }
-        .ws-detail .ws-group { margin-bottom: 0; }
+        .ws-detail .task-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+        .done-fold { margin-top: var(--sp-4); border: none; border-radius: var(--r-md) !important; }
+        .done-fold + .task-grid { margin-top: var(--sp-3); }
         .goal-card { padding: var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-5); }
         .goal-set { margin: 0; }
         .goal-set h3 { margin: 0 0 var(--sp-1); font-size: 13px; line-height: 20px; font-weight: 500; color: var(--text-2); }
@@ -1490,7 +1533,8 @@
 
         @media (pointer: coarse) {
             .task-check { width: 44px; height: 44px; }
-            .task-main { padding: 12px 0; }
+            .task-main { padding: 10px 0 6px; }
+            .task-foot { min-height: 44px; margin-top: 0; }
             .pick-list label, .stage-list button, .goal-add, .ws-back, .cal-links a, .cal-links button { min-height: 44px; }
             .goal-row { min-height: 44px; }
             .goal-row > span { padding: 12px 0; }
@@ -1501,7 +1545,7 @@
             .ws-bar { margin-bottom: var(--sp-4); }
             .ws-bar .segmented { flex: 1 1 100%; }
             .ws-bar .segmented button { padding: 0 2px; }
-            .ws-tools { width: 100%; }
+            .ws-bar .ws-tools { width: 100%; }
             .ws-tools .select-sm { flex: 1; max-width: none; }
             .ws-tools .btn-primary { margin-left: auto; }
             .proj-row { grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-2) var(--sp-3); }
@@ -1927,6 +1971,9 @@
                 wsNoProjects: "Belum ada proyek",
                 wsNoTeam: "Belum ada tim di proyek ini",
                 wsNoDates: "Belum ada tenggat",
+                wsWeek: "Minggu",
+                wsMonth: "Bulan",
+                wsSeeAll: "Lihat semua",
                 wsAll: "Semua",
                 wsMine: "Saya",
                 wsIcs: "Unduh ke kalender",
@@ -2273,6 +2320,9 @@
                 wsNoProjects: "No projects yet",
                 wsNoTeam: "No team on this project yet",
                 wsNoDates: "No deadlines yet",
+                wsWeek: "Week",
+                wsMonth: "Month",
+                wsSeeAll: "See all",
                 wsAll: "Everyone",
                 wsMine: "Mine",
                 wsIcs: "Download to calendar",
@@ -6696,10 +6746,10 @@
             return wsActive().reduce(function (all, p) { return all.concat(projectTasks(p)); }, [])
                 .filter(function (k) { return k.status !== 'done'; }).sort(byDue);
         };
-        var byDue = function(a, b) { return byText(a.due || '9', b.due || '9') || byText(a.title, b.title); };
+        var byDue = function(a, b) { return byText(a.due || '9', b.due || '9') || byText(a.from || '', b.from || '') || byText(a.title, b.title); };
         var isLate = function(k) { return !!k.due && k.status !== 'done' && k.due < getToday(); };
         var addDays = function(date, n) { var d = new Date(date + 'T12:00:00'); d.setDate(d.getDate() + n); return isoDate(d); };
-        var weekStart = function() { var d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return isoDate(d); };
+        var weekStart = function(date) { var d = date ? new Date(date + 'T12:00:00') : new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return isoDate(d); };
         var dueLabel = function(date) {
             if (!date) return '';
             var today = getToday();
@@ -6709,6 +6759,8 @@
             if (date.slice(0, 4) !== today.slice(0, 4)) opt.year = 'numeric';
             return new Date(date + 'T12:00:00').toLocaleDateString(state.lang === 'id' ? 'id-ID' : 'en-GB', opt);
         };
+        // Phones open the calendar on the week, larger screens on the month
+        var wsWeekMode = function() { return state.ws.calMode ? state.ws.calMode === 'week' : isPhone(); };
         var projectLabel = function(p) { return p.client + (p.name ? ' · ' + p.name : ''); };
         // Everything with a date in the active projects
         var wsDates = function() {
@@ -6721,23 +6773,51 @@
         };
 
         /* ---------- Pieces ---------- */
+        // One person: initials and name. Several: initials only, the names are read out and shown on hover.
+        var avatarsHTML = function(emails, max) {
+            var shown = emails.length > max ? emails.slice(0, max - 1) : emails;
+            return '<span class="avatars" title="' + esc(wsNames(emails)) + '" role="img" aria-label="' + esc(wsNames(emails)) + '">' + shown.map(function (e) {
+                var words = wsName(e).trim().split(/\s+/).map(function (w) { return Array.from(w)[0] || ''; });
+                return '<span class="avatar">' + esc((words[0] + (words.length > 1 ? words[words.length - 1] : '')).toUpperCase()) + '</span>';
+            }).join('') + (shown.length < emails.length ? '<span class="avatar is-more">+' + (emails.length - shown.length) + '</span>' : '') + '</span>';
+        };
+        var whoHTML = function(emails) {
+            if (!emails || !emails.length) return '<span class="who"><span>' + t('wsNobody') + '</span></span>';
+            return '<span class="who">' + avatarsHTML(emails, 4) + (emails.length === 1 ? '<span>' + esc(wsName(emails[0])) + '</span>' : '') + '</span>';
+        };
+        var timeLabel = function(k) { return k.from ? k.from + (k.to ? ' - ' + k.to : '') : ''; };
         var taskRowHTML = function(k, opts) {
             opts = opts || {};
             var icon = k.status === 'done' ? 'circle-check' : k.status === 'doing' ? 'circle-dot' : 'circle';
-            var sub = (opts.noProject ? '' : '<span>' + esc(projectLabel(k.project)) + '</span>') +
-                (opts.noWho ? '' : '<span>' + esc(k.who && k.who.length ? wsNames(k.who) : t('wsNobody')) + '</span>') +
-                (k.status === 'doing' ? '<span>' + t('wsDoing') + '</span>' : '') +
-                (k.due && !opts.noDue ? '<span class="' + (isLate(k) ? 'ws-late' : '') + '">' + dueLabel(k.due) + '</span>' : '');
+            var sub = [opts.noProject ? '' : esc(projectLabel(k.project)), k.status === 'doing' ? t('wsDoing') : ''].filter(Boolean)
+                .map(function (x) { return '<span>' + x + '</span>'; }).join('');
+            var when = [opts.noDue ? '' : dueLabel(k.due), timeLabel(k)].filter(Boolean).join(' ');
             var ref = ' data-project="' + esc(k.project.id) + '" data-task="' + esc(k.id) + '"';
-            return '<div class="task-row' + (k.status === 'done' ? ' is-done' : '') + '">' +
-                '<button type="button" class="task-check is-' + esc(k.status || 'todo') + '" data-ws="toggle"' + ref + ' aria-pressed="' + (k.status === 'done') + '" aria-label="' + t('wsDone') + ': ' + esc(k.title) + '"><i data-lucide="' + icon + '"></i></button>' +
+            return '<div class="task-row' + (k.status === 'done' ? ' is-done' : isLate(k) ? ' is-late' : k.status === 'doing' ? ' is-doing' : '') + '">' +
                 '<button type="button" class="task-main" data-ws="task"' + ref + '><span class="task-title">' + esc(k.title) + '</span><span class="task-sub">' + sub + '</span></button>' +
+                '<button type="button" class="task-check is-' + esc(k.status || 'todo') + '" data-ws="toggle"' + ref + ' aria-pressed="' + (k.status === 'done') + '" aria-label="' + t('wsDone') + ': ' + esc(k.title) + '"><i data-lucide="' + icon + '"></i></button>' +
+                '<div class="task-foot">' + whoHTML(k.who) +
+                (when ? '<span class="task-when' + (isLate(k) ? ' ws-late' : '') + '"><i data-lucide="clock"></i>' + when + '</span>' : '') +
                 (k.status === 'done' ? '' : '<button type="button" class="icon-btn" data-ws="log"' + ref + ' aria-label="' + t('wsLog') + '" title="' + t('wsLog') + '"><i data-lucide="timer"></i></button>') +
-                '</div>';
+                '</div></div>';
         };
-        var wsGroupHTML = function(label, count, body, late) {
-            return '<section class="card ws-group"><div class="day-head"><span class="day-label"><span class="day-name">' + esc(label) + '</span>' +
-                (late ? '<span class="ws-late">' + t('wsLateCount', { count: late }) + '</span>' : '') + '</span><span class="count-badge">' + count + '</span></div>' + body + '</section>';
+        var taskGridHTML = function(tasks, opts) { return '<div class="task-grid">' + tasks.map(function (k) { return taskRowHTML(k, opts); }).join('') + '</div>'; };
+        var taskGroupHTML = function(label, tasks, opts, late) {
+            return '<section class="task-group"><div class="list-head"><h2 class="list-title">' + esc(label) + '</h2><span class="count-badge">' + tasks.length + '</span>' +
+                (late ? '<span class="ws-late">' + t('wsLateCount', { count: late }) + '</span>' : '') + '</div>' + (tasks.length ? taskGridHTML(tasks, opts) : '') + '</section>';
+        };
+        var stepsHTML = function(p) {
+            return '<span class="proj-steps" aria-hidden="true">' + (p.stages || []).map(function (s, i) { return '<i class="' + (i <= p.stage ? 'is-on' : '') + '"></i>'; }).join('') + '</span>';
+        };
+        var projectCardsHTML = function(list) {
+            return '<div class="list-head"><h2 class="list-title">' + t('fProject') + '</h2><button type="button" class="btn-link" data-ws="view" data-view="projects">' + t('wsSeeAll') + '</button></div>' +
+                '<div class="proj-cards">' + list.map(function (p) {
+                    return '<button type="button" class="proj-card" data-ws="open" data-project="' + esc(p.id) + '"><small>' + esc(p.client) + '</small><strong>' + esc(p.name || p.client) + '</strong>' +
+                        '<span class="proj-card-foot"><span>' + esc((p.stages || [])[p.stage] || '') + '</span>' + avatarsHTML(p.team || [], 3) + '</span>' + stepsHTML(p) + '</button>';
+                }).join('') + '</div>';
+        };
+        var wsGroupHTML = function(label, count, body) {
+            return '<section class="card ws-group"><div class="day-head"><span class="day-label"><span class="day-name">' + esc(label) + '</span></span><span class="count-badge">' + count + '</span></div>' + body + '</section>';
         };
         var wsEmptyHTML = function(text, action) {
             return '<div class="card empty-state"><p class="empty-title">' + esc(text) + '</p>' + (action || '') + '</div>';
@@ -6750,15 +6830,15 @@
         var wsTasksHTML = function() {
             var me = wsMe(), today = getToday();
             var mine = openTasks().filter(function (k) { return (k.who || []).indexOf(me) >= 0; });
-            if (!mine.length) return wsEmptyHTML(t('wsNoTasks'), state.ws.projects.length || !wsIsLead() ? '' : wsNewProjectBtn());
+            var cards = wsActive().filter(function (p) { return (p.team || []).indexOf(me) >= 0; });
+            cards = cards.length ? projectCardsHTML(cards) : '';
+            if (!mine.length) return cards + wsEmptyHTML(t('wsNoTasks'), state.ws.projects.length || !wsIsLead() ? '' : wsNewProjectBtn());
             var groups = [['wsLate', []], ['wsToday', []], ['wsNext', []], ['wsNoDate', []]];
             mine.forEach(function (k) {
                 // Work already started belongs to today, whenever it is due
                 groups[isLate(k) ? 0 : k.due === today || k.status === 'doing' ? 1 : k.due ? 2 : 3][1].push(k);
             });
-            return groups.filter(function (g) { return g[1].length; }).map(function (g) {
-                return wsGroupHTML(t(g[0]), g[1].length, g[1].map(function (k) { return taskRowHTML(k, { noWho: (k.who || []).length < 2, noDue: g[0] === 'wsToday' && k.due === today }); }).join(''));
-            }).join('');
+            return cards + groups.filter(function (g) { return g[1].length; }).map(function (g) { return taskGroupHTML(t(g[0]), g[1]); }).join('');
         };
         var wsStatus = function(p) { return p.status === 'done' || p.status === 'hold' ? p.status : 'active'; };
         var wsProjectListHTML = function() {
@@ -6777,8 +6857,8 @@
                     var stages = p.stages || [];
                     return '<button type="button" class="proj-row" data-ws="open" data-project="' + esc(p.id) + '">' +
                         '<span class="proj-name">' + esc(p.name || p.client) + '<span class="proj-count">' + t('wsOpenCount', { count: open.length }) + (late ? ' · <span class="ws-late">' + t('wsLateCount', { count: late }) + '</span>' : '') + '</span></span>' +
-                        '<span class="proj-stage">' + esc(stages[p.stage] || '') + '<span class="proj-steps" aria-hidden="true">' + stages.map(function (s, i) { return '<i class="' + (i <= p.stage ? 'is-on' : '') + '"></i>'; }).join('') + '</span></span>' +
-                        '<span class="proj-team">' + esc(wsNames(p.team)) + '</span>' +
+                        '<span class="proj-stage">' + esc(stages[p.stage] || '') + stepsHTML(p) + '</span>' +
+                        whoHTML(p.team) +
                         '<span class="proj-due' + (next && next < getToday() && wsStatus(p) === 'active' ? ' ws-late' : '') + '">' + dueLabel(next) + '</span>' +
                         '</button>';
                 }).join(''));
@@ -6799,12 +6879,32 @@
             // Leads also see who has nothing assigned
             if (wsIsLead()) w.emails.forEach(function (e) { people[e] = people[e] || []; });
             var html = Object.keys(people).sort(function (a, b) { return byText(wsName(a), wsName(b)); }).map(function (e) {
-                return wsGroupHTML(wsName(e), people[e].length, people[e].map(function (k) { return taskRowHTML(k, { noWho: true }); }).join(''), people[e].filter(isLate).length);
+                return taskGroupHTML(wsName(e), people[e], {}, people[e].filter(isLate).length);
             }).join('');
-            if (none.length) html = wsGroupHTML(t('wsNobody'), none.length, none.map(function (k) { return taskRowHTML(k, { noWho: true }); }).join(''), none.filter(isLate).length) + html;
+            if (none.length) html = taskGroupHTML(t('wsNobody'), none, {}, none.filter(isLate).length) + html;
             return html || wsEmptyHTML(t('wsNoTasks'));
         };
+        // The week around the chosen day, and that day's schedule: timed tasks in order, the rest on top
+        var wsWeekHTML = function() {
+            var locale = state.lang === 'id' ? 'id-ID' : 'en-GB', today = getToday(), day = state.ws.day || today;
+            var first = weekStart(day), byDay = {};
+            wsDates().forEach(function (k) { (byDay[k.due] = byDay[k.due] || []).push(k); });
+            var days = [0, 1, 2, 3, 4, 5, 6].map(function (n) {
+                var d = addDays(first, n), date = new Date(d + 'T12:00:00');
+                return '<button type="button" class="week-day' + (d === today ? ' is-today' : '') + '" data-ws="pick-day" data-day="' + d + '" aria-pressed="' + (d === day) + '" aria-label="' + esc(date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })) + '">' +
+                    '<span>' + date.toLocaleDateString(locale, { weekday: 'short' }) + '</span><b>' + date.getDate() + '</b>' + (byDay[d] ? '<i aria-hidden="true"></i>' : '') + '</button>';
+            }).join('');
+            return '<div class="week-head"><h2>' + esc(new Date(day + 'T12:00:00').toLocaleDateString(locale, { month: 'long', year: 'numeric' })) + '</h2><div class="ws-tools">' +
+                (day === today ? '' : '<button type="button" class="btn-link" data-ws="pick-day" data-day="' + today + '">' + t('wsToday') + '</button>') +
+                '<button type="button" class="month-btn" data-ws="week" data-by="-7" aria-label="' + t('prevWeek') + '"><i data-lucide="chevron-left"></i></button><button type="button" class="month-btn" data-ws="week" data-by="7" aria-label="' + t('nextWeek') + '"><i data-lucide="chevron-right"></i></button></div></div>' +
+                '<div class="week-days">' + days + '</div>' + ((byDay[day] || []).map(function (k) {
+                    return '<div class="week-row"><span class="week-time">' + (k.from || '') + '</span>' + (k.isProject
+                        ? '<button type="button" class="task-row is-project" data-ws="open" data-project="' + esc(k.project.id) + '"><span class="task-title">' + esc(projectLabel(k.project)) + '</span><span class="task-sub">' + t('wsProjectDue') + '</span></button>'
+                        : taskRowHTML(k, { noDue: true })) + '</div>';
+                }).join('') || wsEmptyHTML(t('wsNoDates')));
+        };
         var wsCalendarHTML = function() {
+            if (wsWeekMode()) return wsWeekHTML();
             var y = state.currentYear, m = state.currentMonth, today = getToday();
             var locale = state.lang === 'id' ? 'id-ID' : 'en-GB';
             var lead = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
@@ -6820,16 +6920,16 @@
                 if (!items.length) { html += '<span class="cal-cell">' + day + '</span>'; continue; }
                 var shown = items.length > 3 ? 2 : 3;
                 html += '<button type="button" class="cal-cell" data-ws="day" data-day="' + key + '">' + day + items.slice(0, shown).map(function (k) {
-                    return '<span class="cal-item' + (k.isProject ? ' is-project' : '') + (k.status === 'done' ? ' is-done' : isLate(k) ? ' is-late' : '') + '">' + esc(k.isProject ? projectLabel(k.project) : k.title) + '</span>';
+                    return '<span class="cal-item' + (k.isProject ? ' is-project' : '') + (k.status === 'done' ? ' is-done' : isLate(k) ? ' is-late' : '') + '">' + esc(k.isProject ? projectLabel(k.project) : (k.from ? k.from + ' ' : '') + k.title) + '</span>';
                 }).join('') + (items.length > shown ? '<span class="cal-more">+' + (items.length - shown) + '</span>' : '') + '</button>';
             }
             var month = y + '-' + pad(m + 1);
             var agenda = Object.keys(byDay).filter(function (d) { return d.slice(0, 7) === month; }).sort().map(function (d) {
-                return wsGroupHTML(dueLabel(d), byDay[d].length, byDay[d].map(function (k) {
+                return '<section class="task-group"><div class="list-head"><h2 class="list-title">' + dueLabel(d) + '</h2></div><div class="task-grid">' + byDay[d].map(function (k) {
                     return k.isProject
-                        ? '<button type="button" class="proj-row" data-ws="open" data-project="' + esc(k.project.id) + '"><span class="proj-name">' + esc(projectLabel(k.project)) + '<span class="proj-count">' + t('wsProjectDue') + '</span></span></button>'
+                        ? '<button type="button" class="task-row is-project" data-ws="open" data-project="' + esc(k.project.id) + '"><span class="task-title">' + esc(projectLabel(k.project)) + '</span><span class="task-sub">' + t('wsProjectDue') + '</span></button>'
                         : taskRowHTML(k, { noDue: true });
-                }).join(''));
+                }).join('') + '</div></section>';
             }).join('');
             return '<div class="card cal"><div class="cal-grid">' + html + '</div></div><div class="cal-agenda">' + agenda + '</div>';
         };
@@ -6858,9 +6958,9 @@
                 }).join('') + '</ol>' +
                 '<div class="ws-detail"><div>' +
                 '<div class="list-head"><h2 class="list-title">' + t('wsTask') + '</h2><button type="button" class="btn btn-ghost btn-sm" data-ws="new-task" data-project="' + esc(p.id) + '"><i data-lucide="plus"></i>' + t('wsTask') + '</button></div>' +
-                (tasks.length ? '<div class="card ws-group">' + open.map(function (k) { return taskRowHTML(k, { noProject: true }); }).join('') +
-                    (done.length ? '<button type="button" class="day-head" data-ws="done-fold" aria-expanded="' + !!state.ws.doneOpen + '"><span class="day-label"><span class="day-name">' + t('wsDone') + '</span></span><span class="count-badge">' + done.length + '</span><span class="fold-icon"><i data-lucide="chevron-down"></i></span></button>' +
-                        (state.ws.doneOpen ? done.map(function (k) { return taskRowHTML(k, { noProject: true }); }).join('') : '') : '') + '</div>'
+                (tasks.length ? (open.length ? taskGridHTML(open, { noProject: true }) : '') +
+                    (done.length ? '<button type="button" class="day-head done-fold" data-ws="done-fold" aria-expanded="' + !!state.ws.doneOpen + '"><span class="day-label"><span class="day-name">' + t('wsDone') + '</span></span><span class="count-badge">' + done.length + '</span><span class="fold-icon"><i data-lucide="chevron-down"></i></span></button>' +
+                        (state.ws.doneOpen ? taskGridHTML(done, { noProject: true }) : '') : '')
                     : wsEmptyHTML(t('wsNoTasks'))) +
                 '</div><div class="card goal-card">' +
                 '<section class="goal-set"><h3>' + t('wsGoalEnd') + '</h3><textarea id="goal-end" class="goal-add" rows="2" maxlength="1000" aria-label="' + t('wsGoalEnd') + '">' + esc(p.endGoal || '') + '</textarea></section>' +
@@ -6885,7 +6985,7 @@
             if (!el || state.activeTab !== 'ws') return;
             var ws = state.ws, w = wsCur(), html;
             var project = ws.open ? wsProject(ws.open) : null;
-            document.querySelector('.app').classList.toggle('no-month', !w || ws.view !== 'calendar' || !!project);
+            document.querySelector('.app').classList.toggle('no-month', !w || ws.view !== 'calendar' || !!project || wsWeekMode());
             // Another person's change can arrive while someone is typing: keep the text and the cursor
             var kept = [], focus = document.activeElement && el.contains(document.activeElement) ? document.activeElement : null;
             if (el.dataset.page === (project ? project.id : ws.view)) {
@@ -6903,7 +7003,8 @@
                     }).join('') + '</div><div class="ws-tools">' +
                     (ws.list.length > 1 ? '<select id="ws-switch" class="select-sm" aria-label="Workspace">' + ws.list.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === w.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select>' : '') +
                     (ws.view === 'calendar'
-                        ? '<select id="ws-cal-who" class="select-sm" aria-label="' + t('wsWho') + '"><option value="">' + t('wsAll') + '</option><option value="1"' + (ws.calMine ? ' selected' : '') + '>' + t('wsMine') + '</option></select>' +
+                        ? '<select id="ws-cal-mode" class="select-sm" aria-label="' + t('wsView_calendar') + '">' + optionsHTML([['week', t('wsWeek')], ['month', t('wsMonth')]], wsWeekMode() ? 'week' : 'month') + '</select>' +
+                          '<select id="ws-cal-who" class="select-sm" aria-label="' + t('wsWho') + '"><option value="">' + t('wsAll') + '</option><option value="1"' + (ws.calMine ? ' selected' : '') + '>' + t('wsMine') + '</option></select>' +
                           '<button type="button" class="icon-btn" data-ws="ics" aria-label="' + t('wsIcs') + '" title="' + t('wsIcs') + '"><i data-lucide="calendar-arrow-down"></i></button>'
                         : '') +
                     '<button type="button" class="icon-btn" data-ws="members" aria-label="' + t('wsMembers') + '" title="' + t('wsMembers') + '"><i data-lucide="users"></i></button>' +
@@ -6922,7 +7023,7 @@
                 if (sel) try { f.setSelectionRange(sel[0], sel[1]); } catch (e) {}
             } else if (again) {
                 var same = Array.prototype.find.call(el.querySelectorAll('[data-ws="' + again.ws + '"]'), function (b) {
-                    return ['project', 'task', 'goal', 'view', 'day', 'stage'].every(function (k) { return b.dataset[k] === again[k]; });
+                    return ['project', 'task', 'goal', 'view', 'day', 'stage', 'by'].every(function (k) { return b.dataset[k] === again[k]; });
                 });
                 if (same) same.focus({ preventScroll: true });
             }
@@ -6961,7 +7062,9 @@
                 (project ? '' : '<div class="field"><label class="label" for="wt-project">' + t('fProject') + '</label><select id="wt-project">' + optionsHTML(projects.map(function (p) { return [p.id, projectLabel(p)]; }), cur.id) + '</select></div>') +
                 '<div class="field"><span class="label">' + t('wsWho') + '</span><div class="pick-list" id="wt-who"></div></div>' +
                 '<div class="field-row is-pair"><div class="field"><label class="label" for="wt-due">' + t('wsDue') + '</label><input id="wt-due" type="date" value="' + esc(k.due || '') + '"></div>' +
-                '<div class="field"><label class="label" for="wt-status">' + t('wsStatus') + '</label><select id="wt-status">' + optionsHTML([['todo', t('wsTodo')], ['doing', t('wsDoing')], ['done', t('wsDone')]], k.status) + '</select></div></div>',
+                '<div class="field"><label class="label" for="wt-status">' + t('wsStatus') + '</label><select id="wt-status">' + optionsHTML([['todo', t('wsTodo')], ['doing', t('wsDoing')], ['done', t('wsDone')]], k.status) + '</select></div></div>' +
+                '<div class="field-row is-pair"><div class="field"><label class="label" for="wt-from">' + t('fStart') + '</label><input id="wt-from" type="time" value="' + esc(k.from || '') + '"></div>' +
+                '<div class="field"><label class="label" for="wt-to">' + t('fEnd') + '</label><input id="wt-to" type="time" value="' + esc(k.to || '') + '"></div></div>',
                 wsFormActions(!!task));
             var who = overlay.querySelector('#wt-who');
             var fillWho = function (chosen) {
@@ -6975,9 +7078,10 @@
                 e.preventDefault();
                 var title = overlay.querySelector('#wt-title').value.trim();
                 if (!title) return;
-                var status = overlay.querySelector('#wt-status').value;
+                var status = overlay.querySelector('#wt-status').value, due = overlay.querySelector('#wt-due').value;
+                var from = due ? overlay.querySelector('#wt-from').value : '', to = overlay.querySelector('#wt-to').value;
                 wsSaveItem(cur, 'tasks', task ? task.id : wsId(), {
-                    title: title, who: picked(who), due: overlay.querySelector('#wt-due').value, status: status,
+                    title: title, who: picked(who), due: due, from: from, to: from && to > from ? to : '', status: status,
                     doneAt: status === 'done' ? (k.doneAt || new Date().toISOString()) : '',
                     createdAt: k.createdAt || new Date().toISOString()
                 });
@@ -7138,13 +7242,21 @@
 
         /* ---------- Calendar apps ---------- */
         var calText = function(k) { return (k.isProject ? t('wsProjectDue') : k.title) + ' (' + projectLabel(k.project) + ')'; };
+        // A task with a time becomes an appointment, an hour long unless it has an end; the rest are all-day
+        var calSpan = function(k) {
+            if (!k.from) return null;
+            var a = new Date(k.due + 'T' + k.from + ':00'), b = k.to ? new Date(k.due + 'T' + k.to + ':00') : new Date(a.getTime() + 3600000);
+            return [a.toISOString().slice(0, 19) + 'Z', b.toISOString().slice(0, 19) + 'Z'];
+        };
+        var compact = function(v) { return v.replace(/[-:]/g, ''); };
         var googleLink = function(k) {
-            return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(calText(k)) +
-                '&dates=' + k.due.replace(/-/g, '') + '/' + addDays(k.due, 1).replace(/-/g, '');
+            var span = calSpan(k) || [k.due, addDays(k.due, 1)];
+            return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(calText(k)) + '&dates=' + span.map(compact).join('/');
         };
         var outlookLink = function(k) {
-            return 'https://outlook.office.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent&allday=true&subject=' + encodeURIComponent(calText(k)) +
-                '&startdt=' + k.due + '&enddt=' + addDays(k.due, 1);
+            var span = calSpan(k);
+            return 'https://outlook.office.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent' + (span ? '' : '&allday=true') + '&subject=' + encodeURIComponent(calText(k)) +
+                '&startdt=' + encodeURIComponent(span ? span[0] : k.due) + '&enddt=' + encodeURIComponent(span ? span[1] : addDays(k.due, 1));
         };
         var icsText = function(v) { return String(v).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); };
         // Calendar files limit a line to 75 bytes; longer ones continue on the next line after a space
@@ -7162,9 +7274,11 @@
             var stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
             var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Woker//Workspace//EN', 'CALSCALE:GREGORIAN'];
             items.forEach(function (k) {
+                var span = calSpan(k);
                 lines.push('BEGIN:VEVENT', 'UID:' + (k.isProject ? 'project-' : k.project.id + '-') + k.id + '@woker', 'DTSTAMP:' + stamp,
-                    'DTSTART;VALUE=DATE:' + k.due.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + addDays(k.due, 1).replace(/-/g, ''),
-                    'SUMMARY:' + icsText(calText(k)), 'TRANSP:TRANSPARENT', 'END:VEVENT');
+                    span ? 'DTSTART:' + compact(span[0]) : 'DTSTART;VALUE=DATE:' + compact(k.due),
+                    span ? 'DTEND:' + compact(span[1]) : 'DTEND;VALUE=DATE:' + compact(addDays(k.due, 1)),
+                    'SUMMARY:' + icsText(calText(k)), span ? 'TRANSP:OPAQUE' : 'TRANSP:TRANSPARENT', 'END:VEVENT');
             });
             return lines.concat('END:VCALENDAR').map(icsFold).join('\r\n') + '\r\n';
         };
@@ -7182,7 +7296,7 @@
         var openDay = function(day) {
             var items = wsDates().filter(function (k) { return k.due === day; });
             var overlay = openModal('<h2 class="modal-title">' + esc(dueLabel(day)) + '</h2>' + items.map(function (k) {
-                return '<div class="cal-entry"><strong>' + esc(k.isProject ? t('wsProjectDue') : k.title) + '</strong><p>' + esc(projectLabel(k.project)) + (k.who && k.who.length ? ' · ' + esc(wsNames(k.who)) : '') + '</p>' +
+                return '<div class="cal-entry"><strong>' + esc(k.isProject ? t('wsProjectDue') : [timeLabel(k), k.title].filter(Boolean).join(' ')) + '</strong><p>' + esc(projectLabel(k.project)) + (k.who && k.who.length ? ' · ' + esc(wsNames(k.who)) : '') + '</p>' +
                     '<div class="cal-links"><button type="button" class="btn-link" data-go="' + esc(k.project.id) + '">' + t('wsOpen') + '</button>' +
                     '<a href="' + esc(googleLink(k)) + '" target="_blank" rel="noopener noreferrer">Google Calendar</a><a href="' + esc(outlookLink(k)) + '" target="_blank" rel="noopener noreferrer">Outlook</a></div></div>';
             }).join(''), true);
@@ -7220,6 +7334,8 @@
                 else if (d.ws === 'new-task') openTaskForm(p);
                 else if (d.ws === 'ics') downloadIcs();
                 else if (d.ws === 'day') openDay(d.day);
+                else if (d.ws === 'pick-day') { state.ws.day = d.day; renderWorkspace(); }
+                else if (d.ws === 'week') { state.ws.day = addDays(state.ws.day || getToday(), parseInt(d.by, 10)); renderWorkspace(); }
                 else if (d.ws === 'done-fold') { state.ws.doneOpen = !state.ws.doneOpen; renderWorkspace(); }
                 else if (d.ws === 'verify') {
                     var fs = window.FirebaseServices;
@@ -7278,6 +7394,7 @@
                 var p = wsProject(state.ws.open);
                 if (e.target.id === 'ws-status') { state.ws.status = e.target.value; renderWorkspace(); }
                 else if (e.target.id === 'ws-cal-who') { state.ws.calMine = !!e.target.value; renderWorkspace(); }
+                else if (e.target.id === 'ws-cal-mode') { state.ws.calMode = e.target.value; renderWorkspace(); }
                 else if (e.target.id === 'ws-switch') { state.ws.open = ''; wsPick(e.target.value); }
                 else if (e.target.id === 'goal-end' && p) { e.target.defaultValue = e.target.value; wsSave(p, { endGoal: e.target.value.trim() }); }
             });
