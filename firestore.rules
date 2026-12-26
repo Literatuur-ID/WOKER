@@ -2,12 +2,78 @@ rules_version = '2';
 
 // Woker security rules.
 // Each person can read and write only the entries under their own account.
+// A workspace is shared: leads see and manage every project, everyone else
+// sees only the projects whose team lists them.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     match /artifacts/{appId}/users/{userId}/{document=**} {
       allow read, write: if request.auth != null
                          && request.auth.uid == userId;
+    }
+
+    // ---------- Shared workspaces ----------
+    // Membership goes by email, so the address must be verified (Google accounts always are).
+    function verified() {
+      return request.auth != null
+             && request.auth.token.firebase.sign_in_provider != 'anonymous'
+             && request.auth.token.email_verified == true;
+    }
+    function me() {
+      return request.auth.token.email.lower();
+    }
+
+    match /artifacts/{appId}/workspaces/{wsId} {
+      function validWorkspace(d) {
+        return d.keys().hasOnly(['name', 'emails', 'leads', 'names', 'createdAt'])
+               && d.name is string && d.name.size() > 0 && d.name.size() <= 80
+               && d.emails is list && d.emails.size() <= 200
+               && d.leads is list && d.leads.size() > 0
+               && d.emails.hasAll(d.leads)
+               && d.names is map;
+      }
+      function changed() {
+        return request.resource.data.diff(resource.data).affectedKeys();
+      }
+
+      allow read: if verified() && me() in resource.data.emails;
+      allow create: if verified()
+                    && validWorkspace(request.resource.data)
+                    && request.resource.data.emails == [me()]
+                    && request.resource.data.leads == [me()];
+      // Leads manage the workspace. Anyone can take themselves out of it. One lead always remains.
+      allow update: if verified()
+                    && validWorkspace(request.resource.data)
+                    && (me() in resource.data.leads
+                        || (me() in resource.data.emails
+                            && changed().hasOnly(['emails', 'names'])
+                            && request.resource.data.emails == resource.data.emails.removeAll([me()])
+                            && request.resource.data.names.diff(resource.data.names).affectedKeys().hasOnly([me()])));
+      allow delete: if verified() && me() in resource.data.leads;
+
+      match /projects/{projectId} {
+        function ws() {
+          return get(/databases/$(database)/documents/artifacts/$(appId)/workspaces/$(wsId)).data;
+        }
+        function isLead() { return verified() && me() in ws().leads; }
+        function onTeam() { return verified() && me() in resource.data.team && me() in ws().emails; }
+        function validProject(d) {
+          return d.client is string && d.client.size() > 0
+                 && d.name is string
+                 && d.team is list
+                 && d.updatedBy == me();
+        }
+
+        allow read: if isLead() || onTeam();
+        allow create: if isLead() && validProject(request.resource.data);
+        // The team updates progress. Client, name, deadline, team and status stay with the leads.
+        allow update: if validProject(request.resource.data)
+                      && (isLead()
+                          || (onTeam()
+                              && request.resource.data.diff(resource.data).affectedKeys()
+                                   .hasOnly(['stage', 'goals', 'endGoal', 'tasks', 'updatedAt', 'updatedBy'])));
+        allow delete: if isLead();
+      }
     }
 
     // TEMPORARY: lets a signed-in person copy entries from their old unique code
