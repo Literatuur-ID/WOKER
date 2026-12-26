@@ -54,12 +54,30 @@ service cloud.firestore {
                             && request.resource.data.get('titles', {}).diff(resource.data.get('titles', {})).affectedKeys().hasOnly([me()])));
       allow delete: if verified() && me() in resource.data.leads;
 
-      match /projects/{projectId} {
-        function ws() {
-          return get(/databases/$(database)/documents/artifacts/$(appId)/workspaces/$(wsId)).data;
+      function ws() {
+        return get(/databases/$(database)/documents/artifacts/$(appId)/workspaces/$(wsId)).data;
+      }
+
+      // Each member's own name and picture, kept by that member and seen by the workspace
+      match /people/{email} {
+        function validPerson(d) {
+          return d.keys().hasOnly(['name', 'photo'])
+                 && d.name is string && d.name.size() > 0 && d.name.size() <= 60
+                 && d.get('photo', '') is string && d.get('photo', '').size() <= 20000;
         }
+        allow read: if verified() && me() in ws().emails;
+        allow create, update: if verified() && email == me() && me() in ws().emails && validPerson(request.resource.data);
+        allow delete: if verified() && (email == me() || me() in ws().leads);
+      }
+
+      match /projects/{projectId} {
         function isLead() { return verified() && me() in ws().leads; }
         function onTeam() { return verified() && me() in resource.data.team && me() in ws().emails; }
+        // Only leads see every name, so only they can record a conflict check, in their own name
+        function honestCheck() {
+          return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['conflict'])
+                 || (isLead() && request.resource.data.conflict.by == me());
+        }
         function isPic() { return onTeam() && me() in resource.data.get('pics', []); }
         function validProject(d) {
           return d.client is string && d.client.size() > 0
@@ -67,19 +85,26 @@ service cloud.firestore {
                  && d.team is list
                  && d.get('pics', []) is list && d.get('pics', []).size() <= 2 && d.team.hasAll(d.get('pics', []))
                  && d.get('cover', '') is string && d.get('cover', '').size() <= 200000
+                 && d.get('type', '') is string && d.get('type', '').size() <= 40
+                 && d.get('forum', '') in ['', 'pn', 'gs', 'bani']
+                 && d.get('side', '') in ['', 'p', 't']
+                 && d.get('opp', []) is list && d.get('opp', []).size() <= 40
+                 && d.get('court', '') is string && d.get('court', '').size() <= 200
+                 && d.get('tasks', {}) is map && d.get('hearings', {}) is map && d.get('docs', {}) is map
                  && d.updatedBy == me();
         }
 
         allow read: if isLead() || onTeam();
-        allow create: if isLead() && validProject(request.resource.data);
-        // The team updates progress and the picture. Client, name, deadline, team, status, PIC and
-        // Co-PIC stay with the PIC, the Co-PIC and the leads of the workspace.
-        allow update: if validProject(request.resource.data)
+        allow create: if isLead() && validProject(request.resource.data)
+                      && request.resource.data.get('conflict', { 'by': me() }).by == me();
+        // The team updates progress, hearings, documents and the picture. Client, opposing party, name,
+        // type, forum, deadline, team, status, PIC and Co-PIC stay with the PIC, the Co-PIC and the leads.
+        allow update: if validProject(request.resource.data) && honestCheck()
                       && (isLead()
                           || isPic()
                           || (onTeam()
                               && request.resource.data.diff(resource.data).affectedKeys()
-                                   .hasOnly(['stage', 'goals', 'tasks', 'cover', 'updatedAt', 'updatedBy'])));
+                                   .hasOnly(['stage', 'goals', 'tasks', 'hearings', 'docs', 'cover', 'updatedAt', 'updatedBy'])));
         allow delete: if isLead();
       }
     }
