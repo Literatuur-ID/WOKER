@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#f4f4f5">
     <meta name="google-site-verification" content="AURdLwtHyM67vnndG5pGS2kBvPocEwL0oBbycVhtMk4" />
     
     <!-- 1. Judul Website -->
@@ -37,7 +37,7 @@
             if (dark) {
                 document.documentElement.setAttribute('data-theme', 'dark');
                 var tc = document.querySelector('meta[name="theme-color"]');
-                if (tc) tc.setAttribute('content', '#19191b');
+                if (tc) tc.setAttribute('content', '#121213');
             }
         })();
     </script>
@@ -57,7 +57,7 @@
             --on-brand: #ffffff;
 
             /* Graphite ramp, light */
-            --bg: #f7f7f8;
+            --bg: #f4f4f5;
             --card: #ffffff;
             --raised: #f1f1f3;
             --line: rgba(23, 23, 28, 0.08);
@@ -71,6 +71,7 @@
             --accent-soft: rgba(58, 71, 145, 0.08);
             --tint: #e6e9f5;
             --focus: 0 0 0 3px rgba(58, 71, 145, 0.22);
+            --side-on: rgba(23, 23, 28, 0.06);
 
             /* Semantic, toned to sit inside the ramp */
             --live: #c2410c;
@@ -109,9 +110,9 @@
             --brand-hover: #ffffff;
             --on-brand: #141415;
 
-            --bg: #141415;
-            --card: #19191b;
-            --raised: #232325;
+            --bg: #121213;
+            --card: #1a1a1c;
+            --raised: #252528;
             --line: rgba(237, 237, 237, 0.08);
             --line-strong: rgba(237, 237, 237, 0.14);
             --text: #ededed;
@@ -122,6 +123,7 @@
             --accent-soft: rgba(165, 176, 239, 0.12);
             --tint: #262a42;
             --focus: 0 0 0 3px rgba(165, 176, 239, 0.3);
+            --side-on: rgba(237, 237, 237, 0.08);
 
             --live: #f0a35e;
             --live-soft: rgba(240, 163, 94, 0.12);
@@ -170,7 +172,7 @@
             padding: 6px;
             object-fit: contain;
             background: #1a2258;
-            border-radius: var(--r-sm);
+            border-radius: 8px;
         }
         .brand-text {
             margin: 0;
@@ -431,49 +433,15 @@
         .name-screen .auth-body .brand { margin-bottom: var(--sp-10); }
 
         /* =====================================================
-           APP SHELL AND HEADER
+           APP SHELL
+           Phones: one page with a floating bar. From 768px: a sidebar and a panel beside it.
            ===================================================== */
-        .app { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding-bottom: calc(var(--sp-10) + env(safe-area-inset-bottom)); }
+        .app { min-height: 100vh; min-height: 100dvh; background: var(--bg); }
+        .sidebar { display: none; }
+        .app-header { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+        .page-title, .ws-top h1 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
 
-        .app-header {
-            position: sticky;
-            top: 0;
-            z-index: 50;
-            background: var(--card);
-            border-bottom: 1px solid var(--line);
-            padding-top: env(safe-area-inset-top);
-        }
-        .header-inner {
-            max-width: 1440px;
-            margin: 0 auto;
-            padding: var(--sp-2) var(--sp-4);
-            display: grid;
-            grid-template-columns: auto 1fr auto;
-            grid-template-areas:
-                "brand . actions"
-                "tabs tabs month";
-            align-items: center;
-            column-gap: var(--sp-3);
-            row-gap: var(--sp-2);
-        }
-        .header-inner .brand { grid-area: brand; }
-        .header-actions { grid-area: actions; justify-self: end; display: flex; align-items: center; gap: var(--sp-1); }
-
-        .tabs { grid-area: tabs; display: flex; gap: var(--sp-1); }
-        .tab-btn {
-            display: inline-flex; align-items: center; gap: var(--sp-2);
-            height: 32px; padding: 0 var(--sp-3);
-            border: none; border-radius: var(--r-sm);
-            background: none; cursor: pointer;
-            font-size: 14px; font-weight: 500; color: var(--text-2);
-            transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
-        }
-        @media (hover: hover) and (pointer: fine) { .tab-btn:hover { color: var(--text); background: var(--raised); } }
-        .tab-btn.active { color: var(--text); background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); }
-        .tab-btn .lucide { color: var(--text-3); }
-        .tab-btn.active .lucide { color: var(--accent); }
-
-        .month-nav { grid-area: month; justify-self: end; display: flex; align-items: center; gap: var(--sp-1); }
+        .month-nav { display: flex; align-items: center; gap: var(--sp-1); }
         .month-btn {
             display: inline-flex; align-items: center; justify-content: center;
             width: 32px; height: 32px; padding: 0;
@@ -483,26 +451,70 @@
         }
         @media (hover: hover) and (pointer: fine) { .month-btn:hover { background: var(--raised); color: var(--text); } }
         .month-label { min-width: 128px; text-align: center; font-size: 14px; font-weight: 500; color: var(--text); white-space: nowrap; }
-        .month-year { font-family: var(--mono); font-weight: 400; color: var(--text-2); }
-        @media (hover: hover) and (pointer: fine) { .logout-top:hover { color: var(--negative); background: var(--negative-soft); } }
+        .month-year { font-weight: 400; color: var(--text-2); }
 
-        @media (max-width: 420px) {
-            .tab-btn .lucide { display: none; }
-            .month-label { min-width: 0; }
-        }
         @media (min-width: 768px) {
-            .header-inner {
-                height: 56px;
-                padding: 0 var(--sp-8);
-                grid-template-columns: auto auto 1fr auto auto;
-                grid-template-areas: "brand tabs . month actions";
-                column-gap: var(--sp-6);
+            .app { display: grid; grid-template-columns: 256px minmax(0, 1fr); height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+            .app.side-min { grid-template-columns: 64px minmax(0, 1fr); }
+            .app-panel {
+                display: flex; flex-direction: column; min-width: 0; min-height: 0;
+                margin: var(--sp-2) var(--sp-2) var(--sp-2) 0;
+                background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm);
+                overflow: hidden;
             }
-            .header-actions { padding-left: var(--sp-4); border-left: 1px solid var(--line); }
-        }
+            .app-header, .ws-top { flex: none; flex-wrap: wrap; min-height: 64px; padding: var(--sp-3) var(--sp-6); border-bottom: 1px solid var(--line); }
+            .app-main { flex: 1; min-height: 0; overflow-y: auto; padding: var(--sp-6); }
+            .app-main > section { max-width: 1440px; margin: 0 auto; }
 
-        .app-main { width: 100%; max-width: 1440px; margin: 0 auto; padding: var(--sp-6) var(--sp-4) 0; }
-        @media (min-width: 768px) { .app-main { padding: var(--sp-8) var(--sp-8) 0; } }
+            .sidebar { display: flex; flex-direction: column; min-height: 0; }
+            .side-head { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: var(--sp-1) var(--sp-3) 0 var(--sp-4); }
+            .side-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--sp-1) var(--sp-3) var(--sp-4); scrollbar-width: none; }
+            .side-body::-webkit-scrollbar { display: none; }
+            .side-foot { display: flex; align-items: center; gap: var(--sp-1); padding: var(--sp-2) var(--sp-3) var(--sp-3); }
+            .side-foot .side-item { flex: 1; min-width: 0; min-height: 40px; }
+            .side-create {
+                display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 40px; margin-bottom: var(--sp-4); padding: 0 6px 0 var(--sp-3);
+                background: var(--card); border: 1px solid var(--line-strong); border-radius: 10px; box-shadow: var(--shadow-sm);
+                font-size: 14px; font-weight: 500; color: var(--text); cursor: pointer; transition: border-color var(--t-fast) var(--ease);
+            }
+            .side-create .lucide { width: 28px; height: 28px; padding: 6px; background: var(--raised); border-radius: 7px; }
+            .side-group { display: flex; flex-direction: column; gap: 2px; margin-bottom: var(--sp-5); }
+            .side-label { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 32px; padding-left: var(--sp-2); font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-3); }
+            .side-label > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .side-label .icon-btn { width: 28px; height: 28px; }
+            .side-label select { flex: 1; min-width: 0; height: 28px; margin-left: -4px; padding: 0 20px 0 4px; border: none; border-radius: var(--r-xs); outline: none; appearance: none; -webkit-appearance: none; font-size: 12px; font-weight: 500; color: var(--text-3); text-overflow: ellipsis; cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2371717a' stroke-width='1.5'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E") no-repeat right 4px center; }
+            .side-item {
+                display: flex; align-items: center; gap: 10px; width: 100%; min-height: 34px; padding: 0 var(--sp-2);
+                background: none; border: none; border-radius: var(--r-sm); cursor: pointer; text-align: left;
+                font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-2);
+                transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+            }
+            .side-item > span:not(.avatar, .fold-icon) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .side-item .lucide { width: 18px; height: 18px; color: var(--text-3); }
+            .side-item .fold-icon .lucide { width: 14px; height: 14px; }
+            .side-item.active { background: var(--side-on); color: var(--text); }
+            .side-item.active .lucide { color: var(--accent); }
+            /* Clients with their projects: a folder in the client's colour, a guide line to each project */
+            .side-tree .side-item[data-client] > .lucide { color: var(--c); fill: var(--c-soft); }
+            .side-tree ul { list-style: none; margin: 0 0 var(--sp-1); padding: 0 0 0 34px; }
+            .side-tree li { position: relative; }
+            .side-tree li::before { content: ""; position: absolute; left: -17px; top: -2px; width: 11px; height: 20px; border: solid var(--line-strong); border-width: 0 0 1px 1px; border-bottom-left-radius: 6px; }
+            .side-tree li:not(:last-child)::after { content: ""; position: absolute; left: -17px; top: 0; bottom: 0; border-left: 1px solid var(--line-strong); }
+            .side-tree li .side-item { font-weight: 400; min-height: 32px; }
+            .side-tree li .side-item.active { font-weight: 500; }
+
+            .side-min .side-head { flex-direction: column; justify-content: center; gap: var(--sp-2); height: 88px; padding: var(--sp-2) 0 0; }
+            .side-min .brand-text, .side-min .side-label, .side-min .side-tree, .side-min .side-item > span:not(.avatar), .side-min .side-create span { display: none; }
+            .side-min .side-item { justify-content: center; min-height: 40px; padding: 0; }
+            .side-min .side-create { justify-content: center; padding: 0; }
+            .side-min .side-create .lucide { background: none; }
+            .side-min .side-foot { flex-direction: column; }
+        }
+        @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+            .side-item:hover { background: var(--side-on); color: var(--text); }
+            .side-create:hover { border-color: var(--text-3); }
+        }
+        @media (min-width: 768px) and (pointer: coarse) { .side-item, .side-tree li .side-item, .side-create { min-height: 44px; } .side-label .icon-btn, .side-label select { width: auto; min-width: 44px; height: 44px; } }
 
         /* =====================================================
            WORK TAB: form and history
@@ -540,28 +552,7 @@
             border: 1px solid var(--line-strong); background: var(--raised); color: var(--text-2);
         }
 
-        /* ---------- Month at a glance ---------- */
-        .month-glance {
-            margin-top: var(--sp-4);
-            padding: var(--sp-5) var(--sp-6);
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: var(--sp-4);
-        }
-        .glance-label { display: block; font-size: 12px; line-height: 16px; color: var(--text-3); }
-        .glance-num {
-            display: block;
-            margin-top: var(--sp-1);
-            font-family: var(--mono);
-            font-size: 22px;
-            line-height: 28px;
-            font-weight: 500;
-            color: var(--text);
-            font-variant-numeric: tabular-nums;
-        }
-        .glance-num small { font-size: 14px; color: var(--text-3); margin-left: 2px; font-weight: 400; }
-        .glance-num.is-live { color: var(--live); }
-        @media (max-width: 400px) { .month-glance { grid-template-columns: repeat(2, 1fr); } }
+        .perf { display: none; }
 
         .list-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 32px; margin-bottom: var(--sp-3); }
         .list-title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--text); }
@@ -625,7 +616,7 @@
 
         /* ---------- Empty and loading states ---------- */
         .empty-state { padding: var(--sp-16) var(--sp-6); text-align: center; }
-        .empty-state .lucide { width: 24px; height: 24px; margin: 0 auto var(--sp-3); color: var(--text-3); }
+        .empty-state > .lucide { width: 24px; height: 24px; margin: 0 auto var(--sp-3); color: var(--text-3); }
         .empty-title { margin: 0 0 var(--sp-1); font-size: 15px; line-height: 22px; font-weight: 500; color: var(--text); }
         .empty-sub { margin: 0 auto; max-width: 320px; font-size: 14px; line-height: 20px; color: var(--text-3); }
 
@@ -799,6 +790,7 @@
         .search-box input { flex: 1; min-width: 0; height: 100%; border: none; outline: none; background: none; font-size: 15px; color: var(--text); }
         .search-box input::placeholder { color: var(--text-3); }
         .search-box input:focus-visible { box-shadow: none; }
+        .search-box input::-webkit-search-cancel-button { filter: grayscale(1); }
         .search-box kbd { display: none; }
         @media (hover: hover) and (min-width: 1024px) { .search-box kbd { display: inline-block; } }
 
@@ -974,7 +966,6 @@
 
         /* ---------- Month and year picker ---------- */
         .month-nav { position: relative; }
-        .app.no-month .month-nav { display: none; }
         button.month-label {
             height: 32px; padding: 0 var(--sp-2);
             background: none; border: none; border-radius: var(--r-sm); cursor: pointer;
@@ -1021,18 +1012,16 @@
         .assoc-input::-webkit-contacts-auto-fill-button,
         .assoc-input::-webkit-credentials-auto-fill-button { visibility: hidden; display: none !important; pointer-events: none; }
 
-        /* ---------- Desktop: the work tab fits the window, each column scrolls on its own ---------- */
+        /* ---------- Desktop: each column of the work tab scrolls on its own ---------- */
         @media (min-width: 1024px) {
-            .app.is-work { height: 100vh; height: 100dvh; min-height: 0; padding-bottom: 0; overflow: hidden; }
-            .app.is-work .app-main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: var(--sp-6); }
-            .app.is-work #tab-input { flex: 1; min-height: 0; }
-            .app.is-work .work-grid { height: 100%; align-items: stretch; }
+            .app.is-work .app-main { overflow: hidden; }
+            .app.is-work #tab-input, .app.is-work .work-grid { height: 100%; align-items: stretch; }
             .app.is-work .form-col { min-height: 0; overflow-y: auto; }
             .app.is-work .entry-form { padding: var(--sp-5) var(--sp-6); gap: var(--sp-3); }
             .app.is-work .form-title { line-height: 20px; }
         }
         @media (min-width: 1024px) and (max-height: 720px) {
-            .app.is-work .app-main { padding-top: var(--sp-5); padding-bottom: var(--sp-4); }
+            .app.is-work .app-main { padding-top: var(--sp-4); padding-bottom: var(--sp-4); }
             .app.is-work .entry-form { gap: 10px; padding-top: var(--sp-4); padding-bottom: var(--sp-4); }
         }
 
@@ -1089,7 +1078,7 @@
         html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         /* Taps fire at once (no double-tap zoom wait), and a long press on a control does not select its label */
         button, a, [role="button"], label, select, summary { touch-action: manipulation; }
-        button, [role="button"], .tab-btn, .bnav-new { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+        button, [role="button"] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
         @media (pointer: coarse) {
             /* 16px or more stops iOS from zooming into a field when it is tapped */
             .field input, .field textarea, .field select, .search-box input, .code-input.is-name { font-size: 17px; }
@@ -1113,32 +1102,6 @@
 
         /* ---------- Phones: bottom tab bar, sheets from the bottom ---------- */
         @media (max-width: 767px) {
-            .header-inner {
-                padding-left: max(var(--sp-4), env(safe-area-inset-left, 0px));
-                padding-right: max(var(--sp-2), env(safe-area-inset-right, 0px));
-                grid-template-areas: "brand . actions" "month month month";
-            }
-            .month-nav { justify-self: stretch; justify-content: space-between; }
-            .logout-top { display: none; }
-            .app-main { padding-left: max(var(--sp-4), env(safe-area-inset-left, 0px)); padding-right: max(var(--sp-4), env(safe-area-inset-right, 0px)); }
-            .app { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
-
-            .tabs {
-                position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-                display: grid; grid-template-columns: 1fr 1fr; gap: 0;
-                padding: 4px max(var(--sp-4), env(safe-area-inset-left, 0px)) calc(4px + env(safe-area-inset-bottom, 0px));
-                background: var(--card); border-top: 1px solid var(--line);
-            }
-            .tab-btn {
-                flex-direction: column; justify-content: center; gap: 2px;
-                height: 52px; padding: 0; border-radius: var(--r-sm);
-                font-size: 11px; line-height: 13px; color: var(--text-3);
-            }
-            .tab-btn .lucide { display: block !important; width: 24px; height: 24px; }
-            .tab-btn.active { background: none; box-shadow: none; color: var(--accent); }
-            @media (hover: hover) and (pointer: fine) { .tab-btn:hover { background: none; box-shadow: none; color: var(--accent); } }
-            .tab-btn.active .lucide { color: var(--accent); }
-
             .entry-actions { display: none; }
             .row-more { display: inline-flex; align-self: flex-start; margin: -10px -12px 0 0; }
             .entry-card { grid-template-columns: 52px 1fr auto; padding-right: var(--sp-4); }
@@ -1155,10 +1118,10 @@
             }
             .modal-overlay.open .modal-panel { transform: translateY(0); }
             .modal-panel.modal-wide { max-width: none; }
-            .modal-actions { position: sticky; bottom: calc(-1 * (var(--sp-5) + env(safe-area-inset-bottom, 0px))); background: var(--card); padding-top: var(--sp-3); margin-top: var(--sp-4); }
+            .modal-actions { --pad: calc(var(--sp-5) + env(safe-area-inset-bottom, 0px)); position: sticky; bottom: calc(-1 * var(--pad)); z-index: 2; background: var(--card); margin: var(--sp-4) 0 calc(-1 * var(--pad)); padding: var(--sp-3) 0 var(--pad); }
         }
 
-        /* ---------- Phones: bottom navigation with a raised + button; New Entry opens as a sheet ---------- */
+        /* ---------- Phones: New Entry opens as a sheet ---------- */
         .bottom-nav, .entry-backdrop, .form-close, .sheet-grabber { display: none; }
         .modal-panel.is-sheet { position: relative; }
         .modal-panel.is-sheet .modal-title { padding-right: var(--sp-10); }
@@ -1180,47 +1143,7 @@
         .account-actions .settings-logout { margin-top: 0; }
         @media (pointer: coarse) { .account-input { font-size: 17px; } }
         @media (max-width: 767px) {
-            .tabs, .header-actions { display: none !important; }
-            .header-inner { grid-template-areas: "brand . ." "month month month"; }
-            .app { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
-            #toast-root { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
-
-            .bottom-nav {
-                position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
-                display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
-                padding: var(--sp-1) max(var(--sp-2), env(safe-area-inset-left, 0px)) calc(var(--sp-1) + env(safe-area-inset-bottom, 0px));
-                background: var(--card);
-                border-top: 1px solid var(--line);
-                border-radius: var(--r-lg) var(--r-lg) 0 0;
-                box-shadow: 0 -1px 8px rgba(0, 0, 0, 0.04);
-            }
-            [data-theme="dark"] .bottom-nav { box-shadow: none; }
-            .bnav-btn {
-                display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--sp-1);
-                min-height: 56px; padding: var(--sp-1) 0; min-width: 0;
-                background: none; border: none; border-radius: var(--r-sm); cursor: pointer;
-                font-size: 11px; line-height: 16px; font-weight: 500; color: var(--text-3);
-                transition: color var(--t-fast) var(--ease);
-            }
-            .bnav-btn span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-            .bnav-btn .lucide { width: 24px; height: 24px; stroke-width: 1.5; }
-            .bnav-btn.active { color: var(--accent); }
-            .bnav-btn.active .lucide { stroke-width: 2; }
-            .bnav-new { position: relative; color: var(--text-2); }
-            /* The one raised element: a rounded square on a ring cut from the bar */
-            .bnav-fab {
-                position: absolute; left: 50%; top: -28px;
-                width: 56px; height: 56px; margin-left: -28px;
-                display: flex; align-items: center; justify-content: center;
-                background: var(--brand); color: var(--on-brand);
-                border-radius: var(--r-lg);
-                box-shadow: 0 0 0 4px var(--card), 0 4px 12px rgba(0, 0, 0, 0.16);
-                transition: transform var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
-            }
-            [data-theme="dark"] .bnav-fab { box-shadow: 0 0 0 4px var(--card); }
-            .bnav-fab .lucide { width: 28px; height: 28px; stroke-width: 2; }
-            .bnav-new:active .bnav-fab { transform: scale(0.94); background: var(--brand-hover); }
-            .bnav-new > span:last-child { margin-top: 28px; }
+            #toast-root { bottom: calc(108px + env(safe-area-inset-bottom, 0px)); }
 
             /* Work tab shows only the history; the form lives in a sheet */
             .work-grid { gap: 0; }
@@ -1327,9 +1250,6 @@
         /* Start and end time stay on one line on phones */
         @media (min-width: 360px) and (max-width: 480px) { .field-row.is-pair { flex-direction: row; } .field-row.is-pair .field { min-width: 0; } }
         @media (max-width: 767px) {
-            /* One header row: logo, then the month */
-            .header-inner { grid-template-areas: "brand month"; grid-template-columns: auto 1fr; }
-            .month-nav { justify-self: end; justify-content: flex-end; min-width: 0; }
             .summary-actions .select-sm { flex: 1 1 100%; max-width: none; height: 44px; }
             .summary-actions .btn { flex: 1; }
             /* The save button stays in reach while the form scrolls */
@@ -1367,8 +1287,7 @@
         /* ---------- Press feedback, since the browser's own tap flash is off ---------- */
         .icon-btn:active, .month-btn:active:not(:disabled), button.month-label:active, .lang-toggle-btn:active, .recent-chip:active { background: var(--line-strong); }
         .mp-month:active:not(.is-selected) { background: var(--raised); }
-        .segmented button:active, .bnav-btn:not(.bnav-new):active { color: var(--text); }
-        .bnav-btn:not(.bnav-new):active .lucide { transform: scale(0.92); }
+        .segmented button:active { color: var(--text); }
         button.day-head:active { background: var(--raised); }
         .client-row:active td, .report-table .data-row:active { background: var(--raised); }
         .btn-link:active, .add-team:active, .gap-fill:active { opacity: 0.6; }
@@ -1389,128 +1308,144 @@
         .is-live-total { color: var(--live) !important; }
 
         /* ---------- Workspace: clients, projects, tasks, team, calendar ---------- */
-        .ws-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-6); }
-        .ws-bar .segmented { flex: 0 1 440px; }
-        .ws-bar .segmented button { min-width: 0; }
-        .ws-tools { display: flex; align-items: center; gap: var(--sp-2); margin-left: auto; min-width: 0; }
-        .ws-start { max-width: 400px; margin: var(--sp-12) auto; padding: var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-4); }
-        .ws-start .modal-sub { margin: 0; }
-        .ws-group { margin-bottom: var(--sp-6); overflow: hidden; }
-        .ws-group > .day-head { border-radius: 0; }
-        .ws-late { color: var(--negative); }
-        .ws-filter { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-4); }
-        .ws-filter .search-box { flex: 1; min-width: 0; margin: 0; }
+        /* One pastel per client: --c for marks, --c-soft for surfaces, --c-ink for text on them */
+        .c0 { --c: #3b7ddd; --c-soft: #dfeafc; --c-ink: #1d4684; }
+        .c1 { --c: #1f9d6b; --c-soft: #d5f5e4; --c-ink: #145c40; }
+        .c2 { --c: #9a5bd8; --c-soft: #f0e5fc; --c-ink: #5b2f88; }
+        .c3 { --c: #e08a2b; --c-soft: #fdebd2; --c-ink: #7a4710; }
+        .c4 { --c: #dc4b72; --c-soft: #fde2e9; --c-ink: #86233f; }
+        .c5 { --c: #11959c; --c-soft: #d3f3f3; --c-ink: #0c575b; }
+        .c6 { --c: #b08a00; --c-soft: #f8efc4; --c-ink: #5f4b00; }
+        .c7 { --c: #6b7280; --c-soft: #e8eaee; --c-ink: #3a404b; }
+        [data-theme="dark"] .c0 { --c: #7fb0f5; --c-soft: #22314a; --c-ink: #cfe1fb; }
+        [data-theme="dark"] .c1 { --c: #5fd0a0; --c-soft: #1c392d; --c-ink: #c5f0dc; }
+        [data-theme="dark"] .c2 { --c: #c39bf0; --c-soft: #352747; --c-ink: #e7d8fa; }
+        [data-theme="dark"] .c3 { --c: #f0b06a; --c-soft: #42301b; --c-ink: #fbe2c4; }
+        [data-theme="dark"] .c4 { --c: #f08aa5; --c-soft: #452631; --c-ink: #fbd5df; }
+        [data-theme="dark"] .c5 { --c: #5cc9cf; --c-soft: #173a3c; --c-ink: #c4eef0; }
+        [data-theme="dark"] .c6 { --c: #dcbb45; --c-soft: #3a331a; --c-ink: #f5e8b8; }
+        [data-theme="dark"] .c7 { --c: #a3a9b5; --c-soft: #2d3036; --c-ink: #dfe2e7; }
 
+        .ws-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+        .ws-top h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ws-tools { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-2); min-width: 0; }
+        .ws-tools .segmented button { min-height: 28px; padding: 0 var(--sp-3); font-size: 13px; }
+        .ws-search { margin: 0; min-width: 0; }
+        .ws-tools .ws-search { height: 32px; width: 240px; }
+        .ws-tools .ws-search input { font-size: 13px; }
+        .ws-title { flex: 1 1 200px; min-width: 0; }
+        .ws-title nav { display: flex; min-width: 0; font-size: 12px; line-height: 16px; color: var(--text-3); }
+        .ws-title nav span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ws-title nav span::before { content: "/"; margin: 0 6px; }
+        .crumb { padding: 0; background: none; border: none; font-size: 12px; color: var(--text-3); cursor: pointer; border-radius: 4px; }
+        @media (hover: hover) and (pointer: fine) { .crumb:hover { color: var(--text); } }
+        .ws-start { max-width: 400px; margin: 12vh auto; padding: var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-4); }
+        .ws-start .modal-sub { margin: 0; }
+        .ws-late { color: var(--negative) !important; }
+
+        .group-head { display: flex; align-items: center; gap: var(--sp-2); min-height: 32px; margin-bottom: var(--sp-2); font-size: 13px; }
+        .group-head h2 { margin: 0; min-width: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .group-head .btn-link { margin-left: auto; font-size: 13px; }
+        .count-pill { flex: none; min-width: 22px; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: 11px; font-size: 12px; line-height: 20px; text-align: center; color: var(--text-2); font-variant-numeric: tabular-nums; }
+        button.group-head { width: 100%; padding: 0; background: none; border: none; text-align: left; cursor: pointer; }
         .task-group { margin-bottom: var(--sp-8); }
-        .task-group > .list-head { justify-content: flex-start; }
-        .task-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--sp-3); }
-        /* A task card: the bar on the left tells its state */
-        .task-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-2); align-content: space-between; padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-6); background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
-        .task-row::before { content: ""; position: absolute; left: 10px; top: var(--sp-4); bottom: var(--sp-4); width: 4px; border-radius: 2px; background: var(--line-strong); }
-        .task-row.is-doing::before { background: var(--accent); }
-        .task-row.is-late::before { background: var(--negative); }
-        .task-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--sp-2); min-height: 32px; margin-top: var(--sp-1); font-size: 13px; color: var(--text-2); }
-        .task-foot .who { flex: 1; }
+
+        .tile { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--c-soft); color: var(--c-ink); font-size: 14px; font-weight: 600; }
         .who { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
         .who > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .avatars { display: flex; flex-shrink: 0; }
-        .avatar { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--tint); color: var(--accent); box-shadow: 0 0 0 2px var(--card); font-size: 10px; font-weight: 600; }
-        .avatar + .avatar { margin-left: -3px; }
+        .who.is-none { color: var(--text-3); }
+        .avatars { display: flex; flex: none; overflow: visible !important; }
+        .avatar { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--tint); color: var(--accent); box-shadow: 0 0 0 2px var(--card); font-size: 10px; line-height: 1; font-weight: 600; letter-spacing: 0; }
+        .avatar + .avatar { margin-left: -5px; }
         .avatar.is-more { background: var(--raised); color: var(--text-2); }
-        .task-when { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-        .task-when .lucide { width: 14px; height: 14px; }
+        .pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 var(--sp-2); border: 1px solid var(--line-strong); border-radius: 7px; font-size: 12px; font-weight: 500; white-space: nowrap; color: var(--text); }
+        .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--live); }
 
-        /* Active projects as a row of cards, scrolled sideways */
-        .proj-cards { display: flex; gap: var(--sp-3); margin: 0 calc(var(--sp-4) * -1) var(--sp-8); padding: 2px var(--sp-4) var(--sp-2); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 var(--sp-4); scrollbar-width: none; }
-        .proj-cards::-webkit-scrollbar { display: none; }
-        .proj-card { flex: 0 0 min(260px, 76vw); display: flex; flex-direction: column; min-height: 148px; padding: var(--sp-4); background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); scroll-snap-align: start; text-align: left; cursor: pointer; font-size: 14px; line-height: 20px; color: var(--text); }
-        .proj-card small { font-size: 12px; line-height: 16px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .proj-card strong { font-weight: 500; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin: 2px 0 var(--sp-3); }
-        .proj-card-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-top: auto; font-size: 13px; color: var(--text-2); }
-        .proj-card .proj-steps { margin-top: var(--sp-3); }
-        .proj-card .proj-steps i { max-width: none; }
-        @media (hover: hover) and (pointer: fine) { .proj-card:hover strong { color: var(--accent); } }
-
-        /* Week: seven days to pick from, then that day's schedule */
-        .week-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-3); }
-        .week-head h2 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 500; }
-        .week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-1); padding-bottom: var(--sp-4); margin-bottom: var(--sp-5); border-bottom: 1px solid var(--line-strong); }
-        .week-day { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); min-height: 68px; padding: var(--sp-2) 0 var(--sp-3); background: none; border: 1px solid transparent; border-radius: var(--r-lg); cursor: pointer; font-size: 13px; line-height: 18px; color: var(--text-3); }
-        .week-day b { font-size: 16px; line-height: 20px; font-weight: 500; color: var(--text); }
-        .week-day.is-today b { color: var(--accent); font-weight: 600; }
-        .week-day[aria-pressed="true"] { background: var(--card); border-color: var(--line); box-shadow: var(--shadow-sm); }
-        .week-day i { position: absolute; bottom: 6px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
-        .week-row { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--sp-3); max-width: 760px; margin-bottom: var(--sp-3); }
-        .week-time { padding-top: var(--sp-4); font-size: 13px; line-height: 20px; color: var(--text-3); font-variant-numeric: tabular-nums; }
-        .task-row.is-project { display: block; padding-top: var(--sp-4); padding-bottom: var(--sp-4); text-align: left; cursor: pointer; font-size: 14px; line-height: 20px; color: var(--text); }
-        .task-row.is-project::before { background: var(--brand); }
-
-        .task-check { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; background: none; border: none; border-radius: var(--r-sm); cursor: pointer; color: var(--text-3); }
+        /* A task as a card: phones, and the team columns */
+        .task-list, .task-cards { display: flex; flex-direction: column; gap: 10px; }
+        .task-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "main check" "foot foot"; align-items: start; padding: var(--sp-3) var(--sp-3) var(--sp-3) 26px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-sm); text-align: left; font-size: 14px; line-height: 20px; color: var(--text); }
+        .task-row::before { content: ""; position: absolute; left: 12px; top: 14px; bottom: 14px; width: 4px; border-radius: 2px; background: var(--c); }
+        .task-row .tile { display: none; }
+        .task-check { grid-area: check; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; padding: 0; background: none; border: none; border-radius: var(--r-sm); cursor: pointer; color: var(--text-3); }
         .task-check .lucide { width: 20px; height: 20px; }
-        .task-check.is-doing { color: var(--accent); }
+        .task-check.is-doing { color: var(--live); }
         .task-check.is-done { color: var(--positive); }
-        .task-main { min-width: 0; padding: 6px 0; background: none; border: none; border-radius: var(--r-xs); text-align: left; cursor: pointer; font-size: 14px; line-height: 20px; color: var(--text); }
+        .task-main { grid-area: main; min-width: 0; padding: 4px 0; background: none; border: none; border-radius: var(--r-xs); text-align: left; cursor: pointer; font-size: 14px; line-height: 20px; color: var(--text); }
         .task-title { display: block; font-weight: 500; overflow-wrap: anywhere; }
+        .task-sub { display: block; font-size: 13px; line-height: 18px; color: var(--text-3); overflow-wrap: anywhere; }
+        .task-sub:empty { display: none; }
+        .task-state { display: block; color: var(--live); }
+        .task-cards .pill { display: none; }
         .task-row.is-done .task-title { color: var(--text-3); text-decoration: line-through; }
-        .task-sub { display: flex; flex-wrap: wrap; column-gap: var(--sp-3); font-size: 12px; line-height: 18px; color: var(--text-3); }
-        .task-sub span { min-width: 0; overflow-wrap: anywhere; }
-        .task-sub .ws-late { color: var(--negative); }
-        @media (hover: hover) and (pointer: fine) {
-            .task-main:hover .task-title, .proj-row:hover .proj-name { color: var(--accent); }
-            .task-check:hover { color: var(--accent); background: var(--raised); }
-        }
+        .task-foot { grid-area: foot; display: flex; align-items: center; gap: var(--sp-2); min-height: 32px; margin-top: 6px; font-size: 13px; color: var(--text-2); }
+        .task-foot .who { flex: 1; }
+        .pill-gap { display: none; }
+        .task-when { white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .task-row.is-project, .proj-row.task-row { display: block; cursor: pointer; }
+        .task-row.is-project { background: var(--c-soft); border-color: transparent; }
+        .task-row.is-project .task-title { color: var(--c-ink); }
 
-        .proj-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1.4fr) 96px; gap: var(--sp-4); align-items: center; width: 100%; min-height: 56px; padding: var(--sp-3) var(--sp-4); background: none; border: none; border-bottom: 1px solid var(--line); text-align: left; cursor: pointer; font-size: 14px; line-height: 20px; color: var(--text); }
-        .proj-row:last-child { border-bottom: none; }
-        .proj-row:focus-visible, .cal-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; box-shadow: none; }
-        .proj-name { font-weight: 500; overflow-wrap: anywhere; }
-        .proj-count { display: block; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--text-3); }
-        .proj-stage { font-size: 13px; }
-        .proj-steps { display: flex; gap: 3px; margin-top: 6px; }
-        .proj-steps i { flex: 1; max-width: 32px; height: 4px; border-radius: 2px; background: var(--line-strong); }
-        .proj-steps i.is-on { background: var(--accent); }
-        .proj-due { font-size: 13px; color: var(--text-2); text-align: right; }
-        .proj-due.ws-late { color: var(--negative); }
+        /* Projects as cards: the stages as steps, then how many tasks are done */
+        .proj-cards { display: flex; gap: var(--sp-3); margin: 0 calc(var(--sp-6) * -1) var(--sp-6); padding: 2px var(--sp-6) var(--sp-3); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 var(--sp-6); scrollbar-width: none; }
+        .proj-cards::-webkit-scrollbar { display: none; }
+        .proj-card { flex: 0 0 248px; display: flex; flex-direction: column; min-width: 0; padding: 6px 6px var(--sp-4); background: var(--card); border: 1px solid var(--line-strong); border-radius: 18px; box-shadow: var(--shadow-sm); scroll-snap-align: start; text-align: left; cursor: pointer; font-size: 14px; line-height: 20px; color: var(--text); transition: border-color var(--t-fast) var(--ease); }
+        .proj-card strong, .proj-card small { margin: 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .proj-card strong { margin-top: var(--sp-3); font-weight: 600; }
+        .proj-card small { min-height: 18px; font-size: 13px; line-height: 18px; color: var(--text-3); }
+        .stage-art { position: relative; display: block; height: 104px; border-radius: 13px; background: var(--c-soft); overflow: hidden; }
+        .stage-name { position: absolute; left: var(--sp-3); top: 10px; right: var(--sp-3); font-size: 12px; line-height: 16px; font-weight: 600; color: var(--c-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .stage-bars { position: absolute; left: 14px; right: 14px; bottom: 0; top: 34px; display: flex; align-items: flex-end; justify-content: center; gap: 8px; }
+        .stage-bars i { flex: 1; max-width: 30px; border-radius: 7px 7px 0 0; background: var(--card); opacity: 0.75; }
+        .stage-bars .is-past, .stage-bars .is-now { opacity: 1; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0 3px, transparent 3px 9px) var(--c); }
+        .stage-bars .is-past { opacity: 0.38; }
+        .progress { display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-3) 10px 0; font-size: 12px; line-height: 16px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+        .progress i { flex: 1; height: 4px; border-radius: 2px; background: var(--line-strong); overflow: hidden; }
+        .progress b { display: block; height: 100%; border-radius: 2px; background: var(--c); }
 
-        .ws-back { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 32px; margin-bottom: var(--sp-2); }
-        .ws-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-4); margin-bottom: var(--sp-6); }
-        .ws-head h2 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 500; overflow-wrap: anywhere; }
-        .ws-head p { margin: 2px 0 0; font-size: 14px; color: var(--text-2); overflow-wrap: anywhere; }
-        .stage-list { list-style: none; display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-6); padding: 0; }
-        .stage-list button { min-height: 36px; padding: 0 var(--sp-3); background: var(--card); border: 1px solid var(--line-strong); border-radius: var(--r-sm); cursor: pointer; font-size: 13px; font-weight: 500; color: var(--text-3); }
-        .stage-list .is-past button { background: var(--tint); border-color: transparent; color: var(--accent); }
-        .stage-list .is-now button { background: var(--brand); border-color: transparent; color: var(--on-brand); }
-        .ws-detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); align-items: start; }
-        @media (min-width: 1024px) { .ws-detail { grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); } }
-        .ws-detail .task-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
-        .done-fold { margin-top: var(--sp-4); border: none; border-radius: var(--r-md) !important; }
-        .done-fold + .task-grid { margin-top: var(--sp-3); }
-        .goal-card { padding: var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-5); }
-        .goal-set { margin: 0; }
-        .goal-set h3 { margin: 0 0 var(--sp-1); font-size: 13px; line-height: 20px; font-weight: 500; color: var(--text-2); }
-        .goal-row { display: flex; align-items: flex-start; gap: var(--sp-2); min-height: 32px; margin-left: -6px; }
+        /* Seven days to pick from, then the day by the hour */
+        .cal-nav { display: flex; align-items: center; gap: 2px; }
+        .cal-nav .btn-link { padding: 0 6px; font-size: 13px; white-space: nowrap; }
+        .hour-row { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: var(--sp-3); min-height: 48px; }
+        .hour { justify-self: center; align-self: start; padding: 4px var(--sp-2); border-radius: 14px; font-size: 14px; line-height: 20px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+        .hour.is-now { background: var(--card); color: var(--text); font-weight: 500; }
+
+        /* Project page */
+        .stage-list { list-style: none; display: flex; gap: 6px; margin: 0 0 var(--sp-8); padding: 0; }
+        .stage-list li { flex: 1 1 0; min-width: 0; }
+        .stage-list button { display: block; width: 100%; min-height: 44px; padding: 14px 2px 0; background: none; border: none; border-radius: var(--r-xs); cursor: pointer; text-align: left; font-size: 13px; line-height: 17px; color: var(--text-3); position: relative; overflow-wrap: anywhere; }
+        .stage-list button::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; border-radius: 3px; background: var(--line-strong); transition: background-color var(--t-fast) var(--ease); }
+        .stage-list .is-past button::before { background: var(--c); opacity: 0.45; }
+        .stage-list .is-now button::before { background: var(--c); }
+        .stage-list .is-past button { color: var(--text-2); }
+        .stage-list .is-now button { color: var(--text); font-weight: 600; }
+        @media (hover: hover) and (pointer: fine) { .stage-list button:hover { color: var(--text); } .stage-list li:not(.is-now) button:hover::before { background: var(--c); opacity: 0.7; } }
+        .facts { margin: 0; display: flex; flex-direction: column; gap: var(--sp-4); }
+        .facts dt { margin-bottom: 6px; font-size: 13px; line-height: 16px; color: var(--text-3); }
+        .facts dd { margin: 0; font-weight: 500; }
+        .facts .who { min-height: 32px; }
+        .goal-set h3 { margin: 0 0 var(--sp-1); font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text); }
+        .goal-row { display: flex; align-items: flex-start; gap: 6px; min-height: 32px; margin-left: -6px; }
         .goal-row > span { flex: 1; min-width: 0; padding: 6px 0; overflow-wrap: anywhere; }
         .goal-row.is-done > span { color: var(--text-3); text-decoration: line-through; }
-        .goal-row small { font-size: 12px; color: var(--text-3); }
-        .goal-add { width: 100%; height: 36px; padding: 0 var(--sp-3); background: var(--raised); border: 1px solid transparent; border-radius: var(--r-sm); font-size: 14px; color: var(--text); outline: none; }
+        .goal-add { width: 100%; height: 36px; margin-top: var(--sp-1); padding: 0 var(--sp-3); background: var(--raised); border: 1px solid transparent; border-radius: var(--r-sm); font-size: 14px; color: var(--text); outline: none; }
         .goal-add:focus { background: var(--card); border-color: var(--accent); box-shadow: var(--focus); }
-        textarea.goal-add { display: block; height: auto; min-height: 64px; padding: var(--sp-2) var(--sp-3); line-height: 20px; resize: vertical; }
 
-        .cal { overflow: hidden; }
+        /* Month grid */
         .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-        .cal-wd { padding: var(--sp-2); font-size: 12px; line-height: 16px; color: var(--text-3); text-align: center; border-bottom: 1px solid var(--line); }
-        .cal-cell { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 3px; min-width: 0; min-height: 104px; padding: 6px; background: none; border: none; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: left; font-size: 12px; line-height: 16px; color: var(--text); }
-        .cal-cell:nth-child(7n) { border-right: none; }
+        .cal-wd { padding: 10px var(--sp-2); font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-3); text-align: center; }
+        .cal-cell { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 4px; min-width: 0; padding: 6px; background: none; border: none; border-radius: 0; text-align: left; font-size: 12px; line-height: 16px; color: var(--text); }
         button.cal-cell { cursor: pointer; }
-        @media (hover: hover) and (pointer: fine) { button.cal-cell:hover { background: var(--raised); } }
-        .cal-day { align-self: flex-start; min-width: 24px; height: 24px; padding: 0 4px; font-family: var(--mono); line-height: 24px; text-align: center; border-radius: var(--r-xs); color: var(--text-2); }
-        .cal-day.is-today { background: var(--brand); color: var(--on-brand); }
-        .cal-item { padding: 1px 6px; border-radius: 4px; background: var(--accent-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .cal-item.is-late { background: var(--negative-soft); color: var(--negative); }
-        .cal-item.is-project { background: var(--brand); color: var(--on-brand); }
-        .cal-item.is-done { background: var(--raised); color: var(--text-3); text-decoration: line-through; }
-        .cal-more { padding: 0 6px; color: var(--text-3); }
-        .cal-agenda { display: none; margin-top: var(--sp-6); }
+        .cal-day { align-self: flex-start; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; font-size: 13px; line-height: 24px; text-align: center; color: var(--text-2); font-variant-numeric: tabular-nums; }
+        .cal-day.is-today { background: var(--brand); color: var(--on-brand); font-weight: 600; }
+        .cal-item { display: block; min-width: 0; padding: 3px 7px; border-radius: 6px; background: var(--c-soft); color: var(--c-ink); font-size: 12px; line-height: 16px; font-weight: 500; }
+        .cal-item > span:not(.avatars) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cal-item small { font-size: 11px; font-weight: 400; }
+        .cal-item.is-project { background: var(--c); color: #fff; }
+        [data-theme="dark"] .cal-item.is-project { color: #17171c; }
+        .cal-item.is-late:not(.is-project) { box-shadow: inset 3px 0 0 var(--negative); padding-left: 10px; }
+        .cal-item.is-done { opacity: 0.55; text-decoration: line-through; }
+        .cal-cell .cal-item small, .cal-cell .cal-item .avatars { display: none; }
+        .cal-more { padding: 0 7px; color: var(--text-3); }
         .cal-links { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); }
         .cal-links a, .cal-links button { display: inline-flex; align-items: center; min-height: 32px; font-size: 13px; color: var(--accent); text-decoration: none; }
         .cal-entry { padding: var(--sp-3) 0; border-top: 1px solid var(--line); }
@@ -1519,7 +1454,7 @@
 
         .pick-list { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
         .pick-list label { display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--sp-3); border: 1px solid var(--line-strong); border-radius: var(--r-sm); cursor: pointer; font-size: 13px; color: var(--text-2); }
-        .pick-list label:has(input:checked) { background: var(--tint); border-color: transparent; color: var(--accent); font-weight: 500; }
+        .pick-list label:has(input:checked) { background: var(--brand); border-color: transparent; color: var(--on-brand); font-weight: 500; }
         .pick-list label:has(input:focus-visible) { box-shadow: var(--focus); }
         .pick-list input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
         .member-list { margin: 0 0 var(--sp-5); border-top: 1px solid var(--line); }
@@ -1529,36 +1464,121 @@
         .member-row strong { font-weight: 500; }
         .member-row small { font-size: 12px; line-height: 16px; color: var(--text-3); }
         .modal-actions .is-left { margin-right: auto; color: var(--negative); }
-        .only-phone { display: none !important; }
 
+        @media (hover: hover) and (pointer: fine) {
+            .proj-card:hover { border-color: var(--text-3); }
+            .task-main:hover .task-title, .tl-name:hover strong { color: var(--accent); }
+            .task-check:hover { color: var(--text); background: var(--raised); }
+            button.cal-cell:hover { background: var(--raised); }
+        }
         @media (pointer: coarse) {
-            .task-check { width: 44px; height: 44px; }
-            .task-main { padding: 10px 0 6px; }
-            .task-foot { min-height: 44px; margin-top: 0; }
-            .pick-list label, .stage-list button, .goal-add, .ws-back, .cal-links a, .cal-links button { min-height: 44px; }
+            .task-check { width: 44px; height: 44px; margin: -6px -6px 0 0; }
+            .pick-list label, .goal-add, .cal-links a, .cal-links button, .ws-tools .segmented button, .crumb, button.group-head { min-height: 44px; }
             .goal-row { min-height: 44px; }
             .goal-row > span { padding: 12px 0; }
+            .goal-row .task-check { margin: 0; }
             .goal-add { font-size: 16px; }
         }
-        @media (max-width: 767px) {
-            .only-phone { display: inline-flex !important; }
-            .ws-bar { margin-bottom: var(--sp-4); }
-            .ws-bar .segmented { flex: 1 1 100%; }
-            .ws-bar .segmented button { padding: 0 2px; }
-            .ws-bar .ws-tools { width: 100%; }
-            .ws-tools .select-sm { flex: 1; max-width: none; }
-            .ws-tools .btn-primary { margin-left: auto; }
-            .proj-row { grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-2) var(--sp-3); }
-            .proj-row > :nth-child(2) { grid-column: 1; grid-row: 2; }
-            .proj-row > :nth-child(3) { display: none; }
-            .proj-row > :nth-child(4) { grid-column: 2; grid-row: 1; }
-            .cal-cell { min-height: 52px; padding: 4px 2px; align-items: center; }
-            .cal-day { align-self: center; }
-            .cal-item { width: 6px; height: 6px; padding: 0; border-radius: 50%; font-size: 0; background: var(--accent); }
-            .cal-item.is-late { background: var(--negative); }
-            .cal-item.is-done { background: var(--line-strong); }
-            .cal-item + .cal-item, .cal-more { display: none; }
-            .cal-agenda { display: block; }
+
+        /* ---------- Workspace from 768px: rows, team columns, timeline, full calendar ---------- */
+        @media (min-width: 768px) {
+            .app.is-ws .app-header { display: none; }
+            .app.is-ws .app-main { overflow: hidden; padding: 0; }
+            .app.is-ws #tab-ws { display: flex; flex-direction: column; height: 100%; max-width: none; }
+            .ws-body { flex: 1; min-height: 0; overflow: auto; padding: var(--sp-5) var(--sp-6) var(--sp-6); }
+
+            .task-list { gap: 0; }
+            .task-list .task-row { display: flex; align-items: center; gap: var(--sp-3); min-height: 56px; padding: var(--sp-2) 0; background: none; border: none; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+            .task-list .task-row::before { display: none; }
+            .task-list .task-row .tile { display: inline-flex; }
+            .task-list .task-main { flex: 1; padding: 2px 0; }
+            .task-list .task-title, .task-list .task-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .task-list .task-foot { flex: none; display: grid; grid-template-columns: 104px 148px 144px 32px; gap: var(--sp-3); margin: 0; }
+            .task-list .task-when { text-align: right; }
+            .task-list .pill { justify-self: start; }
+            .task-list .task-state { display: none; }
+            .task-list .pill-gap { display: block; }
+            .task-list .is-done .tile { opacity: 0.5; }
+
+            .is-team.ws-body { padding: 0; }
+            .board { display: flex; align-items: stretch; min-height: 100%; width: max-content; min-width: 100%; }
+            .board-col { flex: 1 0 272px; max-width: 420px; padding: var(--sp-4); border-right: 1px solid var(--line); }
+            .board-col .group-head { margin-bottom: var(--sp-3); }
+            .task-cards .icon-btn { margin-right: -4px; }
+            .task-cards .who > span:last-child:not(.avatars) { display: none; }
+
+            /* Timeline: project names stay on the left while the weeks scroll */
+            .is-projects.ws-body, .is-projects #ws-list { display: grid; padding: 0; }
+            .is-projects .empty-state { padding-top: 16vh; }
+            .tl { --names: 340px; width: calc(var(--names) + var(--track)); min-width: 100%; min-height: 100%; display: flex; flex-direction: column; }
+            .tl-track { position: relative; width: var(--track); flex: none; }
+            .tl-head { position: sticky; top: 0; z-index: 3; display: flex; height: 60px; background: var(--card); border-bottom: 1px solid var(--line); }
+            .tl-corner { position: sticky; left: 0; z-index: 1; flex: none; width: var(--names); background: var(--card); border-right: 1px solid var(--line); }
+            .tl-head .tl-track { overflow: clip; }
+            .tl-head b { position: absolute; top: 9px; font-size: 13px; line-height: 20px; font-weight: 600; white-space: nowrap; }
+            .tl-head b i { position: sticky; left: calc(var(--names) + 5px); padding: 0 var(--sp-3) 0 5px; font-style: normal; }
+            .tl-head span:not(.tl-corner) { position: absolute; top: 33px; padding-left: 5px; font-size: 12px; line-height: 20px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+            .tl-head em { position: absolute; top: 32px; left: calc(var(--now) - 6px); min-width: 26px; padding: 0 6px; border-radius: 11px; background: var(--brand); color: var(--on-brand); font-style: normal; font-size: 12px; line-height: 22px; font-weight: 600; text-align: center; }
+            .tl-body { position: relative; flex: 1; display: flex; flex-direction: column; }
+            .tl-fill { position: sticky; left: 0; z-index: 1; flex: 1; width: var(--names); min-height: var(--sp-6); background: var(--card); border-right: 1px solid var(--line); }
+            .tl-shade { position: absolute; top: 0; bottom: 0; left: var(--names); width: var(--track); overflow: hidden; }
+            .tl-shade i { position: absolute; top: 0; bottom: 0; width: 28px; background: repeating-linear-gradient(135deg, var(--line) 0 1px, transparent 1px 5px); }
+            .tl-shade::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--now) + 6px); border-left: 1px solid var(--accent); }
+            .tl-group { position: relative; z-index: 1; }
+            .tl-group .group-head { position: sticky; left: 0; width: var(--names); min-height: 44px; margin: 0; padding: var(--sp-2) var(--sp-4) 0 var(--sp-6); background: var(--card); border-right: 1px solid var(--line); }
+            .tl .proj-row { display: flex; height: 56px; }
+            .tl-name { position: sticky; left: 0; z-index: 2; flex: none; display: flex; align-items: center; gap: var(--sp-3); width: var(--names); padding: 0 var(--sp-4) 0 var(--sp-6); background: var(--card); border: none; border-right: 1px solid var(--line); text-align: left; cursor: pointer; font-size: 14px; line-height: 20px; color: var(--text); }
+            .tl-name > span:nth-child(2) { flex: 1; min-width: 0; }
+            .tl-name strong, .tl-name small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .tl-name strong { font-weight: 500; }
+            .tl-name small { font-size: 12px; line-height: 16px; color: var(--text-3); }
+            .tl-name:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; box-shadow: none; }
+            .tl-bar { position: absolute; top: 8px; height: 40px; display: flex; align-items: center; padding: 0 var(--sp-3) 0 14px; background: var(--c-soft); border: none; border-radius: 10px; overflow: hidden; overflow: clip; cursor: pointer; text-align: left; font-size: 13px; line-height: 18px; color: var(--c-ink); }
+            .tl-bar::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: var(--c); }
+            .tl-bar span { position: sticky; left: calc(var(--names) + 14px); display: flex; gap: var(--sp-2); min-width: 0; }
+            .tl-bar b { min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .tl-bar small, .tl-end small { flex: none; font-size: 12px; opacity: 0.75; font-variant-numeric: tabular-nums; }
+            .tl-bar.is-open { -webkit-mask-image: linear-gradient(90deg, #000 60%, transparent); mask-image: linear-gradient(90deg, #000 60%, transparent); }
+            .tl-end { position: absolute; top: 18px; display: flex; gap: 6px; margin-left: var(--sp-1); padding: 0 var(--sp-1); background: var(--card); border-radius: var(--r-xs); font-size: 12px; line-height: 20px; color: var(--text-2); white-space: nowrap; }
+            .tl-end b { font-weight: 600; color: var(--c-ink); }
+
+            /* The month and the week fill the panel */
+            .is-calendar.ws-body { display: flex; flex-direction: column; padding: 0; }
+            .cal-grid { flex: 1; grid-template-rows: auto; grid-auto-rows: minmax(108px, 1fr); }
+            .cal-grid > .cal-wd { border-bottom: 1px solid var(--line); }
+            .cal-cell { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+            .cal-cell:nth-child(7n) { border-right: none; }
+            .cal-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; box-shadow: none; }
+            .is-off { background-image: repeating-linear-gradient(135deg, var(--line) 0 1px, transparent 1px 6px); }
+            .cal-cell.is-out { background-color: var(--raised); opacity: 0.5; }
+            .cal-week { flex: 1; display: grid; grid-template-columns: repeat(7, minmax(104px, 1fr)); }
+            .cal-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 0 6px var(--sp-4); border-right: 1px solid var(--line); }
+            .cal-col:last-child { border-right: none; }
+            .cal-col .cal-wd { position: sticky; top: 0; display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 -6px 2px; background: var(--card); border-bottom: 1px solid var(--line); }
+            .cal-wd b { min-width: 26px; padding: 0 6px; border-radius: 12px; font-size: 14px; line-height: 24px; font-weight: 600; color: var(--text); }
+            .is-today .cal-wd b { background: var(--brand); color: var(--on-brand); }
+            .cal-open { display: block; width: 100%; min-width: 0; padding: 0; background: none; border: none; border-radius: 10px; text-align: left; cursor: pointer; }
+            .cal-col .cal-item { position: relative; padding: var(--sp-2) 10px 10px; border-radius: 10px; font-size: 13px; line-height: 18px; }
+            .cal-col .cal-item > span:not(.avatars) { white-space: normal; overflow-wrap: anywhere; }
+            .cal-col .cal-item small { display: block; font-variant-numeric: tabular-nums; }
+            .cal-col .cal-item .avatars { margin-top: var(--sp-2); }
+            .cal-col .avatar { width: 22px; height: 22px; background: var(--card); color: var(--c-ink); font-size: 9px; box-shadow: 0 0 0 1.5px var(--c-soft); }
+
+            .is-detail.ws-body { padding: 0; }
+            .ws-detail { min-height: 100%; }
+            .ws-main { padding: var(--sp-6); min-width: 0; }
+            .ws-side { padding: var(--sp-6); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--sp-6); align-content: start; }
+        }
+        @media (min-width: 1100px) {
+            .ws-detail { display: grid; grid-template-columns: minmax(0, 1fr) 320px; }
+            .ws-side { display: flex; flex-direction: column; border-top: none; border-left: 1px solid var(--line); }
+        }
+        @media (min-width: 768px) and (max-width: 1180px) {
+            .tl { --names: 264px; }
+            .tl-name .avatars { display: none; }
+            .task-list .task-foot { grid-template-columns: 96px 100px 144px 32px; }
+            .task-list .who > span:last-child:not(.avatars) { display: none; }
+            .ws-tools .ws-search { width: 180px; }
         }
 
         ::selection { background: var(--accent-soft); }
@@ -1567,6 +1587,201 @@
             .segmented button, .recent-chip { min-height: 44px; }
             .import-grid input { height: 44px; }
         }
+
+        /* =====================================================
+           PHONES
+           Warm grey page, soft off-white cards with a white edge, charcoal marks,
+           round buttons and a floating bar with the + beside it.
+           ===================================================== */
+        @media (max-width: 767px) {
+            :root {
+                --brand: #2c2a28; --brand-hover: #3b3835; --on-brand: #ffffff;
+                --bg: #ebe7e4; --card: #f7f5f3; --raised: #ece8e5; --inset: #ffffff; --edge: rgba(255, 255, 255, 0.9);
+                --line: rgba(60, 48, 40, 0.09); --line-strong: rgba(60, 48, 40, 0.16);
+                --text: #1d1b1a; --text-2: #57524e; --text-3: #716b66;
+                --accent: #2c2a28; --accent-soft: rgba(44, 42, 40, 0.08); --tint: #ddd6d1; --focus: 0 0 0 3px rgba(44, 42, 40, 0.2);
+                --live: #c2500e;
+                --r-xs: 8px; --r-sm: 14px; --r-md: 18px; --r-lg: 26px;
+                --shadow-sm: 0 1px 2px rgba(70, 55, 45, 0.05), 0 6px 18px rgba(70, 55, 45, 0.04);
+                --shadow-float: 0 10px 30px rgba(70, 55, 45, 0.16);
+                --mono: var(--font);
+            }
+            [data-theme="dark"] {
+                --brand: #efece9; --brand-hover: #ffffff; --on-brand: #1d1b1a;
+                --bg: #151413; --card: #211f1e; --raised: #2d2a28; --inset: #2d2a28; --edge: rgba(255, 255, 255, 0.07);
+                --line: rgba(240, 232, 226, 0.09); --line-strong: rgba(240, 232, 226, 0.16);
+                --text: #f1eeeb; --text-2: #b3aca6; --text-3: #978f89;
+                --accent: #efece9; --accent-soft: rgba(239, 236, 233, 0.12); --tint: #3a3633; --focus: 0 0 0 3px rgba(239, 236, 233, 0.25);
+                --live: #f0a35e;
+                --shadow-sm: none; --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.5);
+            }
+            /* One ink instead of a colour per client */
+            .c0, .c1, .c2, .c3, .c4, .c5, .c6, .c7,
+            [data-theme="dark"] :is(.c0, .c1, .c2, .c3, .c4, .c5, .c6, .c7) { --c: var(--brand); --c-soft: var(--raised); --c-ink: var(--text); }
+
+            body { line-height: 21px; }
+            .app { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+            .app-main { padding: 0 max(var(--sp-4), env(safe-area-inset-right, 0px)) 0 max(var(--sp-4), env(safe-area-inset-left, 0px)); }
+            .card, .entry-form { border-color: var(--edge); }
+
+            /* Headings and round buttons */
+            .app-header, .ws-top { min-height: 48px; padding-top: calc(var(--sp-5) + env(safe-area-inset-top, 0px)); }
+            .app-header { padding-left: max(var(--sp-4), env(safe-area-inset-left, 0px)); padding-right: max(var(--sp-4), env(safe-area-inset-right, 0px)); margin-bottom: var(--sp-4); }
+            .app.is-ws .app-header { display: none; }
+            .page-title, .ws-top.is-home h1 { font-size: 27px; line-height: 34px; font-weight: 500; letter-spacing: -0.02em; }
+            .ws-top { margin-bottom: var(--sp-4); }
+            .ws-top:not(.is-home) { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; }
+            .ws-top:not(.is-home) h1 { font-weight: 500; text-align: center; }
+            .round-btn, .filter-btn { width: 48px; height: 48px; border-radius: 50%; background: var(--card); border: 1px solid var(--edge); box-shadow: var(--shadow-sm); color: var(--text-2); }
+            .round-btn .lucide, .filter-btn .lucide { width: 20px; height: 20px; }
+            .app #ws-switch { display: block; max-width: 100%; height: 44px; margin: calc(var(--sp-2) * -1) 0 var(--sp-3); padding: 0 28px 0 0; border: none; appearance: none; -webkit-appearance: none; font-size: 16px; color: var(--text-2); text-overflow: ellipsis; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2371717a' stroke-width='1.5'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E") no-repeat right 8px center; }
+            .month-nav { gap: 0; height: 44px; padding: 0 2px; background: var(--card); border: 1px solid var(--edge); border-radius: 22px; box-shadow: var(--shadow-sm); }
+            .month-nav .month-btn { width: 40px; height: 40px; border-radius: 50%; }
+            button.month-label { min-width: 0; height: 40px; padding: 0 2px; font-size: 15px; }
+            .month-name { font-size: 0; }
+            .month-name::before { content: attr(data-short); font-size: 15px; }
+            .month-pop { right: 0; }
+
+            /* Search with a round filter button inside */
+            .search-box { height: 52px; padding: 0 6px 0 var(--sp-4); border-radius: 26px; border-color: var(--edge); box-shadow: var(--shadow-sm); }
+            .search-box > .lucide { width: 20px; height: 20px; }
+            .ws-search { margin-bottom: var(--sp-6); }
+            .filter-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; }
+            .filter-btn .lucide { color: var(--text-2); }
+            .filter-btn.is-set { background: var(--brand); }
+            .filter-btn.is-set .lucide { color: var(--on-brand); }
+            .filter-btn select { position: absolute; inset: -2px; width: 44px; height: 44px; opacity: 0; font-size: 16px; cursor: pointer; }
+            .filter-btn:focus-within { box-shadow: var(--focus); }
+
+            /* Buttons and fields */
+            .btn { border-radius: 22px; }
+            .btn-primary { background: linear-gradient(180deg, #474340, #262422); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 3px rgba(40, 30, 25, 0.3); }
+            [data-theme="dark"] .btn-primary { background: var(--brand); }
+            .field input, .field textarea, .field select, .field .assoc-box, .code-input, .goal-add { background-color: var(--inset); border-color: var(--line); }
+            .segmented { border-radius: 22px; }
+            .segmented button { border-radius: 20px; }
+            .modal-panel, .form-col .entry-form { border-radius: 30px 30px 0 0; }
+            .pick-list label { border-radius: 22px; padding: 0 var(--sp-4); background: var(--inset); border-color: var(--line); }
+
+            /* The month in squares */
+            .perf { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5); margin-bottom: var(--sp-6); padding: 18px 20px; }
+            .perf p { margin: 0; color: var(--text-2); }
+            .perf strong { display: block; margin: 2px 0 var(--sp-3); font-size: 30px; line-height: 36px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+            .perf .btn { padding: 0 18px; }
+            .perf-grid { flex: 0 1 236px; display: grid; grid-auto-flow: column; grid-template-rows: repeat(6, 1fr); grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 2px; }
+            .perf-grid i { aspect-ratio: 1; border-radius: 2px; background: var(--raised); }
+            .perf-grid .is-goal { background: var(--tint); }
+            .perf-grid .is-on { background: var(--brand); }
+
+            /* History: a card per entry, its hours at the lower right */
+            .list-title, .group-head h2 { font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: -0.01em; }
+            .count-pill { background: var(--card); border-color: var(--edge); }
+            .group-head { margin-bottom: var(--sp-3); }
+            .group-head .btn-link { font-size: 15px; font-weight: 400; }
+            #entry-list, #ongoing-list { background: none; border: none; box-shadow: none; border-radius: 0; overflow: visible; }
+            #entry-list:has(> .empty-state) { background: var(--card); border-radius: var(--r-lg); }
+            .day-head { background: none; border: none; padding: 0 2px; }
+            .day-name { font-size: 15px; }
+            .day-total { color: var(--text-2); }
+            .entry-card, .day-group:not(:last-child) .entry-card:last-child, .day-group:last-child .entry-card:last-child {
+                grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--sp-3); margin-bottom: 10px; padding: 14px var(--sp-4) 14px 30px;
+                background: var(--card); border: 1px solid var(--edge); border-radius: 22px !important; box-shadow: var(--shadow-sm);
+            }
+            .entry-card::before { content: ""; position: absolute; left: 14px; top: 16px; bottom: 16px; width: 4px; border-radius: 2px; background: var(--brand); }
+            .entry-card:has(.is-live)::before { background: var(--live); }
+            .entry-body { grid-column: 1; grid-row: 1; }
+            .entry-left { grid-column: 2; grid-row: 1; align-self: end; align-items: flex-end; padding: 0; }
+            .entry-figure { font-size: 16px; }
+            .entry-client { font-size: 15px; font-weight: 500; }
+
+            /* Workspace pages */
+            .task-list, .task-cards { gap: 10px; }
+            .task-row { padding: 14px var(--sp-4) 14px 30px; border-color: var(--edge); border-radius: 24px; }
+            .task-row::before { left: 14px; top: 16px; bottom: 16px; }
+            .task-main { padding: 0; font-size: 16px; line-height: 22px; }
+            .task-title { font-size: 16px; line-height: 22px; }
+            .task-sub { font-size: 14px; line-height: 20px; }
+            .task-foot { min-height: 30px; margin-top: 10px; font-size: 14px; }
+            .task-foot .icon-btn { margin: -8px -12px -8px -8px; }
+            .task-foot .icon-btn .lucide { width: 18px; height: 18px; }
+            .task-list .pill { display: none; }
+            .avatar { width: 28px; height: 28px; }
+            .task-row.is-project { background: var(--brand); }
+            .task-row.is-project .task-title { color: var(--on-brand); }
+            .task-row.is-project .task-sub { color: var(--on-brand); opacity: 0.7; }
+            .task-row.is-project::before { background: var(--on-brand); }
+            .task-row .progress { margin: var(--sp-3) 0 0; }
+
+            .proj-cards { margin: 0 calc(var(--sp-4) * -1) var(--sp-6); padding: 0 var(--sp-4) var(--sp-3); scroll-padding: 0 var(--sp-4); }
+            .proj-card { flex-basis: min(228px, 68vw); padding: 6px 6px 18px; border-color: var(--edge); border-radius: 28px; }
+            .proj-card strong { margin: 14px 12px 0; font-size: 16px; line-height: 22px; font-weight: 500; }
+            .proj-card small { margin: 0 12px; font-size: 14px; line-height: 20px; }
+            .proj-card .progress { margin: var(--sp-3) 12px 0; }
+            .stage-art { height: 128px; border-radius: 22px; box-shadow: inset 0 0 0 1px var(--line); }
+            .stage-name { left: 14px; top: 12px; font-size: 13px; font-weight: 500; }
+            .stage-bars i { background: repeating-linear-gradient(135deg, var(--raised) 0 3px, transparent 3px 9px) var(--tint); opacity: 0.55; border-radius: 8px 8px 0 0; }
+            .stage-bars .is-past { background: repeating-linear-gradient(135deg, var(--raised) 0 2px, transparent 2px 9px) var(--tint); opacity: 1; filter: brightness(0.86); }
+            [data-theme="dark"] .stage-bars .is-past { filter: brightness(1.5); }
+            .stage-bars .is-now { background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0 3px, transparent 3px 9px) var(--brand); }
+            .progress { font-size: 13px; }
+            .progress b { background: var(--brand); }
+            .board { display: flex; flex-direction: column; gap: var(--sp-8); }
+            .board-col .group-head { gap: 10px; }
+
+            .cal-bar { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+            .cal-bar h2 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 500; white-space: nowrap; }
+            .cal-bar .round-btn { width: 32px; height: 32px; position: relative; }
+            .cal-bar .round-btn::after { content: ""; position: absolute; inset: -7px; }
+            .cal-bar .round-btn .lucide { width: 16px; height: 16px; }
+            .cal-bar .cal-nav { margin-left: auto; margin-right: calc(var(--sp-3) * -1); }
+            .cal-nav .btn-link { min-height: 44px; font-size: 15px; font-weight: 400; }
+            .day-picks { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding-bottom: var(--sp-4); margin-bottom: var(--sp-4); border-bottom: 1px solid var(--line-strong); }
+            .day-pick { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 72px; padding: 0; background: none; border: 1px solid transparent; border-radius: 20px; cursor: pointer; font-size: 14px; line-height: 18px; color: var(--text-3); }
+            .day-pick b { font-size: 16px; line-height: 20px; font-weight: 500; color: var(--text); }
+            .day-pick.is-today b { color: var(--live); }
+            .day-pick[aria-pressed="true"] { background: var(--card); border-color: var(--edge); box-shadow: var(--shadow-sm); }
+            .day-pick i { position: absolute; bottom: 7px; width: 4px; height: 4px; border-radius: 50%; background: var(--text-3); }
+            .is-calendar > .task-list { margin-bottom: var(--sp-5); }
+            .hour-row { margin: 0 0 var(--sp-1) calc(var(--sp-2) * -1); gap: var(--sp-2); }
+            .hour-row .task-list:not(:empty) { margin-bottom: var(--sp-2); }
+
+            .cal { margin-bottom: var(--sp-6); padding: var(--sp-2); }
+            .cal-cell { min-height: 48px; align-items: center; padding: 4px 0; }
+            .cal-cell.is-out { visibility: hidden; }
+            .cal-day { align-self: center; font-size: 15px; }
+            .cal-item { width: 5px; height: 5px; padding: 0; border-radius: 50%; background: var(--text-3); }
+            .cal-item > *, .cal-item + .cal-item, .cal-more { display: none !important; }
+            .cal-item.is-late:not(.is-project) { padding: 0; background: var(--negative); box-shadow: none; }
+            .cal-item.is-project { background: var(--brand); }
+
+            .proj-title { margin: 0 0 var(--sp-5); font-size: 24px; line-height: 30px; font-weight: 500; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+            .is-detail .stage-list, .ws-side { background: var(--card); border: 1px solid var(--edge); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); padding: 18px; }
+            .stage-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--sp-1); }
+            .stage-list:has(li:nth-child(4):last-child), .stage-list:has(li:nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .stage-list button { font-size: 14px; line-height: 18px; }
+            .ws-side { display: flex; flex-direction: column; gap: var(--sp-6); }
+            .goal-add { height: 44px; }
+
+            /* The floating bar: four places in one pill, the + beside it */
+            .bottom-nav {
+                position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+                display: flex; align-items: center; justify-content: center; gap: var(--sp-3);
+                padding: var(--sp-8) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom, 0px));
+                background: linear-gradient(to top, var(--bg) 45%, transparent);
+                pointer-events: none;
+            }
+            .bottom-nav > * { pointer-events: auto; }
+            .bnav-pill { display: flex; padding: 3px; background: var(--card); border: 1px solid var(--edge); border-radius: 33px; box-shadow: var(--shadow-float); }
+            .bnav-btn { display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 58px; padding: 0; background: none; border: 1px solid transparent; border-radius: 29px; cursor: pointer; color: var(--text-3); transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease); }
+            .bnav-btn .lucide { width: 24px; height: 24px; stroke-width: 1.75; }
+            .bnav-btn.active { background: var(--inset); border-color: var(--edge); box-shadow: 0 1px 4px rgba(70, 55, 45, 0.12); color: var(--text); }
+            .bnav-btn.active .lucide { stroke-width: 2; }
+            .bnav-new { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 64px; height: 64px; padding: 0; border: none; border-radius: 50%; background: linear-gradient(180deg, #403d3a, #262422); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), var(--shadow-float); cursor: pointer; transition: transform var(--t-fast) var(--ease); }
+            [data-theme="dark"] .bnav-new { background: var(--brand); color: var(--on-brand); }
+            .bnav-new .lucide { width: 26px; height: 26px; }
+            .bnav-new:active, .bnav-btn:active .lucide { transform: scale(0.94); }
+        }
+        @media (max-width: 359px) { .bnav-btn { width: 52px; } .page-title, .ws-top.is-home h1 { font-size: 23px; } .perf { padding: 16px; gap: var(--sp-3); } }
 
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
     </style>
@@ -1674,7 +1889,6 @@
                 tabWork: "Pekerjaan",
                 tabReport: "Laporan",
                 navAccount: "Akun",
-                navNew: "Catat",
                 accountTitle: "Akun",
                 accountName: "Nama",
                 switchAccount: "Ganti akun",
@@ -1860,6 +2074,8 @@
                 thisWeek: "Minggu ini",
                 lastWeek: "Minggu lalu",
                 prevWeek: "Minggu sebelumnya",
+                prevMonth: "Bulan sebelumnya",
+                nextMonth: "Bulan berikutnya",
                 nextWeek: "Minggu berikutnya",
                 appearance: "Tampilan",
                 theme_system: "Sistem",
@@ -1932,6 +2148,11 @@
                 wsView_calendar: "Kalender",
                 wsTask: "Task",
                 wsNewTask: "Task baru",
+                wsHello: "Halo, {name}",
+                wsBack: "Kembali",
+                wsMore: "Lainnya",
+                wsShow: "Tampilkan",
+                sideToggle: "Sidebar",
                 wsEditTask: "Ubah task",
                 wsNewProject: "Proyek baru",
                 wsEditProject: "Ubah proyek",
@@ -1959,7 +2180,6 @@
                 wsType_transaction: "Transaksi",
                 wsStages: "Tahap",
                 wsStagesHint: "Tahap, satu per baris",
-                wsGoalEnd: "End goal",
                 wsGoalMonth: "Goals bulan ini",
                 wsGoalWeek: "Goals minggu ini",
                 wsAdd: "Tambah",
@@ -2023,7 +2243,6 @@
                 tabWork: "Work",
                 tabReport: "Report",
                 navAccount: "Account",
-                navNew: "New",
                 accountTitle: "Account",
                 accountName: "Name",
                 switchAccount: "Switch account",
@@ -2209,6 +2428,8 @@
                 thisWeek: "This week",
                 lastWeek: "Last week",
                 prevWeek: "Previous week",
+                prevMonth: "Previous month",
+                nextMonth: "Next month",
                 nextWeek: "Next week",
                 appearance: "Appearance",
                 theme_system: "System",
@@ -2281,6 +2502,11 @@
                 wsView_calendar: "Calendar",
                 wsTask: "Task",
                 wsNewTask: "New task",
+                wsHello: "Hello, {name}",
+                wsBack: "Back",
+                wsMore: "More",
+                wsShow: "Show",
+                sideToggle: "Sidebar",
                 wsEditTask: "Edit task",
                 wsNewProject: "New project",
                 wsEditProject: "Edit project",
@@ -2308,7 +2534,6 @@
                 wsType_transaction: "Transaction",
                 wsStages: "Stages",
                 wsStagesHint: "Stages, one per line",
-                wsGoalEnd: "End goal",
                 wsGoalMonth: "This month's goals",
                 wsGoalWeek: "This week's goals",
                 wsAdd: "Add",
@@ -2408,7 +2633,7 @@
            State
            ===================================================== */
         var newWs = function() {
-            return { list: [], id: '', projects: [], view: 'tasks', open: '', query: '', status: 'active', calMine: false };
+            return { list: [], id: '', projects: [], view: 'tasks', open: '', query: '', status: 'active', taskAll: false, calMine: false, fold: {} };
         };
         var state = {
             ws: newWs(),
@@ -2601,7 +2826,7 @@
 
         var applyThemeChrome = function() {
             var meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', state.dark ? '#19191b' : '#ffffff');
+            if (meta) meta.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
         };
 
         // Appearance follows the system unless someone picks Light or Dark in Settings
@@ -2621,6 +2846,11 @@
         };
         var setThemeMode = function(mode) { lsSet('woker_theme', mode); applyTheme(); };
         if (systemDark && systemDark.addEventListener) systemDark.addEventListener('change', applyTheme);
+        // The phone layout has its own colours and its own Workspace pages
+        var phoneQuery = window.matchMedia ? window.matchMedia('(max-width: 767px)') : null;
+        if (phoneQuery && phoneQuery.addEventListener) phoneQuery.addEventListener('change', function () { applyThemeChrome(); if ($('#tab-ws')) renderWorkspace(); });
+        var narrowQuery = window.matchMedia ? window.matchMedia('(max-width: 1023px)') : null;
+        if (narrowQuery && narrowQuery.addEventListener) narrowQuery.addEventListener('change', function () { syncSidebar(); });
 
         var toggleLang = function() {
             state.lang = state.lang === 'id' ? 'en' : 'id';
@@ -4004,25 +4234,26 @@
         var renderApp = function() {
             root.innerHTML =
                 '<div class="app">' +
-                '  <header class="app-header">' +
-                '    <div class="header-inner">' +
-                       brandHTML() +
-                '      <div class="tabs" role="tablist">' +
-                '        <button type="button" class="tab-btn" id="tab-btn-input" role="tab"><i data-lucide="pen-line"></i>' + t('tabWork') + '</button>' +
-                '        <button type="button" class="tab-btn" id="tab-btn-ws" role="tab"><i data-lucide="folder-kanban"></i>' + t('tabClients') + '</button>' +
-                '        <button type="button" class="tab-btn" id="tab-btn-rekap" role="tab"><i data-lucide="bar-chart-3"></i>' + t('tabReport') + '</button>' +
-                '      </div>' +
-                '      <nav class="month-nav" aria-label="Month">' +
-                '        <button type="button" class="month-btn" id="prev-month" aria-label="Previous month"><i data-lucide="chevron-left"></i></button>' +
-                '        <button type="button" class="month-label" id="month-label" aria-haspopup="dialog" aria-expanded="false"><span class="month-name" id="month-name"></span><span class="month-year" id="month-year"></span></button>' +
-                '        <div class="month-pop" id="month-pop" role="dialog" aria-label="Month" hidden></div>' +
-                '        <button type="button" class="month-btn" id="next-month" aria-label="Next month"><i data-lucide="chevron-right"></i></button>' +
-                '      </nav>' +
-                '      <div class="header-actions">' +
-                '        <button type="button" class="icon-btn" id="account-btn" aria-label="' + t('navAccount') + '" title="' + t('navAccount') + '"><i data-lucide="circle-user-round"></i></button>' +
-                '        <button type="button" class="icon-btn" id="settings-btn" aria-label="' + t('settings') + '" title="' + t('settings') + ' (?)"><i data-lucide="settings-2"></i></button>' +
-                '      </div>' +
+                '  <aside class="sidebar" id="sidebar">' +
+                '    <div class="side-head">' + brandHTML() +
+                '      <button type="button" class="icon-btn" id="side-toggle" aria-controls="side-body" aria-label="' + t('sideToggle') + '" title="' + t('sideToggle') + '"><i data-lucide="panel-left"></i></button>' +
                 '    </div>' +
+                '    <div class="side-body" id="side-body"></div>' +
+                '    <div class="side-foot">' +
+                '      <button type="button" class="side-item" id="account-btn" aria-label="' + t('navAccount') + '" title="' + t('navAccount') + '"><span class="avatar">' + esc(initials(state.userName)) + '</span><span>' + esc(state.userName) + '</span></button>' +
+                '      <button type="button" class="icon-btn" id="settings-btn" aria-label="' + t('settings') + '" title="' + t('settings') + ' (?)"><i data-lucide="settings-2"></i></button>' +
+                '    </div>' +
+                '  </aside>' +
+
+                '  <div class="app-panel">' +
+                '  <header class="app-header">' +
+                '    <h1 class="page-title" id="page-title"></h1>' +
+                '    <nav class="month-nav" aria-label="Month">' +
+                '      <button type="button" class="month-btn" id="prev-month" aria-label="Previous month"><i data-lucide="chevron-left"></i></button>' +
+                '      <button type="button" class="month-label" id="month-label" aria-haspopup="dialog" aria-expanded="false"><span class="month-name" id="month-name"></span><span class="month-year" id="month-year"></span></button>' +
+                '      <div class="month-pop" id="month-pop" role="dialog" aria-label="Month" hidden></div>' +
+                '      <button type="button" class="month-btn" id="next-month" aria-label="Next month"><i data-lucide="chevron-right"></i></button>' +
+                '    </nav>' +
                 '  </header>' +
 
                 '  <main class="app-main">' +
@@ -4094,6 +4325,7 @@
                 '          <datalist id="dl-job"></datalist>' +
                 '        </div>' +
                 '        <div class="list-col">' +
+                '          <section class="card perf" id="month-glance"></section>' +
                 '          <section class="ongoing" id="ongoing" aria-labelledby="ongoing-title" hidden>' +
                 '            <div class="list-head">' +
                 '              <h2 class="list-title" id="ongoing-title">' + t('ongoingTitle') + '</h2>' +
@@ -4129,14 +4361,17 @@
                 '      <div id="report-table" class="card report-card"></div>' +
                 '    </section>' +
                 '  </main>' +
+                '  </div>' +
 
                 '  <div class="entry-backdrop" id="entry-backdrop" hidden></div>' +
                 '  <nav class="bottom-nav" aria-label="Menu">' +
-                '    <button type="button" class="bnav-btn" id="bnav-work"><i data-lucide="briefcase"></i><span>' + t('tabWork') + '</span></button>' +
-                '    <button type="button" class="bnav-btn" id="bnav-ws"><i data-lucide="folder-kanban"></i><span>' + t('tabClients') + '</span></button>' +
-                '    <button type="button" class="bnav-btn bnav-new" id="bnav-new" aria-label="' + t('formTitle') + '"><span class="bnav-fab"><i data-lucide="plus"></i></span><span>' + t('navNew') + '</span></button>' +
-                '    <button type="button" class="bnav-btn" id="bnav-report"><i data-lucide="bar-chart-3"></i><span>' + t('tabReport') + '</span></button>' +
-                '    <button type="button" class="bnav-btn" id="bnav-account"><i data-lucide="circle-user-round"></i><span>' + t('navAccount') + '</span></button>' +
+                '    <div class="bnav-pill">' +
+                '      <button type="button" class="bnav-btn" id="bnav-work" aria-label="' + t('tabWork') + '"><i data-lucide="briefcase"></i></button>' +
+                '      <button type="button" class="bnav-btn" id="bnav-ws" aria-label="' + t('tabClients') + '"><i data-lucide="folder-kanban"></i></button>' +
+                '      <button type="button" class="bnav-btn" id="bnav-report" aria-label="' + t('tabReport') + '"><i data-lucide="chart-pie"></i></button>' +
+                '      <button type="button" class="bnav-btn" id="bnav-account" aria-label="' + t('navAccount') + '"><i data-lucide="user-round"></i></button>' +
+                '    </div>' +
+                '    <button type="button" class="bnav-new" id="bnav-new"><i data-lucide="plus"></i></button>' +
                 '  </nav>' +
                 '</div>';
 
@@ -4253,15 +4488,22 @@
                 refreshDynamic();
             });
 
-            $('#tab-btn-input').addEventListener('click', function () { setActiveTab('input'); });
-            $('#tab-btn-ws').addEventListener('click', function () { setActiveTab('ws'); });
-            $('#tab-btn-rekap').addEventListener('click', function () { setActiveTab('rekap'); });
+            $('#side-body').addEventListener('click', function (e) {
+                var b = e.target.closest('[data-tab]');
+                if (b) setActiveTab(b.dataset.tab);
+            });
+            $('#side-toggle').addEventListener('click', function () {
+                lsSet('woker_side', sideMin() ? 'full' : 'min');
+                syncSidebar();
+            });
+            $('#month-glance').addEventListener('click', function (e) { if (e.target.closest('button')) setActiveTab('rekap'); });
+            syncSidebar();
             bindWorkspace();
 
             // Phone bottom navigation
             $('#bnav-work').addEventListener('click', function () { closeEntrySheet(); tapTab('input'); });
             $('#bnav-report').addEventListener('click', function () { closeEntrySheet(); tapTab('rekap'); });
-            $('#bnav-new').addEventListener('click', function () { openEntrySheet(); });
+            $('#bnav-new').addEventListener('click', function () { newItem().run(); });
             $('#bnav-ws').addEventListener('click', function () { closeEntrySheet(); if (shownTab === 'ws' && state.ws.open) wsOpen(''); else tapTab('ws'); });
             $('#bnav-account').addEventListener('click', function () { closeEntrySheet(); openAccount(); });
             $('#form-close').addEventListener('click', function () { closeEntrySheet(); });
@@ -4456,31 +4698,45 @@
             });
         };
 
+        // Phones scroll the page; from 768px up the panel beside the sidebar scrolls
+        var scroller = function() { return isPhone() ? document.scrollingElement || document.documentElement : document.querySelector('.app-main'); };
+        // The sidebar: open on wide screens, icons only on tablets, unless someone chose otherwise
+        var sideMin = function() {
+            var v = lsGet('woker_side');
+            return v ? v === 'min' : !!(narrowQuery && narrowQuery.matches);
+        };
+        var syncSidebar = function() {
+            var min = sideMin(), appEl = document.querySelector('.app');
+            if (!appEl) return;
+            appEl.classList.toggle('side-min', min);
+            $('#side-toggle').setAttribute('aria-expanded', String(!min));
+        };
+
         // Each tab keeps its own scroll position, and a reload returns to the same tab
         var tabScroll = {}, shownTab = null;
         var setActiveTab = function(tab) {
             var from = shownTab;
-            if (from && from !== tab) tabScroll[from] = window.scrollY;
+            if (from && from !== tab) tabScroll[from] = scroller().scrollTop;
             shownTab = state.activeTab = tab;
             try { sessionStorage.setItem('woker_tab', tab); } catch (e) {}
             var appEl = document.querySelector('.app');
-            if (appEl) appEl.classList.toggle('is-work', tab === 'input');
-            [['input', '#tab-btn-input', '#bnav-work'], ['ws', '#tab-btn-ws', '#bnav-ws'], ['rekap', '#tab-btn-rekap', '#bnav-report']].forEach(function (x) {
+            appEl.classList.toggle('is-work', tab === 'input');
+            appEl.classList.toggle('is-ws', tab === 'ws');
+            $('#page-title').textContent = t(tab === 'rekap' ? 'tabReport' : 'tabWork');
+            [['input', '#bnav-work'], ['ws', '#bnav-ws'], ['rekap', '#bnav-report']].forEach(function (x) {
                 var on = x[0] === tab;
                 $('#tab-' + x[0]).hidden = !on;
                 $(x[1]).classList.toggle('active', on);
-                $(x[2]).classList.toggle('active', on);
-                if (on) $(x[2]).setAttribute('aria-current', 'page'); else $(x[2]).removeAttribute('aria-current');
+                if (on) $(x[1]).setAttribute('aria-current', 'page'); else $(x[1]).removeAttribute('aria-current');
             });
-            if (appEl) appEl.classList.remove('no-month');
             renderWorkspace();
-            if (from && from !== tab) window.scrollTo(0, tabScroll[tab] || 0);
+            if (from && from !== tab) scroller().scrollTop = tabScroll[tab] || 0;
         };
         // Tapping the tab you are on goes back to the top
         var tapTab = function(tab) {
             if (shownTab !== tab) { setActiveTab(tab); return; }
             var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+            scroller().scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
         };
 
         /* ---------- Phones: the New Entry form opens as a sheet from the + button ---------- */
@@ -4573,6 +4829,7 @@
             if (!nameEl) return;
             nameEl.textContent = i18n[state.lang].months[state.currentMonth];
             $('#month-year').textContent = ' ' + state.currentYear;
+            nameEl.dataset.short = new Date(2000, state.currentMonth, 1).toLocaleDateString(state.lang === 'id' ? 'id-ID' : 'en-GB', { month: 'short' });
             state.weekOffset = 0;
         };
 
@@ -4892,7 +5149,7 @@
             updateSubmitLabel();
             scheduleDraft();
             openEntrySheet();
-            if (!isPhone()) { window.scrollTo(0, 0); $('#f-client').focus(); }
+            if (!isPhone()) { scroller().scrollTop = 0; $('#f-client').focus(); }
         };
 
         // A client with no finished hours shows the running timer, or a dash when the entries have no time
@@ -5090,15 +5347,18 @@
         var updateMonthGlance = function() {
             var el = $('#month-glance');
             if (!el) return;
-            var filtered = getFilteredEntries();
-            var total = getTotalHours(filtered);
-            var clientCount = new Set(filtered.map(function (e) { return e.client; })).size;
-            var runningCount = filtered.filter(function (e) { return !e.endTime && !e.noTime; }).length;
-            el.innerHTML =
-                '<div class="glance-item"><span class="glance-label">' + t('totalHours') + '</span><span class="glance-num">' + fmtH(total) + '<small>h</small></span></div>' +
-                '<div class="glance-item"><span class="glance-label">' + t('activities') + '</span><span class="glance-num">' + filtered.length + '</span></div>' +
-                '<div class="glance-item"><span class="glance-label">' + t('clients') + '</span><span class="glance-num">' + clientCount + '</span></div>' +
-                '<div class="glance-item"><span class="glance-label">' + t('running') + '</span><span class="glance-num' + (runningCount > 0 ? ' is-live' : '') + '">' + runningCount + '</span></div>';
+            // One column per working day, or per day with hours; one square is a quarter of the daily target
+            var byDate = {}, y = state.currentYear, m = state.currentMonth, step = settings.target / 4, cells = '', cols = 0;
+            getFilteredEntries().forEach(function (e) { if (!e.noTime && e.endTime) byDate[e.date] = (byDate[e.date] || 0) + bill(e.hours); });
+            for (var d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
+                var date = new Date(y, m, d), hours = byDate[isoDate(date)] || 0;
+                if (!hours && date.getDay() % 6 === 0) continue;
+                cols++;
+                for (var r = 6; r > 0; r--) cells += '<i class="' + (hours > step * (r - 1) + 0.01 ? 'is-on' : r <= 4 && hours ? 'is-goal' : '') + '"></i>';
+            }
+            el.innerHTML = '<div><p>' + t('totalHours') + '</p><strong>' + fmtH(getTotalHours(getFilteredEntries())) + '</strong>' +
+                '<button type="button" class="btn btn-primary btn-sm">' + t('tabReport') + '</button></div>' +
+                '<div class="perf-grid" aria-hidden="true" style="--cols:' + cols + '">' + cells + '</div>';
         };
 
         // The latest client and project pairs, to fill both fields with one tap
@@ -6773,102 +7033,178 @@
         };
 
         /* ---------- Pieces ---------- */
+        var initials = function(name) {
+            var words = String(name || '').trim().split(/\s+/).map(function (w) { return Array.from(w)[0] || ''; });
+            return (words[0] + (words.length > 1 ? words[words.length - 1] : '')).toUpperCase();
+        };
+        // One colour per client, given out in the order the clients came in
+        var colorKey = '', colorMap = {};
+        var wsColor = function(client) {
+            var key = state.ws.id + ':' + state.ws.projects.map(function (p) { return p.id + p.client; }).join();
+            if (key !== colorKey) {
+                var n = 0;
+                colorKey = key;
+                colorMap = {};
+                state.ws.projects.slice().sort(function (a, b) { return byText(a.createdAt || '', b.createdAt || ''); }).forEach(function (p) {
+                    if (!colorMap[p.client]) colorMap[p.client] = 'c' + (n++ % 8);
+                });
+            }
+            return colorMap[client] || 'c7';
+        };
+        // The client's first letter, without the company form
+        var tileHTML = function(client) {
+            return '<span class="tile ' + wsColor(client) + '" aria-hidden="true">' + esc((Array.from(client.replace(/^(PT|CV|UD|FA|PERUM|YAYASAN|KOPERASI)\.?\s+/i, ''))[0] || '').toUpperCase()) + '</span>';
+        };
         // One person: initials and name. Several: initials only, the names are read out and shown on hover.
         var avatarsHTML = function(emails, max) {
             var shown = emails.length > max ? emails.slice(0, max - 1) : emails;
             return '<span class="avatars" title="' + esc(wsNames(emails)) + '" role="img" aria-label="' + esc(wsNames(emails)) + '">' + shown.map(function (e) {
-                var words = wsName(e).trim().split(/\s+/).map(function (w) { return Array.from(w)[0] || ''; });
-                return '<span class="avatar">' + esc((words[0] + (words.length > 1 ? words[words.length - 1] : '')).toUpperCase()) + '</span>';
+                return '<span class="avatar">' + esc(initials(wsName(e))) + '</span>';
             }).join('') + (shown.length < emails.length ? '<span class="avatar is-more">+' + (emails.length - shown.length) + '</span>' : '') + '</span>';
         };
         var whoHTML = function(emails) {
-            if (!emails || !emails.length) return '<span class="who"><span>' + t('wsNobody') + '</span></span>';
+            if (!emails || !emails.length) return '<span class="who is-none"><span>' + t('wsNobody') + '</span></span>';
             return '<span class="who">' + avatarsHTML(emails, 4) + (emails.length === 1 ? '<span>' + esc(wsName(emails[0])) + '</span>' : '') + '</span>';
         };
         var timeLabel = function(k) { return k.from ? k.from + (k.to ? ' - ' + k.to : '') : ''; };
+        // A task: a card on phones and in the team columns, a row in the lists on larger screens
         var taskRowHTML = function(k, opts) {
             opts = opts || {};
             var icon = k.status === 'done' ? 'circle-check' : k.status === 'doing' ? 'circle-dot' : 'circle';
-            var sub = [opts.noProject ? '' : esc(projectLabel(k.project)), k.status === 'doing' ? t('wsDoing') : ''].filter(Boolean)
-                .map(function (x) { return '<span>' + x + '</span>'; }).join('');
             var when = [opts.noDue ? '' : dueLabel(k.due), timeLabel(k)].filter(Boolean).join(' ');
             var ref = ' data-project="' + esc(k.project.id) + '" data-task="' + esc(k.id) + '"';
-            return '<div class="task-row' + (k.status === 'done' ? ' is-done' : isLate(k) ? ' is-late' : k.status === 'doing' ? ' is-doing' : '') + '">' +
-                '<button type="button" class="task-main" data-ws="task"' + ref + '><span class="task-title">' + esc(k.title) + '</span><span class="task-sub">' + sub + '</span></button>' +
+            return '<div class="task-row ' + wsColor(k.project.client) + (k.status === 'done' ? ' is-done' : isLate(k) ? ' is-late' : k.status === 'doing' ? ' is-doing' : '') + '">' +
                 '<button type="button" class="task-check is-' + esc(k.status || 'todo') + '" data-ws="toggle"' + ref + ' aria-pressed="' + (k.status === 'done') + '" aria-label="' + t('wsDone') + ': ' + esc(k.title) + '"><i data-lucide="' + icon + '"></i></button>' +
-                '<div class="task-foot">' + whoHTML(k.who) +
-                (when ? '<span class="task-when' + (isLate(k) ? ' ws-late' : '') + '"><i data-lucide="clock"></i>' + when + '</span>' : '') +
+                (opts.noProject ? '' : tileHTML(k.project.client)) +
+                '<button type="button" class="task-main" data-ws="task"' + ref + '><span class="task-title">' + esc(k.title) + '</span>' + '<span class="task-sub">' + (opts.noProject ? '' : esc(projectLabel(k.project))) + (k.status === 'doing' ? '<span class="task-state">' + t('wsDoing') + '</span>' : '') + '</span></button>' +
+                '<div class="task-foot">' + (k.status === 'doing' ? '<span class="pill is-doing">' + t('wsDoing') + '</span>' : '<span class="pill-gap"></span>') + whoHTML(k.who) +
+                '<span class="task-when' + (isLate(k) ? ' ws-late' : '') + '">' + when + '</span>' +
                 (k.status === 'done' ? '' : '<button type="button" class="icon-btn" data-ws="log"' + ref + ' aria-label="' + t('wsLog') + '" title="' + t('wsLog') + '"><i data-lucide="timer"></i></button>') +
                 '</div></div>';
         };
-        var taskGridHTML = function(tasks, opts) { return '<div class="task-grid">' + tasks.map(function (k) { return taskRowHTML(k, opts); }).join('') + '</div>'; };
-        var taskGroupHTML = function(label, tasks, opts, late) {
-            return '<section class="task-group"><div class="list-head"><h2 class="list-title">' + esc(label) + '</h2><span class="count-badge">' + tasks.length + '</span>' +
-                (late ? '<span class="ws-late">' + t('wsLateCount', { count: late }) + '</span>' : '') + '</div>' + (tasks.length ? taskGridHTML(tasks, opts) : '') + '</section>';
+        var taskListHTML = function(tasks, opts) { return '<div class="task-list">' + tasks.map(function (k) { return taskRowHTML(k, opts); }).join('') + '</div>'; };
+        var groupHeadHTML = function(label, count, late, before) {
+            return '<div class="group-head">' + (before || '') + '<h2>' + esc(label) + '</h2><span class="count-pill">' + count + '</span>' + (late ? '<span class="ws-late">' + t('wsLateCount', { count: late }) + '</span>' : '') + '</div>';
         };
-        var stepsHTML = function(p) {
-            return '<span class="proj-steps" aria-hidden="true">' + (p.stages || []).map(function (s, i) { return '<i class="' + (i <= p.stage ? 'is-on' : '') + '"></i>'; }).join('') + '</span>';
+        var progressOf = function(p) {
+            var all = projectTasks(p);
+            return all.length ? Math.round(all.filter(function (k) { return k.status === 'done'; }).length / all.length * 100) : 0;
+        };
+        // The stages as steps: behind it, the current one, still to come
+        var stageArtHTML = function(p) {
+            var stages = p.stages || [], n = stages.length;
+            return '<span class="stage-art"><span class="stage-name">' + esc(stages[p.stage] || '') + '</span><span class="stage-bars" aria-hidden="true">' + stages.map(function (s, i) {
+                return '<i class="' + (i < p.stage ? 'is-past' : i === p.stage ? 'is-now' : '') + '" style="height:' + Math.round(26 + 74 * (i + 1) / n) + '%"></i>';
+            }).join('') + '</span></span>';
         };
         var projectCardsHTML = function(list) {
-            return '<div class="list-head"><h2 class="list-title">' + t('fProject') + '</h2><button type="button" class="btn-link" data-ws="view" data-view="projects">' + t('wsSeeAll') + '</button></div>' +
-                '<div class="proj-cards">' + list.map(function (p) {
-                    return '<button type="button" class="proj-card" data-ws="open" data-project="' + esc(p.id) + '"><small>' + esc(p.client) + '</small><strong>' + esc(p.name || p.client) + '</strong>' +
-                        '<span class="proj-card-foot"><span>' + esc((p.stages || [])[p.stage] || '') + '</span>' + avatarsHTML(p.team || [], 3) + '</span>' + stepsHTML(p) + '</button>';
+            return '<div class="group-head"><h2>' + t('fProject') + '</h2><button type="button" class="btn-link" data-ws="view" data-view="projects">' + t('wsSeeAll') + '</button></div>' +
+                (list.length ? '<div class="proj-cards">' : '<div>') + list.map(function (p) {
+                    var pct = progressOf(p);
+                    return '<button type="button" class="proj-card ' + wsColor(p.client) + '" data-ws="open" data-project="' + esc(p.id) + '">' + stageArtHTML(p) +
+                        '<strong>' + esc(p.name || p.client) + '</strong><small>' + esc(p.name ? p.client : '') + '</small>' +
+                        '<span class="progress"><i><b style="width:' + pct + '%"></b></i><span>' + pct + '%</span></span></button>';
                 }).join('') + '</div>';
         };
-        var wsGroupHTML = function(label, count, body) {
-            return '<section class="card ws-group"><div class="day-head"><span class="day-label"><span class="day-name">' + esc(label) + '</span></span><span class="count-badge">' + count + '</span></div>' + body + '</section>';
-        };
         var wsEmptyHTML = function(text, action) {
-            return '<div class="card empty-state"><p class="empty-title">' + esc(text) + '</p>' + (action || '') + '</div>';
+            return '<div class="empty-state"><p class="empty-title">' + esc(text) + '</p>' + (action || '') + '</div>';
         };
         var wsNewProjectBtn = function() {
             return '<button type="button" class="btn btn-ghost btn-sm empty-action" data-ws="new-project">' + t('wsNewProject') + '</button>';
         };
+        var roundBtn = function(action, icon, label, extra) {
+            return '<button type="button" class="icon-btn round-btn" data-ws="' + action + '"' + (extra || '') + ' aria-label="' + esc(label) + '" title="' + esc(label) + '"><i data-lucide="' + icon + '"></i></button>';
+        };
+        var segHTML = function(action, label, options, value) {
+            return '<div class="segmented" role="radiogroup" aria-label="' + esc(label) + '">' + options.map(function (o) {
+                return '<button type="button" role="radio" aria-checked="' + (o[0] === value) + '" data-ws="' + action + '" data-value="' + o[0] + '">' + esc(o[1]) + '</button>';
+            }).join('') + '</div>';
+        };
+        // Search with a filter in it
+        var searchHTML = function(filter) {
+            return '<div class="search-box ws-search"><i data-lucide="search"></i><input id="ws-search" type="search" enterkeyhint="search" autocomplete="off" placeholder="' + t('searchPh') + '" aria-label="' + t('searchPh') + '" value="' + esc(state.ws.query) + '">' + filter + '</div>';
+        };
+        var filterHTML = function(id, label, options, value) {
+            return '<span class="filter-btn' + (value !== options[0][0] ? ' is-set' : '') + '"><i data-lucide="filter"></i><select id="' + id + '" aria-label="' + esc(label) + '">' + optionsHTML(options, value) + '</select></span>';
+        };
+        var addBtn = function(action, label, project) {
+            return '<button type="button" class="btn btn-primary btn-sm" data-ws="' + action + '"' + (project ? ' data-project="' + esc(project.id) + '"' : '') + '><i data-lucide="plus"></i>' + esc(label) + '</button>';
+        };
+        var matches = function(text) { var q = state.ws.query.toLowerCase(); return !q || text.toLowerCase().indexOf(q) >= 0; };
 
         /* ---------- Views ---------- */
+        var statusOptions = function() { return ['active', 'hold', 'done'].map(function (s) { return [s, t('wsStatus_' + s)]; }); };
+        var wsStatus = function(p) { return p.status === 'done' || p.status === 'hold' ? p.status : 'active'; };
         var wsTasksHTML = function() {
-            var me = wsMe(), today = getToday();
-            var mine = openTasks().filter(function (k) { return (k.who || []).indexOf(me) >= 0; });
-            var cards = wsActive().filter(function (p) { return (p.team || []).indexOf(me) >= 0; });
-            cards = cards.length ? projectCardsHTML(cards) : '';
-            if (!mine.length) return cards + wsEmptyHTML(t('wsNoTasks'), state.ws.projects.length || !wsIsLead() ? '' : wsNewProjectBtn());
+            var me = wsMe(), today = getToday(), all = state.ws.taskAll;
+            var tasks = openTasks().filter(function (k) { return (all || (k.who || []).indexOf(me) >= 0) && matches(k.title + ' ' + projectLabel(k.project) + ' ' + wsNames(k.who)); });
+            var cards = wsActive().filter(function (p) { return (all || (p.team || []).indexOf(me) >= 0) && matches(projectLabel(p) + ' ' + wsNames(p.team)); });
+            cards = cards.length || (state.ws.projects.length && !state.ws.query) ? projectCardsHTML(cards) : '';
+            if (!tasks.length) return cards + wsEmptyHTML(t('wsNoTasks'), state.ws.projects.length || !wsIsLead() ? '' : wsNewProjectBtn());
             var groups = [['wsLate', []], ['wsToday', []], ['wsNext', []], ['wsNoDate', []]];
-            mine.forEach(function (k) {
+            tasks.forEach(function (k) {
                 // Work already started belongs to today, whenever it is due
                 groups[isLate(k) ? 0 : k.due === today || k.status === 'doing' ? 1 : k.due ? 2 : 3][1].push(k);
             });
-            return cards + groups.filter(function (g) { return g[1].length; }).map(function (g) { return taskGroupHTML(t(g[0]), g[1]); }).join('');
-        };
-        var wsStatus = function(p) { return p.status === 'done' || p.status === 'hold' ? p.status : 'active'; };
-        var wsProjectListHTML = function() {
-            var q = state.ws.query.toLowerCase();
-            var list = state.ws.projects.filter(function (p) {
-                return wsStatus(p) === state.ws.status && (!q || (projectLabel(p) + ' ' + wsNames(p.team)).toLowerCase().indexOf(q) >= 0);
-            });
-            if (!list.length) return wsEmptyHTML(t('wsNoProjects'), wsIsLead() && !state.ws.projects.length ? wsNewProjectBtn() : '');
-            var clients = {};
-            list.forEach(function (p) { (clients[p.client] = clients[p.client] || []).push(p); });
-            return Object.keys(clients).sort(byText).map(function (c) {
-                return wsGroupHTML(c, clients[c].length, clients[c].map(function (p) {
-                    var open = projectTasks(p).filter(function (k) { return k.status !== 'done'; });
-                    var late = open.filter(isLate).length;
-                    var next = open.map(function (k) { return k.due; }).concat(p.due || '').filter(Boolean).sort()[0] || '';
-                    var stages = p.stages || [];
-                    return '<button type="button" class="proj-row" data-ws="open" data-project="' + esc(p.id) + '">' +
-                        '<span class="proj-name">' + esc(p.name || p.client) + '<span class="proj-count">' + t('wsOpenCount', { count: open.length }) + (late ? ' · <span class="ws-late">' + t('wsLateCount', { count: late }) + '</span>' : '') + '</span></span>' +
-                        '<span class="proj-stage">' + esc(stages[p.stage] || '') + stepsHTML(p) + '</span>' +
-                        whoHTML(p.team) +
-                        '<span class="proj-due' + (next && next < getToday() && wsStatus(p) === 'active' ? ' ws-late' : '') + '">' + dueLabel(next) + '</span>' +
-                        '</button>';
-                }).join(''));
+            return cards + groups.filter(function (g) { return g[1].length; }).map(function (g) {
+                return '<section class="task-group">' + groupHeadHTML(t(g[0]), g[1].length) + taskListHTML(g[1]) + '</section>';
             }).join('');
         };
+        // The clients with their projects. Larger screens add a timeline from start to deadline.
+        var DAY_W = 14;
+        var daysBetween = function(a, b) { return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000); };
+        var projectInfo = function(p) {
+            var open = projectTasks(p).filter(function (k) { return k.status !== 'done'; }), late = open.filter(isLate).length;
+            return { open: open.length, late: late, stage: (p.stages || [])[p.stage] || '', step: (p.stages || []).length ? (p.stage + 1) + '/' + p.stages.length : '', overdue: !!p.due && p.due < getToday() && wsStatus(p) === 'active' };
+        };
+        var wsProjectListHTML = function() {
+            var list = state.ws.projects.filter(function (p) { return wsStatus(p) === state.ws.status && matches(projectLabel(p) + ' ' + wsNames(p.team)); });
+            if (!list.length) return wsEmptyHTML(t('wsNoProjects'), wsIsLead() && !state.ws.projects.length ? wsNewProjectBtn() : '');
+            var clients = {}, names;
+            list.forEach(function (p) { (clients[p.client] = clients[p.client] || []).push(p); });
+            names = Object.keys(clients).sort(byText);
+            var lateHTML = function (x) { return x.late ? ' · <span class="ws-late">' + t('wsLateCount', { count: x.late }) + '</span>' : ''; };
+            if (isPhone()) return names.map(function (c) {
+                return '<section class="task-group">' + groupHeadHTML(c, clients[c].length) + '<div class="task-list">' + clients[c].map(function (p) {
+                    var x = projectInfo(p), pct = progressOf(p);
+                    return '<button type="button" class="task-row proj-row ' + wsColor(c) + '" data-ws="open" data-project="' + esc(p.id) + '"><span class="task-title">' + esc(p.name || c) + '</span><span class="task-sub">' + esc(x.stage) + lateHTML(x) + '</span>' +
+                        '<span class="task-foot">' + whoHTML(p.team) + '<span class="task-when' + (x.overdue ? ' ws-late' : '') + '">' + dueLabel(p.due) + '</span></span>' +
+                        '<span class="progress"><i><b style="width:' + pct + '%"></b></i><span>' + pct + '%</span></span></button>';
+                }).join('') + '</div></section>';
+            }).join('');
+
+            var today = getToday(), locale = state.lang === 'id' ? 'id-ID' : 'en-GB';
+            var startOf = function (p) { return p.createdAt ? isoDate(new Date(p.createdAt)) : today; };
+            // Two weeks back at least, a year ahead at most
+            var from = list.map(startOf).concat(addDays(today, -14)).sort()[0], to = list.map(function (p) { return p.due || today; }).concat(addDays(today, 84)).sort().pop();
+            from = weekStart(from < addDays(today, -180) ? addDays(today, -180) : from);
+            to = to > addDays(today, 365) ? addDays(today, 365) : to;
+            var weeks = Math.ceil((daysBetween(from, to) + 21) / 7), now = daysBetween(from, today) * DAY_W, marks = '', shade = '', months = [];
+            for (var i = 0; i < weeks; i++) {
+                var monday = new Date(addDays(from, i * 7) + 'T12:00:00'), label = monday.toLocaleDateString(locale, { month: 'long', year: 'numeric' }), x = i * 7 * DAY_W;
+                shade += '<i style="left:' + (x + 5 * DAY_W) + 'px"></i>';
+                if (Math.abs(x - now) > 20) marks += '<span style="left:' + x + 'px">' + monday.getDate() + '</span>';
+                if (!months.length || months[months.length - 1][0] !== label) months.push([label, x]);
+            }
+            // A month's name stays in view while its weeks pass
+            marks += months.map(function (m, n) { return '<b style="left:' + m[1] + 'px;width:' + ((months[n + 1] ? months[n + 1][1] : weeks * 7 * DAY_W) - m[1]) + 'px"><i>' + esc(m[0]) + '</i></b>'; }).join('');
+            return '<div class="tl" style="--track:' + weeks * 7 * DAY_W + 'px;--now:' + now + 'px" data-now="' + now + '">' +
+                '<div class="tl-head"><span class="tl-corner"></span><div class="tl-track">' + marks + '<em>' + new Date(today + 'T12:00:00').getDate() + '</em></div></div>' +
+                '<div class="tl-body"><div class="tl-shade" aria-hidden="true">' + shade + '</div>' + names.map(function (c) {
+                    return '<div class="tl-group">' + groupHeadHTML(c, clients[c].length) + '</div>' + clients[c].map(function (p) {
+                        var x = projectInfo(p), ref = ' data-ws="open" data-project="' + esc(p.id) + '"';
+                        var left = Math.max(0, daysBetween(from, startOf(p)) * DAY_W);
+                        var end = p.due ? Math.min(weeks * 7, daysBetween(from, p.due) + 1) * DAY_W : Math.max(now, left) + 14 * DAY_W;
+                        var width = Math.max(DAY_W * 2, end - left), wide = width > 150;
+                        var stage = '<b>' + esc(x.stage) + '</b><small>' + x.step + '</small>';
+                        return '<div class="proj-row ' + wsColor(c) + '"><button type="button" class="tl-name"' + ref + '>' + tileHTML(c) + '<span><strong>' + esc(p.name || c) + '</strong><small>' + t('wsOpenCount', { count: x.open }) + lateHTML(x) + '</small></span>' + avatarsHTML(p.team || [], 3) + '</button>' +
+                            '<div class="tl-track"><button type="button" class="tl-bar' + (p.due ? '' : ' is-open') + '"' + ref + ' tabindex="-1" aria-hidden="true" style="left:' + left + 'px;width:' + width + 'px">' + (wide ? '<span>' + stage + '</span>' : '') + '</button>' +
+                            '<span class="tl-end' + (x.overdue ? ' ws-late' : '') + '" style="left:' + (left + width) + 'px">' + (wide ? '' : stage) + dueLabel(p.due) + '</span></div></div>';
+                    }).join('');
+                }).join('') + '<div class="tl-fill"></div></div></div>';
+        };
         var wsProjectsHTML = function() {
-            return '<div class="ws-filter"><div class="search-box"><i data-lucide="search"></i><input id="ws-search" type="search" enterkeyhint="search" autocomplete="off" placeholder="' + t('searchPh') + '" aria-label="' + t('searchPh') + '" value="' + esc(state.ws.query) + '"></div>' +
-                '<select id="ws-status" class="select-sm" aria-label="' + t('wsStatus') + '">' + ['active', 'hold', 'done'].map(function (s) {
-                    return '<option value="' + s + '"' + (state.ws.status === s ? ' selected' : '') + '>' + t('wsStatus_' + s) + '</option>';
-                }).join('') + '</select></div><div id="ws-projects">' + wsProjectListHTML() + '</div>';
+            return (isPhone() ? searchHTML(filterHTML('ws-status', t('wsStatus'), statusOptions(), state.ws.status)) : '') + '<div id="ws-list">' + wsProjectListHTML() + '</div>';
         };
         var wsTeamHTML = function() {
             var w = wsCur(), people = {}, none = [];
@@ -6878,60 +7214,88 @@
             });
             // Leads also see who has nothing assigned
             if (wsIsLead()) w.emails.forEach(function (e) { people[e] = people[e] || []; });
+            var column = function (name, tasks, avatar) {
+                return '<section class="board-col">' + groupHeadHTML(name, tasks.length, tasks.filter(isLate).length, avatar) + '<div class="task-cards">' + tasks.map(function (k) { return taskRowHTML(k); }).join('') + '</div></section>';
+            };
             var html = Object.keys(people).sort(function (a, b) { return byText(wsName(a), wsName(b)); }).map(function (e) {
-                return taskGroupHTML(wsName(e), people[e], {}, people[e].filter(isLate).length);
+                return column(wsName(e), people[e], '<span class="avatar" aria-hidden="true">' + esc(initials(wsName(e))) + '</span>');
             }).join('');
-            if (none.length) html = taskGroupHTML(t('wsNobody'), none, {}, none.filter(isLate).length) + html;
-            return html || wsEmptyHTML(t('wsNoTasks'));
+            if (none.length) html += column(t('wsNobody'), none, '');
+            return html ? '<div class="board">' + html + '</div>' : wsEmptyHTML(t('wsNoTasks'));
         };
-        // The week around the chosen day, and that day's schedule: timed tasks in order, the rest on top
-        var wsWeekHTML = function() {
-            var locale = state.lang === 'id' ? 'id-ID' : 'en-GB', today = getToday(), day = state.ws.day || today;
-            var first = weekStart(day), byDay = {};
-            wsDates().forEach(function (k) { (byDay[k.due] = byDay[k.due] || []).push(k); });
-            var days = [0, 1, 2, 3, 4, 5, 6].map(function (n) {
-                var d = addDays(first, n), date = new Date(d + 'T12:00:00');
-                return '<button type="button" class="week-day' + (d === today ? ' is-today' : '') + '" data-ws="pick-day" data-day="' + d + '" aria-pressed="' + (d === day) + '" aria-label="' + esc(date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })) + '">' +
-                    '<span>' + date.toLocaleDateString(locale, { weekday: 'short' }) + '</span><b>' + date.getDate() + '</b>' + (byDay[d] ? '<i aria-hidden="true"></i>' : '') + '</button>';
-            }).join('');
-            return '<div class="week-head"><h2>' + esc(new Date(day + 'T12:00:00').toLocaleDateString(locale, { month: 'long', year: 'numeric' })) + '</h2><div class="ws-tools">' +
-                (day === today ? '' : '<button type="button" class="btn-link" data-ws="pick-day" data-day="' + today + '">' + t('wsToday') + '</button>') +
-                '<button type="button" class="month-btn" data-ws="week" data-by="-7" aria-label="' + t('prevWeek') + '"><i data-lucide="chevron-left"></i></button><button type="button" class="month-btn" data-ws="week" data-by="7" aria-label="' + t('nextWeek') + '"><i data-lucide="chevron-right"></i></button></div></div>' +
-                '<div class="week-days">' + days + '</div>' + ((byDay[day] || []).map(function (k) {
-                    return '<div class="week-row"><span class="week-time">' + (k.from || '') + '</span>' + (k.isProject
-                        ? '<button type="button" class="task-row is-project" data-ws="open" data-project="' + esc(k.project.id) + '"><span class="task-title">' + esc(projectLabel(k.project)) + '</span><span class="task-sub">' + t('wsProjectDue') + '</span></button>'
-                        : taskRowHTML(k, { noDue: true })) + '</div>';
-                }).join('') || wsEmptyHTML(t('wsNoDates')));
+        var dueCardHTML = function(k) {
+            return '<button type="button" class="task-row is-project ' + wsColor(k.project.client) + '" data-ws="open" data-project="' + esc(k.project.id) + '"><span class="task-title">' + esc(k.project.name || k.project.client) + '</span><span class="task-sub">' + t('wsProjectDue') + '</span></button>';
         };
-        var wsCalendarHTML = function() {
-            if (wsWeekMode()) return wsWeekHTML();
-            var y = state.currentYear, m = state.currentMonth, today = getToday();
-            var locale = state.lang === 'id' ? 'id-ID' : 'en-GB';
-            var lead = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+        var datesByDay = function() {
             var byDay = {};
             wsDates().forEach(function (k) { (byDay[k.due] = byDay[k.due] || []).push(k); });
-            var html = '';
+            return byDay;
+        };
+        // A deadline in the month and week grids
+        var calItemHTML = function(k) {
+            return '<span class="cal-item ' + wsColor(k.project.client) + (k.isProject ? ' is-project' : '') + (k.status === 'done' ? ' is-done' : isLate(k) ? ' is-late' : '') + '">' + (k.from ? '<small>' + timeLabel(k) + '</small>' : '') +
+                '<span>' + esc(k.isProject ? k.project.name || k.project.client : k.title) + '</span><small class="cal-sub">' + (k.isProject ? t('wsProjectDue') : esc(k.project.client)) + '</small>' + (k.who && k.who.length ? avatarsHTML(k.who, 4) : '') + '</span>';
+        };
+        var calTitle = function() {
+            var date = wsWeekMode() ? new Date((state.ws.day || getToday()) + 'T12:00:00') : new Date(state.currentYear, state.currentMonth, 1);
+            return date.toLocaleDateString(state.lang === 'id' ? 'id-ID' : 'en-GB', { month: 'long', year: 'numeric' });
+        };
+        var calNavHTML = function() {
+            var week = wsWeekMode(), today = getToday();
+            var here = week ? (state.ws.day || today) === today : today.slice(0, 7) === state.currentYear + '-' + pad(state.currentMonth + 1);
+            return '<div class="cal-nav"><button type="button" class="month-btn" data-ws="cal-go" data-by="-1" aria-label="' + t(week ? 'prevWeek' : 'prevMonth') + '"><i data-lucide="chevron-left"></i></button>' +
+                (here && isPhone() ? '' : '<button type="button" class="btn-link" data-ws="cal-go" data-by="0">' + t('wsToday') + '</button>') +
+                '<button type="button" class="month-btn" data-ws="cal-go" data-by="1" aria-label="' + t(week ? 'nextWeek' : 'nextMonth') + '"><i data-lucide="chevron-right"></i></button></div>';
+        };
+        // Larger screens: seven columns. Phones: seven days to pick from, then that day by the hour.
+        var wsWeekHTML = function() {
+            var locale = state.lang === 'id' ? 'id-ID' : 'en-GB', today = getToday(), day = state.ws.day || today, phone = isPhone();
+            var first = weekStart(day), byDay = datesByDay();
+            var days = [0, 1, 2, 3, 4, 5, 6].map(function (n) {
+                var d = addDays(first, n), date = new Date(d + 'T12:00:00'), items = byDay[d] || [];
+                var head = '<span>' + date.toLocaleDateString(locale, { weekday: 'short' }) + '</span><b>' + date.getDate() + '</b>';
+                if (phone) return '<button type="button" class="day-pick' + (d === today ? ' is-today' : '') + '" data-ws="pick-day" data-day="' + d + '" aria-pressed="' + (d === day) + '" aria-label="' + esc(date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })) + '">' + head + (items.length ? '<i aria-hidden="true"></i>' : '') + '</button>';
+                return '<div class="cal-col' + (d === today ? ' is-today' : '') + (n > 4 ? ' is-off' : '') + '"><div class="cal-wd">' + head + '</div>' + items.map(function (k) {
+                    return '<button type="button" class="cal-open" data-ws="day" data-day="' + d + '">' + calItemHTML(k) + '</button>';
+                }).join('') + '</div>';
+            }).join('');
+            if (!phone) return '<div class="cal-week">' + days + '</div>';
+
+            var items = byDay[day] || [], timed = items.filter(function (k) { return k.from; }), rows = '';
+            var card = function (k) { return k.isProject ? dueCardHTML(k) : taskRowHTML(k, { noDue: true }); };
+            var hourOf = function (v) { return parseInt(v.slice(0, 2), 10); }, clock = day === today ? new Date().getHours() : -1;
+            if (timed.length) {
+                var last = Math.max.apply(null, timed.map(function (k) { return hourOf(k.to || k.from); }));
+                for (var h = hourOf(timed[0].from); h <= Math.min(23, last + 1); h++) {
+                    rows += '<div class="hour-row"><span class="hour' + (h === clock ? ' is-now' : '') + '">' + pad(h) + '.00</span><div class="task-list">' + timed.filter(function (k) { return hourOf(k.from) === h; }).map(card).join('') + '</div></div>';
+                }
+            }
+            var untimed = items.filter(function (k) { return !k.from; });
+            return '<div class="day-picks">' + days + '</div>' + (untimed.length ? '<div class="task-list">' + untimed.map(card).join('') + '</div>' : '') + rows + (items.length ? '' : wsEmptyHTML(t('wsNoDates')));
+        };
+        var wsCalendarHTML = function() {
+            var phone = isPhone(), html = '';
+            var bar = phone ? '<div class="cal-bar"><h2>' + esc(calTitle()) + '</h2>' + roundBtn('cal-mode', 'chevrons-up-down', t(wsWeekMode() ? 'wsMonth' : 'wsWeek'), ' data-value="' + (wsWeekMode() ? 'month' : 'week') + '"') + calNavHTML() + '</div>' : '';
+            if (wsWeekMode()) return bar + wsWeekHTML();
+            var y = state.currentYear, m = state.currentMonth, today = getToday();
+            var locale = state.lang === 'id' ? 'id-ID' : 'en-GB';
+            var lead = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate(), byDay = datesByDay();
             for (var i = 0; i < 7; i++) html += '<span class="cal-wd">' + new Date(2024, 0, 1 + i).toLocaleDateString(locale, { weekday: 'short' }) + '</span>';
             for (i = 0; i < Math.ceil((lead + days) / 7) * 7; i++) {
-                var n = i - lead + 1;
-                if (n < 1 || n > days) { html += '<span class="cal-cell"></span>'; continue; }
+                var n = i - lead + 1, off = i % 7 > 4 ? ' is-off' : '';
+                if (n < 1 || n > days) { html += '<span class="cal-cell is-out' + off + '"></span>'; continue; }
                 var key = isoDate(new Date(y, m, n)), items = byDay[key] || [];
                 var day = '<span class="cal-day' + (key === today ? ' is-today' : '') + '">' + n + '</span>';
-                if (!items.length) { html += '<span class="cal-cell">' + day + '</span>'; continue; }
+                if (!items.length) { html += '<span class="cal-cell' + off + '">' + day + '</span>'; continue; }
                 var shown = items.length > 3 ? 2 : 3;
-                html += '<button type="button" class="cal-cell" data-ws="day" data-day="' + key + '">' + day + items.slice(0, shown).map(function (k) {
-                    return '<span class="cal-item' + (k.isProject ? ' is-project' : '') + (k.status === 'done' ? ' is-done' : isLate(k) ? ' is-late' : '') + '">' + esc(k.isProject ? projectLabel(k.project) : (k.from ? k.from + ' ' : '') + k.title) + '</span>';
-                }).join('') + (items.length > shown ? '<span class="cal-more">+' + (items.length - shown) + '</span>' : '') + '</button>';
+                html += '<button type="button" class="cal-cell' + off + '" data-ws="day" data-day="' + key + '">' + day + items.slice(0, shown).map(calItemHTML).join('') + (items.length > shown ? '<span class="cal-more">+' + (items.length - shown) + '</span>' : '') + '</button>';
             }
+            html = '<div class="cal-grid">' + html + '</div>';
+            if (!phone) return html;
             var month = y + '-' + pad(m + 1);
-            var agenda = Object.keys(byDay).filter(function (d) { return d.slice(0, 7) === month; }).sort().map(function (d) {
-                return '<section class="task-group"><div class="list-head"><h2 class="list-title">' + dueLabel(d) + '</h2></div><div class="task-grid">' + byDay[d].map(function (k) {
-                    return k.isProject
-                        ? '<button type="button" class="task-row is-project" data-ws="open" data-project="' + esc(k.project.id) + '"><span class="task-title">' + esc(projectLabel(k.project)) + '</span><span class="task-sub">' + t('wsProjectDue') + '</span></button>'
-                        : taskRowHTML(k, { noDue: true });
-                }).join('') + '</div></section>';
+            return bar + '<div class="card cal">' + html + '</div>' + Object.keys(byDay).filter(function (d) { return d.slice(0, 7) === month; }).sort().map(function (d) {
+                return '<section class="task-group"><div class="group-head"><h2>' + dueLabel(d) + '</h2></div><div class="task-list">' + byDay[d].map(function (k) { return k.isProject ? dueCardHTML(k) : taskRowHTML(k, { noDue: true }); }).join('') + '</div></section>';
             }).join('');
-            return '<div class="card cal"><div class="cal-grid">' + html + '</div></div><div class="cal-agenda">' + agenda + '</div>';
         };
         var wsGoalsHTML = function(p, kind) {
             var now = kind === 'week' ? weekStart() : getToday().slice(0, 7);
@@ -6946,30 +7310,60 @@
             }).join('') + '<input id="goal-' + kind + '" class="goal-add" type="text" maxlength="200" enterkeyhint="done" autocomplete="off" data-kind="' + kind + '" placeholder="' + t('wsAdd') + '" aria-label="' + t(kind === 'week' ? 'wsGoalWeek' : 'wsGoalMonth') + '"></section>';
         };
         var wsDetailHTML = function(p) {
-            var tasks = projectTasks(p).sort(byDue);
+            var tasks = projectTasks(p).sort(byDue), x = projectInfo(p), phone = isPhone();
             var open = tasks.filter(function (k) { return k.status !== 'done'; });
             var done = tasks.filter(function (k) { return k.status === 'done'; }).sort(function (a, b) { return byText(b.doneAt || '', a.doneAt || ''); });
-            var meta = [p.name ? p.client : '', wsNames(p.team), p.due ? t('wsDue') + ' ' + dueLabel(p.due) : '', wsStatus(p) === 'active' ? '' : t('wsStatus_' + p.status)].filter(Boolean).join(' · ');
-            return '<button type="button" class="btn-link ws-back" data-ws="back"><i data-lucide="chevron-left"></i>' + t('wsView_projects') + '</button>' +
-                '<div class="ws-head"><div><h2>' + esc(p.name || p.client) + '</h2><p>' + esc(meta) + '</p></div>' +
-                (wsIsLead() ? '<button type="button" class="btn btn-ghost btn-sm" data-ws="edit-project" data-project="' + esc(p.id) + '">' + t('wsEdit') + '</button>' : '') + '</div>' +
+            var row = function (label, value) { return '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>'; };
+            return '<div class="ws-detail ' + wsColor(p.client) + '"><div class="ws-main">' +
+                (phone ? '<h2 class="proj-title">' + esc(p.name || p.client) + '</h2>' : '') +
                 '<ol class="stage-list" aria-label="' + t('wsStages') + '">' + (p.stages || []).map(function (s, i) {
                     return '<li class="' + (i < p.stage ? 'is-past' : i === p.stage ? 'is-now' : '') + '"><button type="button" data-ws="stage" data-project="' + esc(p.id) + '" data-stage="' + i + '"' + (i === p.stage ? ' aria-current="step"' : '') + '>' + esc(s) + '</button></li>';
                 }).join('') + '</ol>' +
-                '<div class="ws-detail"><div>' +
-                '<div class="list-head"><h2 class="list-title">' + t('wsTask') + '</h2><button type="button" class="btn btn-ghost btn-sm" data-ws="new-task" data-project="' + esc(p.id) + '"><i data-lucide="plus"></i>' + t('wsTask') + '</button></div>' +
-                (tasks.length ? (open.length ? taskGridHTML(open, { noProject: true }) : '') +
-                    (done.length ? '<button type="button" class="day-head done-fold" data-ws="done-fold" aria-expanded="' + !!state.ws.doneOpen + '"><span class="day-label"><span class="day-name">' + t('wsDone') + '</span></span><span class="count-badge">' + done.length + '</span><span class="fold-icon"><i data-lucide="chevron-down"></i></span></button>' +
-                        (state.ws.doneOpen ? taskGridHTML(done, { noProject: true }) : '') : '')
-                    : wsEmptyHTML(t('wsNoTasks'))) +
-                '</div><div class="card goal-card">' +
-                '<section class="goal-set"><h3>' + t('wsGoalEnd') + '</h3><textarea id="goal-end" class="goal-add" rows="2" maxlength="1000" aria-label="' + t('wsGoalEnd') + '">' + esc(p.endGoal || '') + '</textarea></section>' +
-                wsGoalsHTML(p, 'month') + wsGoalsHTML(p, 'week') +
-                '</div></div>';
+                '<section class="task-group">' + groupHeadHTML(t('wsTask'), open.length, x.late) +
+                (open.length ? taskListHTML(open, { noProject: true }) : done.length ? '' : wsEmptyHTML(t('wsNoTasks'))) + '</section>' +
+                (done.length ? '<section class="task-group"><button type="button" class="group-head done-fold" data-ws="done-fold" aria-expanded="' + !!state.ws.doneOpen + '"><span class="fold-icon"><i data-lucide="chevron-down"></i></span><h2>' + t('wsDone') + '</h2><span class="count-pill">' + done.length + '</span></button>' +
+                    (state.ws.doneOpen ? taskListHTML(done, { noProject: true }) : '') + '</section>' : '') +
+                '</div><aside class="ws-side">' +
+                '<dl class="facts">' + row(t('fAssoc'), (p.team || []).map(function (e) { return '<span class="who"><span class="avatar" aria-hidden="true">' + esc(initials(wsName(e))) + '</span><span>' + esc(wsName(e)) + '</span></span>'; }).join('') || t('wsNobody')) +
+                (p.due ? row(t('wsDue'), '<span class="' + (x.overdue ? 'ws-late' : '') + '">' + dueLabel(p.due) + '</span>') : '') +
+                (wsStatus(p) === 'active' ? '' : row(t('wsStatus'), t('wsStatus_' + p.status))) + '</dl>' +
+                wsGoalsHTML(p, 'week') + wsGoalsHTML(p, 'month') +
+                '</aside></div>';
+        };
+        var wsLoadingHTML = '<div class="empty-state"><span class="spinner" style="display:inline-block" aria-label="Loading"></span></div>';
+        var wsSwitchHTML = function() {
+            return '<select id="ws-switch" aria-label="Workspace">' + optionsHTML(state.ws.list.map(function (x) { return [x.id, x.name]; }), state.ws.id) + '</select>';
+        };
+        // The page heading. Phones: a greeting on the first page, then a round back button and a centred title.
+        var wsTopHTML = function(project) {
+            var ws = state.ws, w = wsCur(), lead = wsIsLead(), tools = '', name;
+            var back = roundBtn('back', 'arrow-left', t('wsBack'));
+            if (isPhone()) {
+                if (!project && ws.view === 'tasks') {
+                    return '<header class="ws-top is-home"><h1>' + esc(t('wsHello', { name: state.userName.trim().split(/\s+/)[0] })) + '</h1><div class="ws-tools">' +
+                        roundBtn('view', 'users-round', t('wsView_team'), ' data-view="team"') + roundBtn('view', 'calendar-days', t('wsView_calendar'), ' data-view="calendar"') + '</div></header>' + (ws.list.length > 1 ? wsSwitchHTML() : '');
+                }
+                name = project ? (project.name ? project.client : '') : t('wsView_' + ws.view);
+                if (project) tools = lead ? roundBtn('edit-project', 'ellipsis', t('wsEdit'), ' data-project="' + esc(project.id) + '"') : '';
+                else if (ws.view === 'team') tools = roundBtn('members', 'user-plus', t('wsMembers'));
+                else if (ws.view === 'calendar') tools = roundBtn('cal-menu', 'ellipsis', t('wsMore'));
+                return '<header class="ws-top">' + back + '<h1>' + esc(name) + '</h1><div class="ws-tools">' + tools + '</div></header>';
+            }
+            var task = wsActive().length || project ? addBtn('new-task', t('wsTask'), project) : '';
+            if (project) {
+                return '<header class="ws-top">' + tileHTML(project.client) + '<div class="ws-title"><h1>' + esc(project.name || project.client) + '</h1><nav aria-label="' + t('wsView_projects') + '"><button type="button" class="crumb" data-ws="view" data-view="projects">' + t('wsView_projects') + '</button>' + (project.name ? '<span>' + esc(project.client) + '</span>' : '') + '</nav></div>' +
+                    '<div class="ws-tools">' + (lead ? '<button type="button" class="btn btn-ghost btn-sm" data-ws="edit-project" data-project="' + esc(project.id) + '">' + t('wsEdit') + '</button>' : '') + task + '</div></header>';
+            }
+            if (ws.view === 'tasks') tools = segHTML('who', t('wsShow'), [['', t('wsMine')], ['1', t('wsAll')]], ws.taskAll ? '1' : '') + task;
+            else if (ws.view === 'projects') tools = searchHTML('') + '<select id="ws-status" class="select-sm" aria-label="' + t('wsStatus') + '">' + optionsHTML(statusOptions(), ws.status) + '</select>' + (lead ? addBtn('new-project', t('fProject')) : '');
+            else if (ws.view === 'team') tools = '<button type="button" class="btn btn-ghost btn-sm" data-ws="members"><i data-lucide="user-plus"></i>' + t('wsMembers') + '</button>' + task;
+            else tools = calNavHTML() + segHTML('cal-mode', t('wsShow'), [['week', t('wsWeek')], ['month', t('wsMonth')]], wsWeekMode() ? 'week' : 'month') +
+                segHTML('cal-who', t('wsWho'), [['', t('wsAll')], ['1', t('wsMine')]], ws.calMine ? '1' : '') + roundBtn('ics', 'calendar-arrow-down', t('wsIcs'));
+            return '<header class="ws-top"><h1>' + esc(ws.view === 'calendar' ? calTitle() : t('wsView_' + ws.view)) + '</h1><div class="ws-tools">' + tools + '</div></header>';
         };
         var wsStartHTML = function() {
             if (state.ws.error) return wsEmptyHTML(t('wsOff'));
-            if (!state.ws.loaded) return '<div class="card empty-state"><span class="spinner" style="display:inline-block" aria-label="Loading"></span></div>';
+            if (!state.ws.loaded) return wsLoadingHTML;
             if (!state.user.emailVerified) {
                 return '<div class="card ws-start"><h2 class="form-title">' + t('wsVerify') + '</h2><p class="modal-sub">' + esc(wsMe()) + '</p>' +
                     '<button type="button" class="btn btn-primary" data-ws="verify">' + t('wsVerifySend') + '</button>' +
@@ -6980,53 +7374,116 @@
                 '<button type="submit" class="btn btn-primary">' + t('wsCreate') + '</button></form>';
         };
 
+        // After a redraw: focus goes back to the same control
+        var focusKeys = ['project', 'task', 'goal', 'view', 'day', 'stage', 'by', 'value', 'client'];
+        var refocus = function(el, id, data) {
+            var same = id ? document.getElementById(id) : Array.prototype.find.call(el.querySelectorAll('[data-ws="' + data.ws + '"]'), function (b) {
+                return focusKeys.every(function (k) { return b.dataset[k] === data[k]; });
+            });
+            if (same) same.focus({ preventScroll: true });
+            return same;
+        };
+        var focusIn = function(el) { return document.activeElement && el.contains(document.activeElement) ? document.activeElement : null; };
+
+        // What the + button makes: a project on the client page, a task elsewhere in the Workspace, otherwise a timesheet entry
+        var newItem = function() {
+            var ws = state.ws, project = ws.open ? wsProject(ws.open) : null;
+            if (state.activeTab === 'ws' && wsCur()) {
+                if (wsIsLead() && !project && (ws.view === 'projects' || !wsActive().length)) return { label: t('wsNewProject'), run: function () { openProjectForm(); } };
+                if (project || wsActive().length) return { label: t('wsNewTask'), run: function () { openTaskForm(project || undefined); } };
+            }
+            return { label: t('formTitle'), run: function () { openEntrySheet(); } };
+        };
+
+        var sideHTML = '';
+        var renderSidebar = function() {
+            var el = $('#side-body');
+            if (!el) return;
+            $('#bnav-new').setAttribute('aria-label', newItem().label);
+            var ws = state.ws, w = wsCur(), tab = state.activeTab, onWs = tab === 'ws', lead = wsIsLead(), open = onWs && ws.open ? wsProject(ws.open) : null;
+            var item = function (attrs, icon, label, on) {
+                return '<button type="button" class="side-item' + (on ? ' active" aria-current="page' : '') + '" ' + attrs + ' title="' + esc(label) + '"><i data-lucide="' + icon + '"></i><span>' + esc(label) + '</span></button>';
+            };
+            var html = '';
+            if (w && (wsActive().length || lead)) {
+                var kind = wsActive().length ? 'new-task' : 'new-project', label = t(wsActive().length ? 'wsNewTask' : 'wsNewProject');
+                html += '<button type="button" class="side-create" data-ws="' + kind + '"' + (open ? ' data-project="' + esc(open.id) + '"' : '') + ' title="' + label + '"><span>' + label + '</span><i data-lucide="plus"></i></button>';
+            }
+            html += '<nav class="side-group" aria-label="Menu">' + item('id="tab-btn-input" data-tab="input"', 'pen-line', t('tabWork'), tab === 'input') + item('id="tab-btn-rekap" data-tab="rekap"', 'chart-pie', t('tabReport'), tab === 'rekap') +
+                (w ? '' : item('id="tab-btn-ws" data-tab="ws"', 'folder-kanban', t('tabClients'), onWs)) + '</nav>';
+            if (w) {
+                html += '<nav class="side-group" aria-label="Workspace"><div class="side-label">' + (ws.list.length > 1
+                        ? wsSwitchHTML()
+                        : '<span title="' + esc(w.name) + '">' + esc(w.name) + '</span>') +
+                    '<button type="button" class="icon-btn" data-ws="members" aria-label="' + t('wsMembers') + '" title="' + t('wsMembers') + '"><i data-lucide="user-plus"></i></button></div>' +
+                    WS_VIEWS.map(function (v) {
+                        return item('data-ws="view" data-view="' + v + '"', { tasks: 'circle-check-big', projects: 'briefcase', team: 'users-round', calendar: 'calendar-days' }[v], t('wsView_' + v), onWs && !open && ws.view === v);
+                    }).join('') + '</nav>';
+                var clients = {}, names;
+                wsActive().forEach(function (p) { (clients[p.client] = clients[p.client] || []).push(p); });
+                names = Object.keys(clients).sort(byText);
+                if (names.length) html += '<nav class="side-group side-tree" aria-label="' + t('fProject') + '"><div class="side-label"><span>' + t('fProject') + '</span>' +
+                    (lead ? '<button type="button" class="icon-btn" data-ws="new-project" aria-label="' + t('wsNewProject') + '" title="' + t('wsNewProject') + '"><i data-lucide="plus"></i></button>' : '') + '</div>' +
+                    names.map(function (c) {
+                        // A short list starts open, a long one closed
+                        var on = c in ws.fold ? ws.fold[c] : names.length <= 5 || (open && open.client === c);
+                        return '<button type="button" class="side-item ' + wsColor(c) + '" data-ws="fold" data-client="' + esc(c) + '" aria-expanded="' + !!on + '" title="' + esc(c) + '"><i data-lucide="' + (on ? 'folder-open' : 'folder') + '"></i><span>' + esc(c) + '</span><span class="fold-icon"><i data-lucide="chevron-down"></i></span></button>' +
+                            (on ? '<ul>' + clients[c].map(function (p) {
+                                var here = open && open.id === p.id;
+                                return '<li><button type="button" class="side-item' + (here ? ' active" aria-current="page' : '') + '" data-ws="open" data-project="' + esc(p.id) + '" title="' + esc(p.name || c) + '"><span>' + esc(p.name || c) + '</span></button></li>';
+                            }).join('') + '</ul>' : '');
+                    }).join('') + '</nav>';
+            }
+            if (html === sideHTML && el.firstChild) return;
+            sideHTML = html;
+            var focus = focusIn(el), data = focus ? Object.assign({}, focus.dataset) : null;
+            el.innerHTML = html;
+            refreshIcons();
+            if (focus && (focus.id || data.ws)) refocus(el, focus.id, data);
+        };
+
         var renderWorkspace = function() {
+            renderSidebar();
             var el = $('#tab-ws');
             if (!el || state.activeTab !== 'ws') return;
-            var ws = state.ws, w = wsCur(), html;
-            var project = ws.open ? wsProject(ws.open) : null;
-            document.querySelector('.app').classList.toggle('no-month', !w || ws.view !== 'calendar' || !!project || wsWeekMode());
-            // Another person's change can arrive while someone is typing: keep the text and the cursor
-            var kept = [], focus = document.activeElement && el.contains(document.activeElement) ? document.activeElement : null;
-            if (el.dataset.page === (project ? project.id : ws.view)) {
-                el.querySelectorAll('input[id], textarea[id]').forEach(function (i) { if (i.value !== i.defaultValue) kept.push([i.id, i.value]); });
-            }
-            var sel = focus && focus.id && focus.selectionStart != null ? [focus.selectionStart, focus.selectionEnd] : null;
-            var again = focus && !focus.id && focus.dataset.ws ? focus.dataset : null;
+            var ws = state.ws, w = wsCur(), body, project = ws.open ? wsProject(ws.open) : null;
+            var page = project ? project.id : ws.view + (ws.view === 'calendar' && wsWeekMode() ? '-week' : ''), stay = el.dataset.page === page;
+            // Another person's change can arrive while someone is typing: keep the text, the cursor and the place on the page
+            var kept = [], focus = focusIn(el), id = focus && focus.id, data = focus ? Object.assign({}, focus.dataset) : null;
+            var sel = id && focus.selectionStart != null ? [focus.selectionStart, focus.selectionEnd] : null;
+            var box = el.querySelector('.ws-body'), at = stay && box ? [box.scrollTop, box.scrollLeft] : null, cards = stay && el.querySelector('.proj-cards'), cardsAt = cards ? cards.scrollLeft : 0;
+            if (stay) el.querySelectorAll('input[id], textarea[id]').forEach(function (i) { if (i.value !== i.defaultValue) kept.push([i.id, i.value]); });
 
-            if (!w) html = wsStartHTML();
-            else if (project) html = wsDetailHTML(project);
+            if (!w) el.innerHTML = '<div class="ws-body">' + wsStartHTML() + '</div>';
             else {
-                var body = ws.view === 'projects' ? wsProjectsHTML : ws.view === 'team' ? wsTeamHTML : ws.view === 'calendar' ? wsCalendarHTML : wsTasksHTML;
-                html = '<div class="ws-bar"><div class="segmented" role="radiogroup" aria-label="Workspace">' + WS_VIEWS.map(function (v) {
-                        return '<button type="button" role="radio" aria-checked="' + (ws.view === v) + '" data-ws="view" data-view="' + v + '">' + t('wsView_' + v) + '</button>';
-                    }).join('') + '</div><div class="ws-tools">' +
-                    (ws.list.length > 1 ? '<select id="ws-switch" class="select-sm" aria-label="Workspace">' + ws.list.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === w.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select>' : '') +
-                    (ws.view === 'calendar'
-                        ? '<select id="ws-cal-mode" class="select-sm" aria-label="' + t('wsView_calendar') + '">' + optionsHTML([['week', t('wsWeek')], ['month', t('wsMonth')]], wsWeekMode() ? 'week' : 'month') + '</select>' +
-                          '<select id="ws-cal-who" class="select-sm" aria-label="' + t('wsWho') + '"><option value="">' + t('wsAll') + '</option><option value="1"' + (ws.calMine ? ' selected' : '') + '>' + t('wsMine') + '</option></select>' +
-                          '<button type="button" class="icon-btn" data-ws="ics" aria-label="' + t('wsIcs') + '" title="' + t('wsIcs') + '"><i data-lucide="calendar-arrow-down"></i></button>'
-                        : '') +
-                    '<button type="button" class="icon-btn" data-ws="members" aria-label="' + t('wsMembers') + '" title="' + t('wsMembers') + '"><i data-lucide="users"></i></button>' +
-                    (ws.view === 'projects'
-                        ? (wsIsLead() ? '<button type="button" class="btn btn-primary btn-sm" data-ws="new-project"><i data-lucide="plus"></i>' + t('fProject') + '</button>' : '')
-                        : (wsActive().length ? '<button type="button" class="btn btn-primary btn-sm" data-ws="new-task"><i data-lucide="plus"></i>' + t('wsTask') + '</button>' : '')) +
-                    '</div></div>' + (ws.projectsLoaded ? body() : '<div class="card empty-state"><span class="spinner" style="display:inline-block" aria-label="Loading"></span></div>');
+                body = project ? wsDetailHTML : ws.view === 'projects' ? wsProjectsHTML : ws.view === 'team' ? wsTeamHTML : ws.view === 'calendar' ? wsCalendarHTML : wsHomeHTML;
+                el.innerHTML = wsTopHTML(project) + '<div class="ws-body is-' + (project ? 'detail' : ws.view) + '">' + (ws.projectsLoaded ? body(project) : wsLoadingHTML) + '</div>';
             }
-            el.innerHTML = html;
-            el.dataset.page = project ? project.id : ws.view;
+            el.dataset.page = page;
             kept.forEach(function (k) { var i = document.getElementById(k[0]); if (i) i.value = k[1]; });
             refreshIcons();
-            if (focus && focus.id && document.getElementById(focus.id)) {
-                var f = document.getElementById(focus.id);
-                f.focus({ preventScroll: true });
-                if (sel) try { f.setSelectionRange(sel[0], sel[1]); } catch (e) {}
-            } else if (again) {
-                var same = Array.prototype.find.call(el.querySelectorAll('[data-ws="' + again.ws + '"]'), function (b) {
-                    return ['project', 'task', 'goal', 'view', 'day', 'stage', 'by'].every(function (k) { return b.dataset[k] === again[k]; });
-                });
-                if (same) same.focus({ preventScroll: true });
+            box = el.querySelector('.ws-body');
+            if (at) { box.scrollTop = at[0]; box.scrollLeft = at[1]; }
+            else showNow();
+            cards = el.querySelector('.proj-cards');
+            if (cards) cards.scrollLeft = cardsAt;
+            if (id || (data && data.ws)) {
+                var f = refocus(el, id, data);
+                if (f && sel) try { f.setSelectionRange(sel[0], sel[1]); } catch (e) {}
             }
+        };
+        // The timeline opens a little before today
+        var showNow = function() {
+            var tl = document.querySelector('#tab-ws .tl');
+            if (tl) tl.closest('.ws-body').scrollLeft = Math.max(0, tl.dataset.now - 14 * DAY_W);
+        };
+        var wsHomeHTML = function() {
+            return (isPhone() ? searchHTML(filterHTML('ws-who', t('wsShow'), [['', t('wsMine')], ['1', t('wsAll')]], state.ws.taskAll ? '1' : '')) : '') + '<div id="ws-list">' + wsTasksHTML() + '</div>';
+        };
+        // Go to a page of the Workspace, from anywhere in the app
+        var wsShow = function() {
+            if (state.activeTab === 'ws') renderWorkspace(); else setActiveTab('ws');
+            if (isPhone()) window.scrollTo(0, 0);
         };
 
         /* ---------- Dialogs ---------- */
@@ -7131,14 +7588,14 @@
                 if (project) wsSave(project, data);
                 else {
                     var fs = window.FirebaseServices, now = new Date().toISOString(), ref = fs.doc(wsProjectsCol(w.id));
-                    Object.assign(data, { endGoal: '', goals: {}, tasks: {}, createdAt: now, updatedAt: now, updatedBy: wsMe() });
+                    Object.assign(data, { goals: {}, tasks: {}, createdAt: now, updatedAt: now, updatedBy: wsMe() });
                     writeLocal(fs.setDoc(ref, data));
                     state.ws.projects.push(Object.assign({ id: ref.id }, data)); // shown at once; the next snapshot replaces it
                     state.ws.view = 'projects';
                     state.ws.open = ref.id;
                 }
                 closeModal(overlay);
-                renderWorkspace();
+                wsShow();
             });
             if (project) overlay.querySelector('[data-delete]').addEventListener('click', function () {
                 closeModal(overlay);
@@ -7307,8 +7764,24 @@
             });
         };
 
+        // Phones: whose deadlines, the calendar file and the other workspaces
+        var openCalMenu = function() {
+            var mine = state.ws.calMine;
+            var overlay = openModal('<p class="sheet-title">' + t('wsView_calendar') + '</p><div class="sheet-actions"><button type="button" data-do="who"><i data-lucide="' + (mine ? 'users-round' : 'user-round') + '"></i>' + t('wsShow') + ': ' + t(mine ? 'wsAll' : 'wsMine') + '</button>' +
+                '<button type="button" data-do="ics"><i data-lucide="calendar-arrow-down"></i>' + t('wsIcs') + '</button></div>', true);
+            makeSheet(overlay);
+            overlay.querySelector('.sheet-actions').addEventListener('click', function (e) {
+                var b = e.target.closest('[data-do]');
+                if (!b) return;
+                closeModal(overlay);
+                if (b.dataset.do === 'ics') downloadIcs();
+                else { state.ws.calMine = !mine; renderWorkspace(); }
+            });
+        };
+
         /* ---------- Actions ---------- */
-        var wsOpen = function(id) { state.ws.open = id; state.ws.doneOpen = false; renderWorkspace(); window.scrollTo(0, 0); };
+        var wsOpen = function(id) { state.ws.open = id; state.ws.doneOpen = false; wsShow(); };
+        var wsView = function(view) { state.ws.view = view; state.ws.query = ''; wsOpen(''); };
         // Start a timesheet entry from a task
         var logTask = function(k) {
             duplicateEntry({ client: k.project.client, project: k.project.name, jobTitle: '', task: k.title, associates: '' });
@@ -7321,21 +7794,31 @@
         };
         var bindWorkspace = function() {
             var el = $('#tab-ws');
-            el.addEventListener('click', function (e) {
+            var onClick = function (e) {
                 var b = e.target.closest('[data-ws]');
                 if (!b) return;
                 var d = b.dataset, p = d.project ? wsProject(d.project) : null;
                 var task = p && d.task && p.tasks && p.tasks[d.task] ? Object.assign({}, p.tasks[d.task], { id: d.task, project: p }) : null;
-                if (d.ws === 'view') { state.ws.view = d.view; renderWorkspace(); }
+                if (d.ws === 'view') wsView(d.view);
                 else if (d.ws === 'open') wsOpen(d.project);
-                else if (d.ws === 'back') { state.ws.view = 'projects'; wsOpen(''); }
+                else if (d.ws === 'back') { if (state.ws.open) wsOpen(''); else wsView('tasks'); }
+                else if (d.ws === 'fold') { state.ws.fold[d.client] = b.getAttribute('aria-expanded') !== 'true'; renderSidebar(); }
                 else if (d.ws === 'members') openMembers();
                 else if (d.ws === 'new-project') openProjectForm();
                 else if (d.ws === 'new-task') openTaskForm(p);
                 else if (d.ws === 'ics') downloadIcs();
                 else if (d.ws === 'day') openDay(d.day);
                 else if (d.ws === 'pick-day') { state.ws.day = d.day; renderWorkspace(); }
-                else if (d.ws === 'week') { state.ws.day = addDays(state.ws.day || getToday(), parseInt(d.by, 10)); renderWorkspace(); }
+                else if (d.ws === 'who') { state.ws.taskAll = !!d.value; renderWorkspace(); }
+                else if (d.ws === 'cal-who') { state.ws.calMine = !!d.value; renderWorkspace(); }
+                else if (d.ws === 'cal-mode') { state.ws.calMode = d.value; renderWorkspace(); }
+                else if (d.ws === 'cal-menu') openCalMenu();
+                else if (d.ws === 'cal-go') {
+                    var by = parseInt(d.by, 10), month = new Date(state.currentYear, state.currentMonth + by, 1);
+                    if (!by) { state.ws.day = ''; month = new Date(); }
+                    if (by && wsWeekMode()) { state.ws.day = addDays(state.ws.day || getToday(), by * 7); renderWorkspace(); }
+                    else goToMonth(month.getMonth(), month.getFullYear());
+                }
                 else if (d.ws === 'done-fold') { state.ws.doneOpen = !state.ws.doneOpen; renderWorkspace(); }
                 else if (d.ws === 'verify') {
                     var fs = window.FirebaseServices;
@@ -7368,6 +7851,11 @@
                         showToast(t('toastDeleted'), 'trash-2', { label: t('undo'), fn: function () { wsSaveItem(p, 'goals', d.goal, goal); } });
                     }
                 }
+            };
+            el.addEventListener('click', onClick);
+            $('#side-body').addEventListener('click', onClick);
+            [el, $('#side-body')].forEach(function (x) {
+                x.addEventListener('change', function (e) { if (e.target.id === 'ws-switch') { state.ws.open = ''; wsPick(e.target.value); } });
             });
             el.addEventListener('submit', function (e) {
                 if (e.target.id !== 'ws-create') return;
@@ -7387,16 +7875,13 @@
             el.addEventListener('input', function (e) {
                 if (e.target.id !== 'ws-search') return;
                 state.ws.query = e.target.value.trim();
-                $('#ws-projects').innerHTML = wsProjectListHTML();
+                $('#ws-list').innerHTML = state.ws.view === 'projects' ? wsProjectListHTML() : wsTasksHTML();
                 refreshIcons();
+                showNow();
             });
             el.addEventListener('change', function (e) {
-                var p = wsProject(state.ws.open);
                 if (e.target.id === 'ws-status') { state.ws.status = e.target.value; renderWorkspace(); }
-                else if (e.target.id === 'ws-cal-who') { state.ws.calMine = !!e.target.value; renderWorkspace(); }
-                else if (e.target.id === 'ws-cal-mode') { state.ws.calMode = e.target.value; renderWorkspace(); }
-                else if (e.target.id === 'ws-switch') { state.ws.open = ''; wsPick(e.target.value); }
-                else if (e.target.id === 'goal-end' && p) { e.target.defaultValue = e.target.value; wsSave(p, { endGoal: e.target.value.trim() }); }
+                else if (e.target.id === 'ws-who') { state.ws.taskAll = !!e.target.value; renderWorkspace(); }
             });
         };
 
