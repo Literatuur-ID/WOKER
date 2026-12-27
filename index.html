@@ -764,19 +764,25 @@
         .badge-dup { grid-column: 1 / -1; justify-self: start; font-size: 12px; line-height: 16px; color: var(--live); }
         @media (max-width: 560px) { .import-grid { grid-template-columns: 1fr; } }
 
-        #toast-root { position: fixed; bottom: calc(var(--sp-6) + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 1100; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); pointer-events: none; width: max-content; max-width: calc(100vw - 32px); }
+        /* Messages lie on one another, the newest in front with the edges of two older ones under it. --i counts from the newest. */
+        #toast-root { position: fixed; bottom: calc(var(--sp-8) + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 1100; display: grid; pointer-events: none; width: max-content; max-width: calc(100vw - 32px); }
         .toast {
-            display: flex; align-items: center; gap: var(--sp-2);
-            background: #17171c; color: #ededed;
+            grid-area: 1 / 1; display: flex; align-items: center; gap: var(--sp-2);
+            background: #17171c; color: #ededed; border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: var(--r-sm);
             padding: 10px var(--sp-4);
             font-size: 14px; line-height: 20px; font-weight: 500;
             box-shadow: var(--shadow-float);
-            opacity: 0; transform: translateY(8px);
-            transition: opacity var(--t-menu) var(--ease), transform var(--t-menu) var(--ease);
+            opacity: 0; transform: translateY(12px); transform-origin: bottom; cursor: pointer;
+            transition: opacity var(--t-menu) var(--ease), transform var(--t-enter) var(--ease);
         }
-        [data-theme="dark"] .toast { background: #2a2a2d; border: 1px solid var(--line); }
-        .toast.show { opacity: 1; transform: translateY(0); }
+        [data-theme="dark"] .toast { background: #2a2a2d; }
+        .toast.show { opacity: 1; transform: translateY(calc(var(--i) * 6px)) scale(calc(1 - var(--i) * 0.05)); pointer-events: auto; }
+        .toast > span { min-width: 0; }
+        .toast small { display: none; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 18px; font-weight: 400; color: rgba(255, 255, 255, 0.64); }
+        .is-open small { display: block; }
+        .toast.show.is-deep { opacity: 0; pointer-events: none; }
+        .is-open > .toast.show { opacity: 1; transform: translateY(calc(var(--i) * (-100% - 8px))); pointer-events: auto; }
         .toast .lucide { color: #4cc38a; }
 
         /* ---------- History: search, day groups, entry rows ---------- */
@@ -888,9 +894,9 @@
         .shortcut-list kbd + kbd { margin-left: 4px; }
 
         /* ---------- Toast with Undo ---------- */
-        .toast.has-action { pointer-events: auto; padding-right: var(--sp-2); }
+        .toast.has-action { padding-right: var(--sp-2); }
         .toast-action {
-            margin-left: var(--sp-2); height: 28px; padding: 0 var(--sp-3);
+            flex: none; margin-left: auto; height: 28px; padding: 0 var(--sp-3);
             background: rgba(255, 255, 255, 0.12); color: #ffffff; border: none; border-radius: var(--r-xs);
             font-size: 13px; font-weight: 500; cursor: pointer;
         }
@@ -1082,8 +1088,6 @@
 
         /* ---------- Phones: bottom tab bar, sheets from the bottom ---------- */
         @media (max-width: 767px) {
-            #toast-root { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
-
             .modal-overlay { align-items: flex-end; padding: 0; }
             .modal-panel {
                 max-width: none; max-height: 92vh; max-height: 92dvh;
@@ -1149,8 +1153,6 @@
         }
 
         @media (max-width: 767px) {
-            #toast-root { bottom: calc(108px + env(safe-area-inset-bottom, 0px)); }
-
             /* Work tab shows only the history; the form lives in a sheet */
             .work-grid { gap: 0; }
             .form-col {
@@ -2063,7 +2065,7 @@
             .bnav-new { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 54px; height: 54px; padding: 0; border: none; border-radius: 50%; background: var(--brand); color: var(--on-brand); box-shadow: var(--shadow-float); cursor: pointer; transition: transform var(--t-fast) var(--ease); }
             .bnav-new .lucide { width: 22px; height: 22px; }
             .bnav-new:active, .bnav-btn:active .lucide { transform: scale(0.94); }
-            #toast-root { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+            #toast-root { bottom: calc(max(var(--sp-6), env(safe-area-inset-bottom, 0px)) + 74px); }
         }
 
 
@@ -3293,29 +3295,73 @@
         /* =====================================================
            Toast & modal primitives
            ===================================================== */
-        var showToast = function(message, icon, action) {
-            var rootEl = $('#toast-root');
-            var toast = document.createElement('div');
+        // about: the entry or entries the message is about. A newer message about the same one replaces the older, and an open stack names them.
+        var showToast = function(message, icon, action, about) {
+            var rootEl = $('#toast-root'), toast = document.createElement('div'), timer = null;
             toast.className = 'toast';
-            toast.innerHTML = '<i data-lucide="' + (icon || 'check-circle-2') + '"></i><span>' + esc(message) + '</span>';
-            var dismiss = function () {
+            toast.innerHTML = '<i data-lucide="' + (icon || 'check-circle-2') + '"></i><span>' + esc(message) + (about && about.name ? '<small>' + esc(about.name) + '</small>' : '') + '</span>';
+            toast.about = [].concat(about ? about.id : action ? [] : message);
+            toast.leave = function (acted) {
+                clearTimeout(timer);
+                if (toast.isGone) return;
+                toast.isGone = true;
                 toast.classList.remove('show');
                 setTimeout(function () { toast.remove(); }, 300);
+                layToasts();
+                if (!acted && action && action.end) action.end();
+            };
+            toast.wait = function (ms) {
+                clearTimeout(timer);
+                timer = setTimeout(function () { toast.leave(); }, ms);
             };
             if (action) {
                 var btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'toast-action';
                 btn.textContent = action.label;
-                btn.addEventListener('click', function () { action.fn(); dismiss(); });
+                btn.addEventListener('click', function () { action.fn(); toast.leave(true); });
                 toast.appendChild(btn);
                 toast.classList.add('has-action');
             }
+            var older = liveToasts();
             rootEl.appendChild(toast);
+            older.forEach(function (x, at) {
+                if (at <= older.length - MAX_TOASTS || x.about.some(function (id) { return toast.about.indexOf(id) >= 0; })) x.leave();
+            });
+            layToasts();
             refreshIcons();
-            requestAnimationFrame(function () { toast.classList.add('show'); });
-            setTimeout(dismiss, action ? 6000 : 2600);
+            requestAnimationFrame(function () { if (!toast.isGone) toast.classList.add('show'); });
+            toast.wait(action ? 6000 : 2600);
         };
+        var MAX_TOASTS = 5;
+        var entryName = function(e) { return e ? (e.ws && e.task) || e.jobTitle || e.task || e.client || '' : ''; };
+        var liveToasts = function() { return Array.prototype.filter.call($('#toast-root').children, function (x) { return !x.isGone; }); };
+        var layToasts = function() {
+            var rootEl = $('#toast-root'), list = liveToasts();
+            if (list.length < 2) rootEl.classList.remove('is-open');
+            var open = rootEl.classList.contains('is-open');
+            list.forEach(function (x, at) {
+                var i = list.length - 1 - at, btn = x.querySelector('button');
+                x.style.setProperty('--i', i);
+                x.classList.toggle('is-deep', i > 2);
+                if (btn) btn.tabIndex = i && !open ? -1 : 0;
+            });
+        };
+        // Open, they stand above one another and get their time again
+        var openToasts = function(open) {
+            $('#toast-root').classList.toggle('is-open', open);
+            if (open) liveToasts().forEach(function (x) { x.wait(6000); });
+            layToasts();
+        };
+        // A tap opens the stack or folds it back, and puts a single message away. So does a tap beside an open stack.
+        document.addEventListener('click', function (e) {
+            var rootEl = $('#toast-root'), toast = e.target.closest('.toast'), open = rootEl.classList.contains('is-open');
+            if (!toast) { if (open) openToasts(false); return; }
+            if (toast.isGone || e.target.closest('.toast-action')) return;
+            if (liveToasts().length > 1) openToasts(!open); else toast.leave();
+        }, true);
+        $('#toast-root').addEventListener('focusin', function (e) { if (e.target.matches(':focus-visible') && liveToasts().length > 1) openToasts(true); });
+        $('#toast-root').addEventListener('keydown', function (e) { if (e.key === 'Escape') openToasts(false); });
 
         // While a dialog is open, the page behind it cannot be reached by keyboard or screen reader
         var syncDialogs = function() {
@@ -6118,7 +6164,7 @@
                 showToast(t('finishedToast', { hours: fmtH(hours) }), 'check-circle-2', reopen ? { label: t('wsNotDone'), fn: reopen } : {
                     label: t('undo'),
                     fn: function () { fs.updateDoc(entryRef(entry.id), { endTime: '', hours: 0 }); }
-                });
+                }, { id: entry.id, name: entryName(entry) });
             } catch (err) {
                 console.error(err);
                 showInfoModal(t('syncErr'));
@@ -6152,7 +6198,6 @@
 
         var commitDelete = function(id) {
             if (!pendingDeletes[id]) return;
-            clearTimeout(pendingDeletes[id]);
             var fs = window.FirebaseServices;
             unlinkEntry(state.entries.find(function (e) { return e.id === id; }));
             var del = fs.deleteDoc(entryRef(id));
@@ -6520,7 +6565,7 @@
                     }));
                     closeModal(overlay);
                     var reopen = finishTaskOf([entry]);
-                    showToast(t('toastFinished'), 'check-circle-2', reopen ? { label: t('wsNotDone'), fn: reopen } : null);
+                    showToast(t('toastFinished'), 'check-circle-2', reopen ? { label: t('wsNotDone'), fn: reopen } : null, { id: entry.id, name: entryName(entry) });
                 } catch (err) {
                     console.error(err);
                     showInfoModal(t('syncErr'));
@@ -6579,7 +6624,7 @@
                     })));
                     closeModal(overlay);
                     var reopen = finishTaskOf(running);
-                    showToast(t('toastFinishedAll', { count: running.length }), 'check-circle-2', reopen ? { label: t('wsNotDone'), fn: reopen } : null);
+                    showToast(t('toastFinishedAll', { count: running.length }), 'check-circle-2', reopen ? { label: t('wsNotDone'), fn: reopen } : null, { id: running.map(function (e) { return e.id; }) });
                 } catch (err) {
                     console.error('Finish All Error:', err);
                     closeModal(overlay);
@@ -6692,19 +6737,19 @@
             });
         };
 
-        // Delete straight away with an Undo window; the record is removed for real after 6 seconds
+        // Delete straight away with an Undo window; the record is removed for real when the message goes
         var handleDelete = function(id) {
             if (pendingDeletes[id]) return;
-            pendingDeletes[id] = setTimeout(function () { commitDelete(id); }, 6000);
+            pendingDeletes[id] = true;
             refreshDynamic();
             showToast(t('toastDeleted'), 'trash-2', {
                 label: t('undo'),
                 fn: function () {
-                    clearTimeout(pendingDeletes[id]);
                     delete pendingDeletes[id];
                     refreshDynamic();
-                }
-            });
+                },
+                end: function () { commitDelete(id); }
+            }, { id: id, name: entryName(state.entries.find(function (e) { return e.id === id; })) });
         };
 
         var handleLogout = function() {
@@ -8024,7 +8069,7 @@
                 showToast(t('wsStarted', { time: e.startTime }), 'play', { label: t('undo'), fn: function () {
                     unlinkEntry({ id: ref.id, ws: e.ws });
                     writeLocal(fs.deleteDoc(ref));
-                } });
+                } }, { id: ref.id, name: k.title });
             }).catch(function (err) { console.error('Start error:', err); showInfoModal(t('syncErr')); });
         };
 
