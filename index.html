@@ -464,7 +464,7 @@
 
         @media (min-width: 768px) {
             .app { display: grid; grid-template-columns: 272px minmax(0, 1fr); height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
-            .app.side-min { grid-template-columns: 76px minmax(0, 1fr); }
+            .app.side-min { grid-template-columns: 82px minmax(0, 1fr); }
             .app-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
             .app-header, .ws-top { flex: none; min-height: 68px; padding: var(--sp-4) var(--sp-6) var(--sp-4); }
             /* On wide screens the heading starts where the page under it starts */
@@ -473,15 +473,16 @@
             .app-main { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--sp-6) var(--sp-6); }
             .app-main > section { max-width: 1440px; margin: 0 auto; }
 
-            /* A floating card, as the bar is on phones */
+            /* A floating card, as the bar is on phones. Every icon has its centre 35px from the left edge of the card,
+               so closing the sidebar takes the words away and nothing else moves. */
             .sidebar { display: flex; flex-direction: column; min-height: 0; margin: var(--sp-3) 0 var(--sp-3) var(--sp-3); background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
-            .side-head { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: var(--sp-1) var(--sp-3) 0 var(--sp-4); }
+            .side-head { display: flex; align-items: center; height: 64px; padding: var(--sp-1) var(--sp-3) 0 20px; }
             .side-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--sp-1) var(--sp-3) var(--sp-4); scrollbar-width: none; }
             .side-body::-webkit-scrollbar { display: none; }
             .side-foot { padding: var(--sp-2) var(--sp-3) var(--sp-3); border-top: 1px solid var(--line); }
-            .side-foot .side-item { min-height: 48px; border-radius: var(--r-lg); padding: 0 var(--sp-2); }
+            #account-btn { min-height: 44px; border-radius: 22px; padding: 0 var(--sp-3) 0 10px; }
             .side-create {
-                display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; margin-bottom: var(--sp-4); padding: 0 var(--sp-3) 0 var(--sp-4);
+                display: flex; align-items: center; gap: 9px; width: 100%; height: 44px; margin-bottom: var(--sp-4); padding: 0 var(--sp-3);
                 background: var(--brand); border: none; border-radius: 22px;
                 font-size: 14px; font-weight: 500; color: var(--on-brand); cursor: pointer; transition: background-color var(--t-fast) var(--ease);
             }
@@ -492,7 +493,7 @@
             .side-label .icon-btn { width: 28px; height: 28px; }
             .side-label select { flex: 1; min-width: 0; height: 28px; margin-left: -4px; padding: 0 20px 0 4px; border: none; border-radius: var(--r-xs); outline: none; appearance: none; -webkit-appearance: none; font-size: 12px; font-weight: 500; color: var(--text-3); text-overflow: ellipsis; cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2371717a' stroke-width='1.5'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E") no-repeat right 4px center; }
             .side-item {
-                display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 var(--sp-3);
+                display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 var(--sp-3) 0 13px;
                 background: none; border: none; border-radius: 20px; cursor: pointer; text-align: left;
                 font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-2);
                 transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
@@ -504,24 +505,29 @@
             .side-item.active .lucide { color: var(--accent); }
             /* Clients with their projects: a folder in the client's colour, a guide line to each project */
             .side-tree .side-item[data-client] > .lucide { color: var(--c); fill: var(--c-soft); }
-            .side-tree ul { list-style: none; margin: 0 0 var(--sp-1); padding: 0 0 0 36px; }
+            .side-tree ul { list-style: none; margin: 0 0 var(--sp-1); padding: 0 0 0 39px; }
             .side-tree li { position: relative; }
             .side-tree li::before { content: ""; position: absolute; left: -17px; top: -2px; width: 11px; height: 20px; border: solid var(--line-strong); border-width: 0 0 1px 1px; border-bottom-left-radius: 6px; }
             .side-tree li:not(:last-child)::after { content: ""; position: absolute; left: -17px; top: 0; bottom: 0; border-left: 1px solid var(--line-strong); }
-            .side-tree .side-item { min-height: 36px; border-radius: 18px; padding: 0 var(--sp-2) 0 var(--sp-3); }
-            .side-tree li .side-item { font-weight: 400; min-height: 34px; border-radius: 17px; }
+            .side-tree .side-item { min-height: 36px; border-radius: 18px; padding-right: var(--sp-2); }
+            .side-tree li .side-item { font-weight: 400; min-height: 34px; border-radius: 17px; padding-left: var(--sp-3); }
             .side-tree li .side-item.active { font-weight: 500; }
 
-            .side-min .side-head { flex-direction: column; justify-content: center; gap: var(--sp-2); height: 88px; padding: var(--sp-2) 0 0; }
-            .side-min .brand-text, .side-min .side-label, .side-min .side-tree, .side-min .side-item > span:not(.avatar), .side-min .side-create span { display: none; }
-            .side-min .side-item, .side-min .side-foot .side-item { justify-content: center; min-height: 40px; padding: 0; }
-            .side-min .side-create { justify-content: center; padding: 0; }
+            .side-min .brand-text, .side-min .side-label > *, .side-min .side-item > span:not(.avatar), .side-min .side-create span { display: none; }
+            /* Where a heading was there is a line, and a dot where a project was */
+            .side-min .side-label { justify-content: center; padding: 0; }
+            .side-min .side-label::before { content: ""; width: 20px; border-top: 1px solid var(--line-strong); }
+            .side-min .side-tree ul { padding: 0; }
+            .side-min .side-tree li::before, .side-min .side-tree li::after { display: none; }
+            .side-min .side-tree li .side-item { justify-content: center; padding: 0; }
+            .side-min .side-tree li .side-item::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
+            .side-min .side-tree li .side-item.active::before { background: var(--accent); }
         }
         @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
             .side-item:hover { background: var(--side-on); color: var(--text); }
             .side-create:hover { background: var(--brand-hover); }
         }
-        @media (min-width: 768px) and (pointer: coarse) { .side-item, .side-tree li .side-item, .side-create { min-height: 44px; } .side-label .icon-btn, .side-label select { width: auto; min-width: 44px; height: 44px; } }
+        @media (min-width: 768px) and (pointer: coarse) { .side-item, .side-tree li .side-item { min-height: 44px; } .side-label { min-height: 44px; } .side-label .icon-btn, .side-label select { width: auto; min-width: 44px; height: 44px; } }
 
         /* =====================================================
            WORK TAB: form and history
@@ -1374,7 +1380,7 @@
         .play::after { content: ""; position: absolute; inset: -5px; }
         .play .lucide { width: 14px; height: 14px; stroke-width: 2.25; }
         .play.is-live { background: var(--live-soft); color: var(--live); }
-        .task-row.is-project, .proj-row.task-row { display: block; cursor: pointer; }
+        .task-row.is-project, .task-row.is-other, .proj-row.task-row { display: block; cursor: pointer; }
         /* What the work is, in a box of its own at the foot of the card */
         .note { grid-column: 2 / -1; margin: 10px 0 0; padding: 10px var(--sp-3); background: var(--note); border-radius: 14px; box-shadow: var(--shadow-note); font-size: var(--fs-sub); line-height: var(--lh-sub); color: var(--text); white-space: pre-line; overflow-wrap: anywhere; cursor: pointer; }
         .note span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
@@ -1506,8 +1512,27 @@
         button.task-row .side-tag { margin: 6px 0 0; }
         .task-row.is-past { opacity: 0.6; }
         .cal-more { padding: 0 7px; color: var(--text-3); }
+        /* From Google or Outlook: grey, so the colours stay with the clients */
+        .is-other { --c: var(--text-3); --c-soft: var(--raised); --c-ink: var(--text-2); }
         .cal-links { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); }
         .cal-links a, .cal-links button { display: inline-flex; align-items: center; min-height: 32px; font-size: 13px; color: var(--accent); text-decoration: none; }
+        .cal-check { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 var(--sp-1); background: none; border: none; border-radius: var(--r-xs); cursor: pointer; text-align: left; font-size: 14px; line-height: 20px; color: var(--text); }
+        .cal-check > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cal-check > .lucide { width: 17px; height: 17px; padding: 2px; border: 1.5px solid var(--c, var(--accent)); border-radius: 5px; background: var(--c, var(--accent)); color: var(--card); stroke-width: 3.5; }
+        .cal-check[aria-checked="false"] > .lucide { background: none; color: transparent; }
+        .cal-app { display: flex; align-items: center; gap: var(--sp-3); min-height: 60px; border-top: 1px solid var(--line); }
+        .cal-app:first-child { border-top: none; }
+        .cal-app-icon { display: inline-flex; flex: none; }
+        .cal-app-icon .lucide { width: 18px; height: 18px; color: var(--text-3); }
+        .cal-app-name { flex: 1; min-width: 0; }
+        .cal-app-name strong { display: block; font-weight: 500; }
+        .cal-app-name small { display: block; font-size: 13px; line-height: 18px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+        .icon-btn.is-due { background: var(--tint); color: var(--accent); }
+        .cal-app-list { padding: 0 0 var(--sp-3) 18px; }
+        .cal-steps { margin: 0; padding: 0 0 var(--sp-2) 48px; font-size: 14px; line-height: 20px; color: var(--text); }
+        .cal-steps li + li { margin-top: var(--sp-2); }
+        .cal-steps a { color: var(--accent); }
+        .cal-steps-note { margin: 0; padding-left: 30px; font-size: 13px; line-height: 18px; color: var(--text-2); }
         .cal-entry { padding: var(--sp-3) 0; border-top: 1px solid var(--line); }
         .cal-entry strong { display: block; font-weight: 500; overflow-wrap: anywhere; }
         .cal-entry p { margin: 0; font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
@@ -1749,10 +1774,11 @@
             .mini-month [aria-pressed="true"] { background: var(--tint); box-shadow: inset 0 0 0 1px var(--accent); }
             .mini-month .is-today { border-radius: 50%; background: var(--brand); color: var(--on-brand); font-weight: 600; }
             .cal-clients { padding-top: var(--sp-3); }
-            .cal-check { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 var(--sp-1); background: none; border: none; border-radius: var(--r-xs); cursor: pointer; text-align: left; font-size: 14px; line-height: 20px; color: var(--text); }
-            .cal-check > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-            .cal-check > .lucide { width: 17px; height: 17px; padding: 2px; border: 1.5px solid var(--c, var(--accent)); border-radius: 5px; background: var(--c, var(--accent)); color: var(--card); stroke-width: 3.5; }
-            .cal-check[aria-checked="false"] > .lucide { background: none; color: transparent; }
+            .cal-add { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 36px; padding: 0 var(--sp-1); }
+            .cal-app-head { display: flex; align-items: center; min-height: 32px; padding-left: var(--sp-1); font-weight: 600; }
+            .cal-app-head span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .cal-app-head .icon-btn { width: 28px; height: 28px; }
+            .cal-app-head .icon-btn + .icon-btn { margin-left: var(--sp-1); }
             .cal-check.is-all { font-weight: 600; }
             .cal-check:not(.is-all) { padding-left: var(--sp-3); }
 
@@ -1770,6 +1796,13 @@
             .tool-pick select:focus-visible { box-shadow: var(--focus); }
 
             @media (max-width: 900px) { .tool-pick .lucide { display: none; } .tool-pick select { padding-left: 14px; } }
+            /* The panel beside it already names the month */
+            @media (max-width: 1279px) { .cal-side + .is-cal h2 { display: none; } }
+            @media (max-width: 1119px) {
+                .cal-side + .is-cal .tool-pick .lucide { display: block; left: 10px; }
+                .cal-side + .is-cal .tool-pick select { width: 36px; padding: 0; color: transparent; background-image: none; }
+                .cal-side + .is-cal option { color: var(--text); }
+            }
 
             .is-calendar.ws-body { --gone: color-mix(in srgb, var(--card) 35%, var(--bg)); container-type: inline-size; padding: 0; background: var(--card); border-left: 1px solid var(--line); display: flex; flex-direction: column; }
             .cal-grid.is-big { flex: 1 0 auto; grid-template-rows: auto repeat(var(--rows), minmax(104px, 1fr)); container-type: inline-size; }
@@ -2404,7 +2437,8 @@
                 wsBack: "Kembali",
                 wsMore: "Lainnya",
                 wsShow: "Tampilkan",
-                sideToggle: "Sidebar",
+                sideHide: "Sembunyikan",
+                sideShow: "Tampilkan",
                 wsEditTask: "Ubah task",
                 wsNewProject: "Proyek baru",
                 wsEditProject: "Ubah proyek",
@@ -2447,6 +2481,21 @@
                 wsAll: "Semua",
                 wsMine: "Saya",
                 wsIcs: "Unduh ke kalender",
+                calOther: "Kalender lain",
+                calConnect: "Hubungkan",
+                calConnectOne: "Hubungkan kalender",
+                calDisconnect: "Putuskan",
+                calRenew: "Perbarui",
+                calUpdated: "Diperbarui {time}",
+                calBusy: "Sibuk",
+                calOpenIn: "Buka di {name}",
+                calErr: "{name} belum bisa dibaca. Coba lagi.",
+                calErrOff: "Google Calendar API belum diaktifkan untuk Woker.",
+                calErrAdmin: "Admin Microsoft 365 kantor perlu menyetujui Woker lebih dulu.",
+                calCloud1: "Di <a>iCloud Kalender</a>, nyalakan Kalender Publik, lalu salin tautannya.",
+                calCloud2: "Tempel di <a>Google Calendar</a>, menu Dari URL.",
+                calCloud3: "Hubungkan Google Calendar di sini.",
+                calCloudNote: "Siapa pun yang punya tautan itu dapat melihat kalendernya.",
                 wsMembers: "Anggota",
                 wsTitle: "Jabatan",
                 wsPic: "PIC",
@@ -2485,6 +2534,7 @@
                 wsLink: "Catat di proyek",
                 wsStart: "Mulai",
                 wsStarted: "Mulai {time}",
+                wsNotDone: "Belum selesai",
                 wsMyTasks: "Task saya",
                 wsPickMonth: "Pilih bulan",
                 wsList: "Daftar",
@@ -2814,7 +2864,8 @@
                 wsBack: "Back",
                 wsMore: "More",
                 wsShow: "Show",
-                sideToggle: "Sidebar",
+                sideHide: "Collapse",
+                sideShow: "Expand",
                 wsEditTask: "Edit task",
                 wsNewProject: "New project",
                 wsEditProject: "Edit project",
@@ -2857,6 +2908,21 @@
                 wsAll: "Everyone",
                 wsMine: "Mine",
                 wsIcs: "Download to calendar",
+                calOther: "Other calendars",
+                calConnect: "Connect",
+                calConnectOne: "Connect a calendar",
+                calDisconnect: "Disconnect",
+                calRenew: "Refresh",
+                calUpdated: "Updated {time}",
+                calBusy: "Busy",
+                calOpenIn: "Open in {name}",
+                calErr: "{name} could not be read. Try again.",
+                calErrOff: "The Google Calendar API is not enabled for Woker yet.",
+                calErrAdmin: "Your firm's Microsoft 365 admin needs to approve Woker first.",
+                calCloud1: "In <a>iCloud Calendar</a>, turn on Public Calendar and copy the link.",
+                calCloud2: "Paste it in <a>Google Calendar</a>, under From URL.",
+                calCloud3: "Connect Google Calendar here.",
+                calCloudNote: "Anyone with that link can see the calendar.",
                 wsMembers: "Members",
                 wsTitle: "Position",
                 wsPic: "PIC",
@@ -2895,6 +2961,7 @@
                 wsLink: "Record in project",
                 wsStart: "Start",
                 wsStarted: "Started {time}",
+                wsNotDone: "Not done yet",
                 wsMyTasks: "My tasks",
                 wsPickMonth: "Choose month",
                 wsList: "List",
@@ -3394,6 +3461,7 @@
             if (state.authStarted) return;
             state.authStarted = true;
             var fs = window.FirebaseServices;
+            catchCalendar();
             finishGoogleRedirect(fs);
             fs.onAuthStateChanged(fs.auth, function (u) {
                 var wasLoggedIn = state.isLoggedIn;
@@ -3442,7 +3510,8 @@
             draftTimer = null;
             draftSeq++;
             state.draft = null;
-            ['woker_draft_' + uid, 'woker_target', 'woker_round'].forEach(lsDel);
+            ['woker_draft_' + uid, 'woker_target', 'woker_round', calsKey(uid)].forEach(lsDel);
+            calStore = null;
         };
         var signOutNow = function() {
             var fs = window.FirebaseServices;
@@ -3626,6 +3695,19 @@
         var appHomeUrl = function() {
             return location.origin + location.pathname.replace(/index\.html$/, '');
         };
+        var goTo = function(url) { location.assign(url); };
+        var queryText = function(params) {
+            return Object.keys(params).filter(function (k) { return params[k]; }).map(function (k) { return k + '=' + encodeURIComponent(params[k]); }).join('&');
+        };
+        // What a sign-in page put behind the # of this address
+        var hashParams = function() {
+            var p = {};
+            try {
+                location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); });
+            } catch (e) {}
+            return p;
+        };
+        var dropHash = function() { history.replaceState(null, '', location.pathname + location.search); };
         var randomToken = function() {
             var a = new Uint8Array(16);
             (window.crypto || window.msCrypto).getRandomValues(a);
@@ -3645,16 +3727,12 @@
                 state: st,
                 nonce: nonce
             };
-            location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + Object.keys(params).map(function (k) {
-                return k + '=' + encodeURIComponent(params[k]);
-            }).join('&'));
+            goTo('https://accounts.google.com/o/oauth2/v2/auth?' + queryText(params));
         };
         var finishGoogleRedirect = function(fs) {
-            var hash = location.hash.replace(/^#/, '');
-            if (!/(^|&)(id_token|error)=/.test(hash)) return;
-            var p = {};
-            hash.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); });
-            history.replaceState(null, '', location.pathname + location.search);
+            var p = hashParams();
+            if (!p.id_token && !p.error) return;
+            dropHash();
             var st = null, nonce = null;
             try { st = sessionStorage.getItem('woker_g_state'); nonce = sessionStorage.getItem('woker_g_nonce'); sessionStorage.removeItem('woker_g_state'); sessionStorage.removeItem('woker_g_nonce'); } catch (e) {}
             if (p.error) { if (p.error !== 'access_denied') showAuthError({ code: 'auth/' + p.error, message: p.error }); return; }
@@ -3739,7 +3817,7 @@
                         await batch.commit();
                     }
                     await fs.deleteDoc(profileRef());
-                    try { localStorage.removeItem('woker_name_' + user.uid); localStorage.removeItem('woker_lists_moved_' + user.uid); } catch (e) {}
+                    try { localStorage.removeItem('woker_name_' + user.uid); localStorage.removeItem('woker_lists_moved_' + user.uid); localStorage.removeItem(calsKey(user.uid)); } catch (e) {}
                 } catch (err) {
                     console.error('Delete data error:', err);
                     state.subscribedKey = null;
@@ -4616,11 +4694,10 @@
             root.innerHTML =
                 '<div class="app">' +
                 '  <aside class="sidebar" id="sidebar">' +
-                '    <div class="side-head">' + brandHTML() +
-                '      <button type="button" class="icon-btn" id="side-toggle" aria-controls="side-body" aria-label="' + t('sideToggle') + '" title="' + t('sideToggle') + '"><i data-lucide="panel-left"></i></button>' +
-                '    </div>' +
+                '    <div class="side-head">' + brandHTML() + '</div>' +
                 '    <div class="side-body" id="side-body"></div>' +
                 '    <div class="side-foot">' +
+                '      <button type="button" class="side-item" id="side-toggle" aria-controls="side-body"><i data-lucide="panel-left"></i><span>' + t('sideHide') + '</span></button>' +
                 '      <button type="button" class="side-item" id="account-btn" aria-label="' + t('navAccount') + '" title="' + t('navAccount') + '"></button>' +
                 '    </div>' +
                 '  </aside>' +
@@ -5134,7 +5211,10 @@
             var min = sideMin(), appEl = document.querySelector('.app');
             if (!appEl) return;
             appEl.classList.toggle('side-min', min);
-            $('#side-toggle').setAttribute('aria-expanded', String(!min));
+            var toggle = $('#side-toggle'), label = t(min ? 'sideShow' : 'sideHide');
+            toggle.setAttribute('aria-expanded', String(!min));
+            toggle.setAttribute('aria-label', label);
+            toggle.title = label;
         };
 
         // Phones: the report belongs to Work, and the Workspace has two places, its projects and the calendar
@@ -5276,7 +5356,7 @@
             var position = '';
             if (w) {
                 position = row(t('wsTitle'), '').replace('</div>', wsIsLead()
-                    ? '<select id="acc-title" aria-label="' + t('wsTitle') + '">' + optionsHTML(WS_TITLES.slice(1), wsTitle(w, me)) + '</select></div>'
+                    ? '<select id="acc-title" aria-label="' + t('wsTitle') + '">' + optionsHTML(LEAD_TITLES, wsTitle(w, me)) + '</select></div>'
                     : '<span class="acc-value">' + WS_TITLES.find(function (x) { return x[0] === wsTitle(w, me); })[1] + '</span></div>') +
                     '<button type="button" class="acc-row" data-acc="firm"><span class="acc-key">' + t('wsWorkspaceName') + '</span><span class="acc-value">' + esc(w.name) + '</span></button>';
             }
@@ -6033,7 +6113,9 @@
             var fs = window.FirebaseServices;
             try {
                 await writeLocal(fs.updateDoc(entryRef(entry.id), { endTime: endTime, hours: hours }));
-                if (!quiet) showToast(t('finishedToast', { hours: fmtH(hours) }), 'check-circle-2', {
+                if (quiet) return;
+                var reopen = finishTaskOf([entry]);
+                showToast(t('finishedToast', { hours: fmtH(hours) }), 'check-circle-2', reopen ? { label: t('wsNotDone'), fn: reopen } : {
                     label: t('undo'),
                     fn: function () { fs.updateDoc(entryRef(entry.id), { endTime: '', hours: 0 }); }
                 });
@@ -6437,7 +6519,8 @@
                         hours: calcHours(startTime, endTime)
                     }));
                     closeModal(overlay);
-                    showToast(t('toastFinished'));
+                    var reopen = finishTaskOf([entry]);
+                    showToast(t('toastFinished'), 'check-circle-2', reopen ? { label: t('wsNotDone'), fn: reopen } : null);
                 } catch (err) {
                     console.error(err);
                     showInfoModal(t('syncErr'));
@@ -6495,7 +6578,8 @@
                             : { noTime: true, startTime: '', endTime: '', hours: 0 });
                     })));
                     closeModal(overlay);
-                    showToast(t('toastFinishedAll', { count: running.length }));
+                    var reopen = finishTaskOf(running);
+                    showToast(t('toastFinishedAll', { count: running.length }), 'check-circle-2', reopen ? { label: t('wsNotDone'), fn: reopen } : null);
                 } catch (err) {
                     console.error('Finish All Error:', err);
                     closeModal(overlay);
@@ -7324,8 +7408,10 @@
            leads see every project, the others only the projects they are on.
            ===================================================== */
         var WS_VIEWS = ['projects', 'team', 'calendar'];
-        // From Middle Associate up: every client and project, and the members. A Junior Associate: the projects they are on.
-        var WS_TITLES = [['junior', 'Junior Associate'], ['middle', 'Middle Associate'], ['senior', 'Senior Associate'], ['counsel', 'Counsel'], ['partner', 'Partner']];
+        // From Middle Associate up: every client and project, and the members. The positions before it: the projects they are on.
+        var WS_TITLES = [['support', 'Support'], ['intern', 'Intern'], ['trainee', 'Trainee Associate'], ['junior', 'Junior Associate'], ['middle', 'Middle Associate'], ['senior', 'Senior Associate'], ['counsel', 'Counsel'], ['partner', 'Partner']];
+        var LEAD_TITLES = WS_TITLES.slice(4);
+        var isLeadTitle = function(title) { return LEAD_TITLES.some(function (x) { return x[0] === title; }); };
         var wsMe = function() { return ((state.user && state.user.email) || '').toLowerCase(); };
         var wsCur = function() { return state.ws.list.find(function (w) { return w.id === state.ws.id; }) || null; };
         var wsIsLead = function() { var w = wsCur(); return !!w && (w.leads || []).indexOf(wsMe()) >= 0; };
@@ -7639,6 +7725,11 @@
         // A sub-task without a person of its own belongs to the people on the task
         var whoOf = function(k) { return k.who && k.who.length ? k.who : (k.up && k.up.who) || []; };
         var isFor = function(k, email) { return whoOf(k).indexOf(email) >= 0 || (k.subs || []).some(function (s) { return isOpen(s) && whoOf(s).indexOf(email) >= 0; }); };
+        // What one person has to do on a task: their open sub-tasks, a card each, or the task itself
+        var piecesFor = function(k, email) {
+            var subs = viewFor(k, email).subs;
+            return (subs.length && !liveEntry(k) ? [] : [k]).concat(subs.map(function (s) { return s.due ? s : Object.assign({}, s, { due: k.due }); }));
+        };
         // The task as one person sees it: with only the open sub-tasks that are theirs
         var viewFor = function(k, email) {
             return Object.assign({}, k, { subs: k.subs.filter(function (s) { return isOpen(s) && whoOf(s).indexOf(email) >= 0; }) });
@@ -7884,6 +7975,40 @@
                 });
             }, 1500);
         };
+        // Marks a task done or open again in a patch, and keeps what it was in undo
+        var markTask = function(x, on, patch, undo) {
+            var at = 'tasks.' + x.id + '.';
+            undo[at + 'status'] = x.status || 'todo';
+            undo[at + 'doneAt'] = x.doneAt || '';
+            patch[at + 'status'] = on ? 'done' : 'todo';
+            patch[at + 'doneAt'] = on ? new Date().toISOString() : '';
+            if (x.auto) { undo[at + 'auto'] = true; patch[at + 'auto'] = window.FirebaseServices.deleteField(); }
+        };
+        // Stopping a clock finishes the task it ran on with its open sub-tasks, and after the last sub-task the task over it.
+        // A task stays open while someone else still has a sub-task or a clock on it. Returns the way back, or null.
+        var finishTaskOf = function(entries) {
+            var me = wsMe(), ended = entries.map(function (e) { return e.id; }), byProject = {};
+            var busy = function (x) {
+                return Object.keys(x.log || {}).some(function (id) {
+                    var own = state.entries.find(function (e) { return e.id === id; });
+                    return ended.indexOf(id) < 0 && !pendingDeletes[id] && (own ? logOf(own) : x.log[id]).run;
+                });
+            };
+            entries.forEach(function (e) {
+                var ref = String(e.ws || '').split('/'), p = ref[0] === state.ws.id ? wsProject(ref[1]) : null, k = p && wsTask(p, ref[2]);
+                if (!k || !isOpen(k)) return;
+                var x = byProject[p.id] = byProject[p.id] || { p: p, patch: {}, undo: {} };
+                var left = function (s) { return isOpen(s) && !x.patch['tasks.' + s.id + '.status']; };
+                var mark = function (s) { if (left(s)) markTask(s, true, x.patch, x.undo); };
+                // What was made from an entry follows its clock by itself
+                if (!k.auto && !busy(k) && !k.subs.some(function (s) { return busy(s) || (isOpen(s) && whoOf(s).indexOf(me) < 0); })) [k].concat(k.subs).forEach(mark);
+                var up = k.up;
+                if (up && !up.auto && isOpen(up) && !busy(up) && whoOf(up).indexOf(me) >= 0 && !up.subs.some(function (s) { return busy(s) || (left(s) && !(s === k && k.auto)); })) mark(up);
+            });
+            var all = Object.keys(byProject).map(function (id) { return byProject[id]; }).filter(function (x) { return Object.keys(x.patch).length; });
+            all.forEach(function (x) { wsSave(x.p, x.patch); });
+            return all.length ? function () { all.forEach(function (x) { wsSave(wsProject(x.p.id) || x.p, x.undo); }); } : null;
+        };
         // Start or stop the clock from a task
         var startTask = function(k) {
             var fs = window.FirebaseServices, live = liveEntry(k);
@@ -8066,12 +8191,12 @@
         var taskAttr = function(k) { return ' data-project="' + esc(k.project.id) + '" data-task="' + esc(k.id) + '"'; };
         var hoursHTML = function(k) { var h = hoursOf(k); return h ? '<span class="task-count">' + fmtH(h) + 'h</span>' : ''; };
         // Open sub-tasks in the card; many finished ones fold into one line
-        var subsHTML = function(k, add) {
+        var subsHTML = function(k, add, still) {
             var ws = state.ws, done = k.subs.filter(function (s) { return !isOpen(s); }), open = k.subs.filter(isOpen), all = ws.subsOpen[k.id] || done.length <= 3;
             var html = (all ? k.subs : open).map(function (s) {
                 var ref = taskAttr(s), runs = runsOf(s), who = s.who && s.who.length && s.who.join() !== (k.who || []).join() ? avatarsHTML(s.who, 3) : '';
                 return '<div class="sub-row' + (isOpen(s) ? '' : ' is-done') + '">' + checkHTML(s, ref) + '<button type="button" class="sub-main" data-ws="task"' + ref + '>' + esc(s.title) + '</button>' +
-                    runs.map(function (r) { return '<span class="live-dot">' + (r.who === wsMe() ? '' : !who || s.who.indexOf(r.who) < 0 ? esc(wsName(r.who)) + ' ' : '<span class="who-name">' + esc(wsName(r.who)) + '</span>') + tickHTML(r) + '</span>'; }).join('') + (s.due && isOpen(s) ? '<span class="task-when' + (isLate(s) ? ' ws-late' : '') + '">' + dueLabel(s.due) + '</span>' : '') + who + playHTML(s, ref) + '</div>';
+                    runs.map(function (r) { return '<span class="live-dot">' + (r.who === wsMe() ? '' : !who || s.who.indexOf(r.who) < 0 ? esc(wsName(r.who)) + ' ' : '<span class="who-name">' + esc(wsName(r.who)) + '</span>') + tickHTML(r) + '</span>'; }).join('') + (s.due && isOpen(s) ? '<span class="task-when' + (isLate(s) ? ' ws-late' : '') + '">' + dueLabel(s.due) + '</span>' : '') + who + (still ? '' : playHTML(s, ref)) + '</div>';
             }).join('') + (all ? '' : '<button type="button" class="sub-new" data-ws="subs"' + taskAttr(k) + '>' + t('wsMoreDone', { count: done.length }) + '</button>');
             if (add) html += ws.addTo === k.id
                 ? '<input id="sub-new" class="goal-add" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" data-parent="' + esc(k.id) + '" placeholder="' + t('wsSub') + '" aria-label="' + t('wsSub') + '">'
@@ -8090,15 +8215,15 @@
             var when = (live && !runs.length) || opts.noDue ? timeLabel(k) : k.due === getToday() && k.from ? k.from : dueLabel(k.due);
             var sub = (when ? '<span class="task-when' + (live ? ' is-live' : isLate(k) ? ' ws-late' : '') + '">' + when + '</span>' : '') +
                 (opts.who && !who.length ? '<span>' + t('wsNobody') + '</span>' : '') + runs.map(function (r) { return '<span class="live-dot">' + esc(wsName(r.who)) + ' ' + tickHTML(r) + '</span>'; }).join('') +
-                (k.up ? '<span class="task-place">' + esc(k.up.title) + '</span>' : opts.noProject ? '' : '<span class="task-place">' + esc(k.project.client) + (k.project.name ? '<span class="task-proj"> · ' + esc(k.project.name) + '</span>' : '') + '</span>');
+                (opts.noProject ? '' : '<span class="task-place">' + esc(k.project.client) + (k.up || k.project.name ? '<span class="task-proj"> · ' + esc(k.up ? k.up.title : k.project.name) + '</span>' : '') + '</span>');
             return '<div class="task-row ' + wsColor(k.project.client) + (isOpen(k) ? isLate(k) ? ' is-late' : '' : ' is-done') + (opts.tight ? ' is-tight' : '') + '">' + checkHTML(k, ref) +
                 '<button type="button" class="task-main" data-ws="task"' + ref + '><span class="task-title">' + esc(k.title) + '</span><span class="task-sub">' + sub + '</span></button>' +
                 '<div class="task-side">' + (live ? live.top && !opts.noDue && !runs.length ? '<span class="task-live">' + tickHTML(live) + '</span>' : '' : opts.who && !opts.noDue ? hoursHTML(k) : '') +
                 (opts.who && !opts.noDue && who.length ? (who.length === 1 ? '<span class="who-name">' + esc(wsName(who[0])) + '</span>' : '') + avatarsHTML(who, 3) : '') +
                 (fold ? '<button type="button" class="subs-fold" data-ws="subs-fold"' + ref + ' aria-expanded="' + open + '" aria-label="' + t('wsSub') + ': ' + subs.length + '">' + subs.length + '<span class="fold-icon"><i data-lucide="chevron-down"></i></span></button>' : '') +
                 (pass ? '<button type="button" class="icon-btn" data-ws="pass" data-value="' + esc(opts.from) + '"' + ref + ' aria-label="' + t('wsPass') + ': ' + esc(k.title) + '" title="' + t('wsPass') + '"><i data-lucide="forward"></i></button>' : '') +
-                (opts.from && opts.from !== wsMe() ? '' : playHTML(k, ref)) + '</div>' + (opts.noDue && who.length && who.join() !== wsMe() ? avatarsHTML(who, 3) : '') +
-                (k.note && opts.note ? '<p class="note" data-ws="task"' + ref + '><span>' + esc(k.note) + '</span></p>' : '') + (open || opts.subs && !fold ? subsHTML(k, opts.subs === 'edit') : '') + '</div>';
+                (opts.from ? '' : playHTML(k, ref)) + '</div>' + (opts.noDue && who.length && who.join() !== wsMe() ? avatarsHTML(who, 3) : '') +
+                (k.note && opts.note ? '<p class="note" data-ws="task"' + ref + '><span>' + esc(k.note) + '</span></p>' : '') + (open || opts.subs && !fold ? subsHTML(k, opts.subs === 'edit', !!opts.from) : '') + '</div>';
         };
         var taskListHTML = function(tasks, opts) { return '<div class="task-list">' + tasks.map(function (k) { return taskRowHTML(k, opts); }).join('') + '</div>'; };
         var groupHeadHTML = function(label, count, late, before) {
@@ -8111,22 +8236,19 @@
         };
         // On the Work page: what this person has to do, from every project
         var myTasks = function() {
-            var me = wsMe(), all = me ? openTasks().filter(function (k) { return !k.auto && isFor(k, me); }) : [], max = isPhone() ? 3 : 4;
-            return { all: all, more: all.length > max, list: (state.myAll ? all : all.slice(0, max)).map(function (k) { return viewFor(k, me); }) };
+            var me = wsMe(), max = isPhone() ? 3 : 4, all = me ? openTasks().filter(function (k) { return !k.auto && isFor(k, me); }).reduce(function (list, k) { return list.concat(piecesFor(k, me)); }, []).sort(byDue) : [];
+            return { all: all, more: all.length > max, list: state.myAll ? all : all.slice(0, max) };
         };
         // The entries whose clock can be read from there
         var myShownRefs = function() {
-            return myTasks().list.reduce(function (refs, k) {
-                [k].concat(subsShown(k) ? k.subs : []).forEach(function (x) { refs[taskRef(x)] = true; });
-                return refs;
-            }, {});
+            return myTasks().list.reduce(function (refs, k) { refs[taskRef(k)] = true; return refs; }, {});
         };
         var renderMyTasks = function() {
             var el = $('#my-tasks');
             if (!el) return;
             var my = myTasks(), focus = focusIn(el), data = focus ? Object.assign({}, focus.dataset) : null;
             el.hidden = !my.all.length;
-            el.innerHTML = my.all.length ? '<div class="group-head"><h2>' + t('wsMyTasks') + '</h2>' + (my.more ? '<button type="button" class="btn-link" data-ws="my-all">' + t(state.myAll ? 'wsLess' : 'wsSeeAll') + '</button>' : '') + '</div>' + taskListHTML(my.list, { subs: 'fold' }) : '';
+            el.innerHTML = my.all.length ? '<div class="group-head"><h2>' + t('wsMyTasks') + '</h2>' + (my.more ? '<button type="button" class="btn-link" data-ws="my-all">' + t(state.myAll ? 'wsLess' : 'wsSeeAll') + '</button>' : '') + '</div>' + taskListHTML(my.list) : '';
             refreshIcons();
             renderOngoing();
             if (data && data.ws) refocus(el, focus.id, data);
@@ -8378,14 +8500,18 @@
             return '<button type="button" class="task-row ' + wsColor(k.project.client) + (k.isLimit ? k.due < getToday() ? ' is-past' : '' : ' is-project') + (opts && opts.tight ? ' is-tight' : '') + '" data-ws="open" data-project="' + esc(k.project.id) + '"' + (agenda ? ' data-value="agenda"' : '') + '><span class="task-title">' +
                 (agenda ? esc(k.title) : esc(k.project.client)) + '</span><span class="task-sub">' + (agenda ? '<span>' + project + '</span>' + (k.from ? '<span>' + k.from + '</span>' : '') + (k.at ? '<span>' + t('wsAtTime', { time: k.at }) + '</span>' : '') : (k.project.name ? '<span>' + esc(k.project.name) + '</span>' : '') + '<span>' + t('wsProjectDue') + '</span>') + '</span>' + (k.isLimit ? partyTag(k) : '') + '</button>';
         };
-        var dayCardHTML = function(k, opts) { return k.isProject || k.isEvent || k.isLimit ? dateCardHTML(k, opts) : taskRowHTML(k, Object.assign({ noDue: true, who: true }, opts)); };
+        var otherCardHTML = function(k, opts) {
+            return '<button type="button" class="task-row is-other' + (opts && opts.tight ? ' is-tight' : '') + '" data-ws="day" data-day="' + k.due + '" data-value="' + esc(calKey(k)) + '"><span class="task-title">' + esc(k.title) + '</span><span class="task-sub">' + (k.from ? '<span class="task-when">' + timeLabel(k) + '</span>' : '') + '<span class="task-place">' + esc(k.cal) + '</span></span></button>';
+        };
+        var dayCardHTML = function(k, opts) { return k.isOther ? otherCardHTML(k, opts) : k.isProject || k.isEvent || k.isLimit ? dateCardHTML(k, opts) : taskRowHTML(k, Object.assign({ noDue: true, who: true }, opts)); };
         var datesByDay = function() {
             var byDay = {};
-            wsDates().filter(function (k) { return isPhone() || !state.ws.calOff[k.project.client]; }).map(asWorked).sort(byDue).forEach(function (k) { (byDay[k.due] = byDay[k.due] || []).push(k); });
+            wsDates().filter(function (k) { return isPhone() || !state.ws.calOff[k.project.client]; }).map(asWorked).concat(otherDates()).sort(byDue).forEach(function (k) { (byDay[k.due] = byDay[k.due] || []).push(k); });
             return byDay;
         };
         // The same in the month and week grids
         var calItemHTML = function(k, short) {
+            if (k.isOther) return '<span class="cal-item is-other">' + (k.from ? '<small>' + (short ? k.from : timeLabel(k)) + '</small>' : '') + '<span>' + esc(k.title) + '</span><small class="cal-sub">' + esc(k.cal) + '</small></span>';
             var project = k.project.client;
             var cls = k.isProject ? ' is-project' : k.isEvent ? ' is-event' + (k.due < getToday() ? ' is-past' : '') : k.isLimit ? ' is-limit' + (k.due < getToday() ? ' is-past' : '') : k.status === 'done' ? ' is-done' : isLate(k) ? ' is-late' : '';
             return '<span class="cal-item ' + wsColor(k.project.client) + cls + '">' + (k.from ? '<small>' + (short ? k.from : timeLabel(k)) + '</small>' : '') +
@@ -8465,7 +8591,7 @@
         var calOpenHTML = function(k, d, short, cls, style) {
             return '<button type="button" class="cal-open' + (cls || '') + '" data-ws="day" data-day="' + d + '" data-value="' + esc(calKey(k)) + '"' + (style ? ' style="' + style + '"' : '') + '>' + calItemHTML(k, short) + '</button>';
         };
-        var calKey = function(k) { return [k.project.id, k.isProject ? 'due' : k.isLimit ? 'limit' : k.isEvent ? 'event' : 'task', k.id].join('/'); };
+        var calKey = function(k) { return k.isOther ? ['other', k.app, k.id].join('/') : [k.project.id, k.isProject ? 'due' : k.isLimit ? 'limit' : k.isEvent ? 'event' : 'task', k.id].join('/'); };
         // Beside the month and the week on wide screens: a small month to jump with, and which clients are shown
         var calSideOn = function() { var v = lsGet('woker_cal_side'); return v ? v === '1' : window.innerWidth >= 1200; };
         var miniMonth = function() { return state.ws.mini || isoDate(calDate()).slice(0, 7); };
@@ -8485,7 +8611,7 @@
             };
             return '<aside class="cal-side"><h1>' + t('wsView_calendar') + '</h1><div class="mini-head"><span>' + esc(new Date(first + 'T12:00:00').toLocaleDateString(wsLocale(), { month: 'long', year: 'numeric' })) + '</span>' +
                 '<button type="button" class="month-btn" data-ws="mini-go" data-by="-1" aria-label="' + t('prevMonth') + '"><i data-lucide="arrow-up"></i></button><button type="button" class="month-btn" data-ws="mini-go" data-by="1" aria-label="' + t('nextMonth') + '"><i data-lucide="arrow-down"></i></button></div>' +
-                '<div class="mini-month">' + heads + days + '</div>' + (clients.length ? '<div class="cal-clients">' + box('', t('fClient'), off ? off === clients.length ? 'false' : 'mixed' : 'true', 'is-all') + clients.map(function (c) { return box(c, c, String(!ws.calOff[c]), wsColor(c)); }).join('') + '</div>' : '') + '</aside>';
+                '<div class="mini-month">' + heads + days + '</div>' + (clients.length ? '<div class="cal-clients">' + box('', t('fClient'), off ? off === clients.length ? 'false' : 'mixed' : 'true', 'is-all') + clients.map(function (c) { return box(c, c, String(!ws.calOff[c]), wsColor(c)); }).join('') + '</div>' : '') + calsSideHTML() + '</aside>';
         };
         // The month in full weeks that share the height of the page. A tap picks a day, a second one adds a task to it.
         var monthGridBigHTML = function() {
@@ -8701,7 +8827,7 @@
             var item = function (attrs, icon, label, on) {
                 return '<button type="button" class="side-item' + (on ? ' active" aria-current="page' : '') + '" ' + attrs + ' title="' + esc(label) + '"><i data-lucide="' + icon + '"></i><span>' + esc(label) + '</span></button>';
             };
-            var html = '<button type="button" class="side-create" id="side-new" title="' + t('formTitle') + '"><span>' + t('formTitle') + '</span><i data-lucide="plus"></i></button>';
+            var html = '<button type="button" class="side-create" id="side-new" title="' + t('formTitle') + '"><i data-lucide="plus"></i><span>' + t('formTitle') + '</span></button>';
             html += '<nav class="side-group" aria-label="Menu">' + item('id="tab-btn-input" data-tab="input"', 'pen-line', t('tabWork'), tab === 'input') + item('id="tab-btn-rekap" data-tab="rekap"', 'chart-pie', t('tabReport'), tab === 'rekap') +
                 (w ? '' : item('id="tab-btn-ws" data-tab="ws"', 'folder-kanban', t('tabClients'), onWs)) + '</nav>';
             if (w) {
@@ -8767,6 +8893,7 @@
                 var f = refocus(el, id, data);
                 if (f && sel) try { f.setSelectionRange(sel[0], sel[1]); } catch (e) {}
             }
+            if (w && !project && ws.view === 'calendar') syncCalendars();
         };
         // The timeline opens a little before today, the week on the working hours
         var showNow = function() {
@@ -8828,7 +8955,7 @@
             var draw = function () {
                 var at = side.querySelector('.day-scroll'), top = at ? at.scrollTop : (from.value ? Math.max(0, mins(from.value) / 60 - 2) : 7.5) * H, marks = '';
                 shown = due.value || shown;
-                var items = wsDates().filter(function (k) { return k.due === shown && k.from && !(task && k.id === task.id && k.project.id === task.project.id); });
+                var items = wsDates().concat(otherDates()).filter(function (k) { return k.due === shown && k.from && !(task && k.id === task.id && k.project.id === task.project.id); });
                 for (var h = 1; h < 24; h++) marks += '<span style="top:' + h * H + 'px">' + pad(h) + ':00</span>';
                 var a = from.value ? mins(from.value) : 0, b = to.value && mins(to.value) > a ? mins(to.value) : a + 60;
                 side.innerHTML = '<div class="day-bar"><button type="button" class="month-btn" data-by="-1" aria-label="' + t('prevDay') + '"><i data-lucide="chevron-left"></i></button><span>' + esc(new Date(shown + 'T12:00:00').toLocaleDateString(wsLocale(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })) + '</span><button type="button" class="month-btn" data-by="1" aria-label="' + t('nextDay') + '"><i data-lucide="chevron-right"></i></button></div>' +
@@ -9210,7 +9337,7 @@
                 if (!w) { closeModal(overlay); return; }
                 box.innerHTML = '<div class="member-list">' + byPosition(w, w.emails).map(function (e) {
                         // Nobody can take their own access away here, so a workspace always has someone to manage it
-                        var titles = e === me ? WS_TITLES.slice(1) : WS_TITLES;
+                        var titles = e === me ? LEAD_TITLES : WS_TITLES;
                         return '<div class="member-row"><div><strong>' + esc(wsName(e)) + '</strong><small>' + esc(e) + '</small></div>' +
                             (lead
                                 ? '<select class="select-sm" data-title="' + esc(e) + '" aria-label="' + t('wsTitle') + ': ' + esc(wsName(e)) + '">' + optionsHTML(titles, wsTitle(w, e)) + '</select>' +
@@ -9238,7 +9365,7 @@
                 if (w.emails.indexOf(email) >= 0) { showInfoModal(t('wsAlready')); return; }
                 var title = box.querySelector('#wi-title').value;
                 var args = ['emails', fs.arrayUnion(email), new fs.FieldPath('names', email), name, new fs.FieldPath('titles', email), title];
-                if (title !== 'junior') args.push('leads', fs.arrayUnion(email));
+                if (isLeadTitle(title)) args.push('leads', fs.arrayUnion(email));
                 box.querySelector('[type="submit"]').disabled = true;
                 fs.updateDoc.apply(null, [wsRef(id)].concat(args)).then(function () {
                     draw();
@@ -9247,7 +9374,7 @@
             });
             box.addEventListener('change', function (e) {
                 var who = e.target.dataset.title, title = e.target.value;
-                if (who) change([new fs.FieldPath('titles', who), title, 'leads', title === 'junior' ? fs.arrayRemove(who) : fs.arrayUnion(who)]);
+                if (who) change([new fs.FieldPath('titles', who), title, 'leads', isLeadTitle(title) ? fs.arrayUnion(who) : fs.arrayRemove(who)]);
             });
             box.addEventListener('click', function (e) {
                 var rm = e.target.closest('[data-remove]');
@@ -9299,6 +9426,272 @@
             a.click();
             a.remove();
             setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+        };
+
+        /* ---------- Other calendars ----------
+           Google and Outlook events beside the deadlines, only for the person who connected them. This browser reads them
+           straight from Google and Microsoft: nothing of them goes to Firebase, and logging out removes them.
+           Google gives access for an hour, Microsoft renews it for a day. After that one tap on Refresh asks again.
+           iCloud has no such access for web apps, so its public link goes through Google Calendar. */
+        var MS_CLIENT_ID = ''; // The application (client) ID from Microsoft Entra. Outlook stays hidden without it.
+        var MS_SIGN_IN = 'https://login.microsoftonline.com/common/oauth2/v2.0/', MS_SCOPE = 'offline_access https://graph.microsoft.com/Calendars.ReadBasic';
+        var GOOGLE_CAL = 'https://www.googleapis.com/auth/calendar.readonly';
+        var MS_SVG = '<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#f25022" d="M1 1h7.5v7.5H1z"/><path fill="#7fba00" d="M9.5 1H17v7.5H9.5z"/><path fill="#00a4ef" d="M1 9.5h7.5V17H1z"/><path fill="#ffb900" d="M9.5 9.5H17V17H9.5z"/></svg>';
+        var calApps = function() {
+            return [{ id: 'google', name: 'Google Calendar', icon: GOOGLE_SVG }].concat(MS_CLIENT_ID ? { id: 'outlook', name: 'Outlook', icon: MS_SVG } : []);
+        };
+        var calAppName = function(id) { return id === 'google' ? 'Google Calendar' : 'Outlook'; };
+        // { google: { token, until, refresh, account, list, events, from, to, at, off }, outlook: the same }
+        var calStore = null, calBusy = {}, calAsk = null, calAnswer = null;
+        var calsKey = function(uid) { return 'woker_cal_' + uid; };
+        var cals = function() {
+            var uid = state.user && state.user.uid;
+            if (!uid) return {};
+            if (!calStore || calStore.uid !== uid) {
+                calStore = { uid: uid, apps: {} };
+                try { calStore.apps = JSON.parse(lsGet(calsKey(uid))) || {}; } catch (e) {}
+            }
+            return calStore.apps;
+        };
+        var saveCals = function() {
+            var apps = cals(), keep = {};
+            // With encryption on, titles are not left on the device in plain text
+            Object.keys(apps).forEach(function (id) { keep[id] = Object.assign({}, apps[id], encOn() ? { events: [], from: '', to: '', at: 0 } : null); });
+            if (Object.keys(keep).length) lsSet(calsKey(calStore.uid), JSON.stringify(keep)); else lsDel(calsKey(calStore.uid));
+        };
+        var calShown = function(c, cal) { return cal.id in c.off ? !c.off[cal.id] : cal.on; };
+        // To the sign-in page of Google or Microsoft. quiet: no questions there, for someone who said yes before
+        var askCalendar = function(id, quiet) {
+            var c = cals()[id] || {}, st = 'cal_' + randomToken(), verifier = randomToken() + randomToken();
+            calAsk = { app: id, st: st, verifier: verifier, uid: state.user.uid, quiet: !!quiet };
+            try { sessionStorage.setItem('woker_cal_ask', JSON.stringify(calAsk)); } catch (e) {}
+            var params = { redirect_uri: appHomeUrl(), state: st, prompt: quiet ? 'none' : 'select_account', login_hint: quiet ? c.account : '' };
+            if (id === 'google') {
+                goTo('https://accounts.google.com/o/oauth2/v2/auth?' + queryText(Object.assign(params, { client_id: GOOGLE_CLIENT_ID, response_type: 'token', scope: GOOGLE_CAL })));
+                return;
+            }
+            window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)).then(function (sum) {
+                var challenge = btoa(String.fromCharCode.apply(null, new Uint8Array(sum))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+                goTo(MS_SIGN_IN + 'authorize?' + queryText(Object.assign(params, { client_id: MS_CLIENT_ID, response_type: 'code', response_mode: 'fragment', scope: MS_SCOPE, code_challenge: challenge, code_challenge_method: 'S256' })));
+            });
+        };
+        // Back from there: keep the answer until the account and the app are ready
+        var catchCalendar = function() {
+            var p = hashParams(), ask = calAsk;
+            if (String(p.state || '').indexOf('cal_') !== 0) return;
+            dropHash();
+            try { ask = JSON.parse(sessionStorage.getItem('woker_cal_ask')) || ask; sessionStorage.removeItem('woker_cal_ask'); } catch (e) {}
+            if (ask && ask.st === p.state) calAnswer = { ask: ask, p: p };
+        };
+        var takeCalendar = function() {
+            var a = calAnswer, id = a && a.ask.app, p = a && a.p;
+            calAnswer = null;
+            if (!a || !state.user || a.ask.uid !== state.user.uid) return;
+            wsView('calendar');
+            if (p.error) {
+                // Not without a question after all
+                if (a.ask.quiet && /interaction_required|login_required|consent_required|account_selection_required/.test(p.error)) askCalendar(id);
+                else if (p.error !== 'access_denied') showInfoModal(t(/AADSTS(90094|90097|65001)/.test(p.error_description || '') ? 'calErrAdmin' : 'calErr', { name: calAppName(id) }));
+                return;
+            }
+            var keep = function (got) {
+                if (id === 'google' && got.scope && got.scope.indexOf(GOOGLE_CAL) < 0) throw new Error('Calendar access was not given');
+                cals()[id] = Object.assign({ off: {}, list: [], events: [] }, cals()[id]);
+                gotToken(cals()[id], got);
+                return loadCalendar(id, true);
+            };
+            (id === 'google' ? Promise.resolve(p) : msToken({ grant_type: 'authorization_code', code: p.code, redirect_uri: appHomeUrl(), code_verifier: a.ask.verifier })).then(keep).catch(function (err) {
+                console.error('Calendar sign-in error:', err);
+                showInfoModal(t('calErr', { name: calAppName(id) }));
+            });
+        };
+        var gotToken = function(c, got) {
+            c.token = got.access_token;
+            c.until = Date.now() + (parseInt(got.expires_in, 10) || 3600) * 1000 - 60000;
+            if (got.refresh_token) c.refresh = got.refresh_token;
+            c.ended = false;
+        };
+        var readJson = function(r) {
+            return r.json().catch(function () { return {}; }).then(function (body) {
+                if (!r.ok) throw Object.assign(new Error('Calendar answer ' + r.status), { status: r.status, body: body });
+                return body;
+            });
+        };
+        var msToken = function(params) {
+            return fetch(MS_SIGN_IN + 'token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: queryText(Object.assign({ client_id: MS_CLIENT_ID, scope: MS_SCOPE }, params)) }).then(readJson);
+        };
+        // A token that still works, or null when the person has to be asked again
+        var calToken = function(c) {
+            if (c.token && c.until > Date.now()) return Promise.resolve(c.token);
+            if (!c.refresh) return Promise.resolve(null);
+            return msToken({ grant_type: 'refresh_token', refresh_token: c.refresh }).then(function (got) { gotToken(c, got); return c.token; }, function (err) {
+                if (!err.status) throw err;
+                c.refresh = '';
+                return null;
+            });
+        };
+        // All pages of a list. more: the address of the next page, from the page before
+        var calPages = function(url, token, more, all, n) {
+            all = all || [];
+            n = n || 0;
+            return fetch(url, { headers: { Authorization: 'Bearer ' + token } }).then(readJson).then(function (body) {
+                all = all.concat(body.items || body.value || []);
+                var next = n < 9 && more(body);
+                return next ? calPages(next, token, more, all, n + 1) : all;
+            });
+        };
+        // The events of each calendar. One that cannot be read leaves the others alone.
+        var eachCalendar = function(list, read) {
+            return Promise.all(list.map(function (cal) {
+                return read(cal).catch(function (err) { if (err.status === 401 || !err.status) throw err; console.warn('Calendar not read:', err); return []; });
+            })).then(function (all) { return [].concat.apply([], all); });
+        };
+        var CAL_READ = {
+            google: function (token, from, to) {
+                var base = 'https://www.googleapis.com/calendar/v3/', more = function (url) { return function (body) { return body.nextPageToken ? url + '&pageToken=' + encodeURIComponent(body.nextPageToken) : ''; }; };
+                var lists = base + 'users/me/calendarList?minAccessRole=reader&maxResults=250&fields=items(id,summary,summaryOverride,primary,selected),nextPageToken';
+                return calPages(lists, token, more(lists)).then(function (items) {
+                    // The birthday calendar made from contacts stays out
+                    var list = items.filter(function (x) { return !/#contacts@group/.test(x.id); }).slice(0, 25).map(function (x) { return { id: x.id, name: x.summaryOverride || x.summary || x.id, main: !!x.primary, on: !!(x.selected || x.primary) }; });
+                    return eachCalendar(list, function (cal) {
+                        var url = base + 'calendars/' + encodeURIComponent(cal.id) + '/events?singleEvents=true&orderBy=startTime&maxResults=250&maxAttendees=1&timeMin=' + encodeURIComponent(new Date(from + 'T00:00:00').toISOString()) +
+                            '&timeMax=' + encodeURIComponent(new Date(to + 'T00:00:00').toISOString()) + '&fields=items(id,summary,status,eventType,htmlLink,start,end,attendees(self,responseStatus)),nextPageToken';
+                        return calPages(url, token, more(url)).then(function (events) {
+                            return events.filter(function (e) {
+                                return e.start && e.end && e.status !== 'cancelled' && !/^(birthday|workingLocation)$/.test(e.eventType || '') && !(e.attendees || []).some(function (a) { return a.self && a.responseStatus === 'declined'; });
+                            }).map(function (e) { return { cal: cal.id, id: e.id, title: e.summary || '', day: !!e.start.date, from: e.start.date || e.start.dateTime, to: e.end.date || e.end.dateTime, url: e.htmlLink || '' }; });
+                        });
+                    }).then(function (events) { return { account: (list.find(function (x) { return x.main; }) || {}).id || '', list: list, events: events }; });
+                });
+            },
+            outlook: function (token, from, to) {
+                var base = 'https://graph.microsoft.com/v1.0/me/calendars', more = function (body) { return String(body['@odata.nextLink'] || '').indexOf('https://graph.microsoft.com/') === 0 ? body['@odata.nextLink'] : ''; };
+                return calPages(base + '?$top=50&$select=id,name,isDefaultCalendar,canEdit,owner', token, more).then(function (items) {
+                    // Birthdays and holidays cannot be edited and start switched off
+                    var account = '', list = items.slice(0, 25).map(function (x) {
+                        if (x.isDefaultCalendar && x.owner) account = x.owner.address || '';
+                        return { id: x.id, name: x.name || 'Outlook', main: !!x.isDefaultCalendar, on: !!(x.isDefaultCalendar || x.canEdit) };
+                    });
+                    return eachCalendar(list, function (cal) {
+                        return calPages(base + '/' + encodeURIComponent(cal.id) + '/calendarView?startDateTime=' + encodeURIComponent(new Date(from + 'T00:00:00').toISOString()) + '&endDateTime=' + encodeURIComponent(new Date(to + 'T00:00:00').toISOString()) +
+                            '&$top=250&$orderby=start/dateTime&$select=id,subject,start,end,isAllDay,isCancelled,webLink,responseStatus', token, more).then(function (events) {
+                            // Without another request the hours come in UTC
+                            var at = function (x, day) { return day ? x.dateTime.slice(0, 10) : x.dateTime.slice(0, 19) + 'Z'; };
+                            return events.filter(function (e) { return e.start && e.end && !e.isCancelled && !(e.responseStatus && e.responseStatus.response === 'declined'); }).map(function (e) {
+                                return { cal: cal.id, id: e.id, title: e.subject || '', day: !!e.isAllDay, from: at(e.start, e.isAllDay), to: at(e.end, e.isAllDay), url: e.webLink || '' };
+                            });
+                        });
+                    }).then(function (events) { return { account: account, list: list, events: events }; });
+                });
+            }
+        };
+        // From the month before the one in view to the end of the second month after it
+        var loadCalendar = function(id, asked) {
+            var c = cals()[id], d = calDate(), from = isoDate(new Date(d.getFullYear(), d.getMonth() - 1, 1)), to = isoDate(new Date(d.getFullYear(), d.getMonth() + 3, 1));
+            if (!c || calBusy[id]) return Promise.resolve();
+            calBusy[id] = true;
+            return calToken(c).then(function (token) {
+                if (!token) throw { status: 401 };
+                return CAL_READ[id](token, from, to);
+            }).then(function (got) {
+                Object.assign(c, got, { from: from, to: to, at: Date.now(), ended: false, failed: 0 });
+            }, function (err) {
+                console.warn('Calendar not loaded:', err);
+                c.failed = Date.now();
+                if (err.status === 401) { c.token = ''; c.ended = true; }
+                var reason = JSON.stringify(err.body || '');
+                if (asked) showInfoModal(/accessNotConfigured|SERVICE_DISABLED/.test(reason) ? t('calErrOff') : t('calErr', { name: calAppName(id) }));
+            }).then(function () {
+                calBusy[id] = false;
+                // Disconnected in the meantime
+                if (cals()[id] !== c) return;
+                saveCals();
+                renderWorkspace();
+                window.dispatchEvent(new Event('woker-calendars'));
+            });
+        };
+        // Reads again what is older than ten minutes or does not cover the page
+        var syncCalendars = function() {
+            var apps = cals(), d = calDate(), from = isoDate(new Date(d.getFullYear(), d.getMonth(), 1)), to = isoDate(new Date(d.getFullYear(), d.getMonth() + 1, 1));
+            if (navigator.onLine === false) return;
+            Object.keys(apps).forEach(function (id) {
+                var c = apps[id], covers = c.from && c.from <= from && c.to >= to;
+                if (!c.ended && !calBusy[id] && (!covers || Date.now() - c.at > 600000) && Date.now() - (c.failed || 0) > 60000) loadCalendar(id);
+            });
+        };
+        var renewCalendar = function(id) {
+            var c = cals()[id];
+            if (!c) return;
+            if (c.ended || (c.until <= Date.now() && !c.refresh)) askCalendar(id, true); else loadCalendar(id, true);
+        };
+        // The events as the calendar shows them: one for each day they touch
+        var otherDates = function() {
+            var out = [], apps = cals(), clock = function (d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+            Object.keys(apps).forEach(function (id) {
+                var c = apps[id], names = {};
+                (c.list || []).forEach(function (x) { if (calShown(c, x)) names[x.id] = x.name; });
+                (c.events || []).forEach(function (x) {
+                    if (!(x.cal in names)) return;
+                    var k = { id: x.id, title: x.title || t('calBusy'), isOther: true, app: id, cal: names[x.cal], url: x.url, project: { id: '', client: '', name: '' }, who: [], subs: [] };
+                    var a = new Date(x.from), b = new Date(x.to), day = x.day ? x.from : isoDate(a), last = x.day ? addDays(x.to, -1) : isoDate(b), first = day, end = x.day ? '' : clock(b);
+                    // Up to midnight belongs to the day before
+                    if (end === '00:00' && last > day) { last = addDays(last, -1); end = '24:00'; }
+                    for (var n = 0; day <= last && n < 62; n++, day = addDays(day, 1)) {
+                        out.push(Object.assign({}, k, x.day ? { due: day } : { due: day, from: day === first ? clock(a) : '00:00', to: day === last ? end : '24:00' }));
+                    }
+                });
+            });
+            return out;
+        };
+        var otherCalsHTML = function(c, id) {
+            return (c.list || []).slice().sort(function (a, b) { return (b.main ? 1 : 0) - (a.main ? 1 : 0) || byText(a.name, b.name); }).map(function (cal) {
+                return '<button type="button" class="cal-check is-other" role="checkbox" aria-checked="' + calShown(c, cal) + '" data-ws="cal-other" data-app="' + id + '" data-value="' + esc(cal.id) + '" title="' + esc(cal.name) + '"><i data-lucide="check"></i><span>' + esc(cal.name) + '</span></button>';
+            }).join('');
+        };
+        var tapOtherCal = function(b) {
+            var c = cals()[b.dataset.app];
+            if (!c) return;
+            c.off[b.dataset.value] = b.getAttribute('aria-checked') === 'true';
+            saveCals();
+            renderWorkspace();
+        };
+        var calsSideHTML = function() {
+            var apps = cals(), on = calApps().filter(function (x) { return apps[x.id]; });
+            if (!on.length) return '<div class="cal-clients"><button type="button" class="btn-link cal-add" data-ws="calendars"><i data-lucide="calendar-plus"></i>' + t('calConnectOne') + '</button></div>';
+            return on.map(function (x) {
+                return '<div class="cal-clients"><div class="cal-app-head"><span>' + x.name + '</span><button type="button" class="icon-btn' + (apps[x.id].ended ? ' is-due' : '') + '" data-ws="cal-renew" data-app="' + x.id + '" aria-label="' + t('calRenew') + ': ' + x.name + '" title="' + t('calRenew') + '"><i data-lucide="refresh-cw"></i></button>' +
+                    '<button type="button" class="icon-btn" data-ws="calendars" aria-label="' + t('calOther') + '" title="' + t('calOther') + '"><i data-lucide="settings-2"></i></button></div>' + otherCalsHTML(apps[x.id], x.id) + '</div>';
+            }).join('');
+        };
+        var openCalendars = function() {
+            var overlay = openModal('<h2 class="modal-title">' + t('calOther') + '</h2><div class="cal-apps"></div>', true), box = overlay.querySelector('.cal-apps'), cloud = false;
+            makeSheet(overlay);
+            var link = function (key, url) { return t(key).replace('<a>', '<a href="' + url + '" target="_blank" rel="noopener noreferrer">'); };
+            var draw = function () {
+                var apps = cals(), row = function (icon, name, small, buttons) { return '<div class="cal-app"><span class="cal-app-icon">' + icon + '</span><span class="cal-app-name"><strong>' + name + '</strong>' + (small ? '<small>' + small + '</small>' : '') + '</span>' + buttons + '</div>'; };
+                box.innerHTML = calApps().map(function (x) {
+                    var c = apps[x.id];
+                    if (!c) return row(x.icon, x.name, '', '<button type="button" class="btn btn-primary btn-sm" data-connect="' + x.id + '">' + t('calConnect') + '</button>');
+                    return row(x.icon, x.name, c.at ? t('calUpdated', { time: (isoDate(new Date(c.at)) === getToday() ? '' : dueLabel(isoDate(new Date(c.at))) + ' ') + new Date(c.at).toTimeString().slice(0, 5) }) : '',
+                        '<button type="button" class="icon-btn' + (c.ended ? ' is-due' : '') + '" data-renew="' + x.id + '" aria-label="' + t('calRenew') + ': ' + x.name + '" title="' + t('calRenew') + '"><i data-lucide="refresh-cw"></i></button><button type="button" class="btn btn-ghost btn-sm" data-drop="' + x.id + '">' + t('calDisconnect') + '</button>') +
+                        '<div class="cal-app-list">' + otherCalsHTML(c, x.id) + '</div>';
+                }).join('') + row('<i data-lucide="cloud"></i>', 'iCloud', '', '<button type="button" class="btn btn-ghost btn-sm" data-cloud aria-expanded="' + cloud + '">' + t('calConnect') + '</button>') +
+                    (cloud ? '<ol class="cal-steps"><li>' + link('calCloud1', 'https://www.icloud.com/calendar') + '</li><li>' + link('calCloud2', 'https://calendar.google.com/calendar/r/settings/addbyurl') + '</li><li>' + t('calCloud3') + '</li></ol><p class="cal-steps-note">' + t('calCloudNote') + '</p>' : '');
+                refreshIcons();
+                if (document.activeElement === document.body) overlay.querySelector('.modal-panel').focus({ preventScroll: true });
+            };
+            draw();
+            var again = function () { if (overlay.isConnected) draw(); else window.removeEventListener('woker-calendars', again); };
+            window.addEventListener('woker-calendars', again);
+            box.addEventListener('click', function (e) {
+                var b = e.target.closest('button');
+                if (!b) return;
+                if (b.dataset.connect) askCalendar(b.dataset.connect);
+                else if (b.dataset.renew) renewCalendar(b.dataset.renew);
+                else if (b.dataset.drop) { delete cals()[b.dataset.drop]; saveCals(); draw(); renderWorkspace(); }
+                else if (b.dataset.app) { tapOtherCal(b); draw(); }
+                else { cloud = !cloud; draw(); }
+            });
         };
 
         /* ---------- Calendar apps ---------- */
@@ -9353,9 +9746,10 @@
         };
         // Everything on a day, or only the one thing that was tapped
         var openDay = function(day, key) {
-            var items = wsDates().filter(function (k) { return k.due === day && (key ? calKey(k) === key : isPhone() || !state.ws.calOff[k.project.client]); });
+            var items = wsDates().concat(otherDates()).filter(function (k) { return k.due === day && (key ? calKey(k) === key : isPhone() || !state.ws.calOff[k.project.client]); });
             if (!items.length) return;
             var overlay = openModal('<h2 class="modal-title">' + esc(dueLabel(day)) + '</h2>' + items.map(function (k) {
+                if (k.isOther) return '<div class="cal-entry"><strong>' + esc([timeLabel(k), k.title].filter(Boolean).join(' ')) + '</strong><p>' + esc(k.cal) + '</p>' + (/^https:\/\//.test(k.url) ? '<div class="cal-links"><a href="' + esc(k.url) + '" target="_blank" rel="noopener noreferrer">' + t('calOpenIn', { name: calAppName(k.app) }) + '</a></div>' : '') + '</div>';
                 return '<div class="cal-entry"><strong>' + esc(k.isProject ? t('wsProjectDue') : [timeLabel(asWorked(k)), k.isLimit ? limitText(k) : k.title].filter(Boolean).join(' ')) + (k.isLimit ? partyTag(k) : '') + '</strong><p>' + esc(projectLabel(k.project)) + (whoOf(k).length ? ' · ' + esc(wsNames(whoOf(k))) : '') + (k.law ? '<br>' + esc(k.law) : '') + '</p>' +
                     '<div class="cal-links">' + (k.isProject || k.isLimit ? '' : '<button type="button" class="btn-link" data-edit="' + esc(calKey(k)) + '">' + t('wsEdit') + '</button>') + '<button type="button" class="btn-link" data-part="' + (k.isEvent || k.isLimit ? 'agenda' : 'task') + '" data-go="' + esc(k.project.id) + '">' + t('wsOpen') + '</button>' +
                     '<a href="' + esc(googleLink(k)) + '" target="_blank" rel="noopener noreferrer">Google Calendar</a><a href="' + esc(outlookLink(k)) + '" target="_blank" rel="noopener noreferrer">Outlook</a></div></div>';
@@ -9377,13 +9771,14 @@
         var openCalMenu = function() {
             var mine = state.ws.calMine;
             var overlay = openModal('<p class="sheet-title">' + t('wsView_calendar') + '</p><div class="sheet-actions"><button type="button" data-do="who"><i data-lucide="' + (mine ? 'users-round' : 'user-round') + '"></i>' + t('wsShow') + ': ' + t(mine ? 'wsAll' : 'wsMine') + '</button>' +
-                '<button type="button" data-do="ics"><i data-lucide="calendar-arrow-down"></i>' + t('wsIcs') + '</button></div>', true);
+                '<button type="button" data-do="other"><i data-lucide="calendar-plus"></i>' + t('calOther') + '</button><button type="button" data-do="ics"><i data-lucide="calendar-arrow-down"></i>' + t('wsIcs') + '</button></div>', true);
             makeSheet(overlay);
             overlay.querySelector('.sheet-actions').addEventListener('click', function (e) {
                 var b = e.target.closest('[data-do]');
                 if (!b) return;
                 closeModal(overlay);
                 if (b.dataset.do === 'ics') downloadIcs();
+                else if (b.dataset.do === 'other') openCalendars();
                 else { state.ws.calMine = !mine; renderWorkspace(); }
             });
         };
@@ -9396,15 +9791,8 @@
         var wsView = function(view) { state.ws.view = view; state.ws.query = ''; wsOpen(''); };
         // Finishing a task finishes its sub-tasks; opening a sub-task again opens its task
         var toggleTask = function(k) {
-            var done = isOpen(k), now = new Date().toISOString(), patch = {}, undo = {}, live = done ? [k].concat(k.subs).map(liveEntry).filter(Boolean) : [];
-            var set = function (x, on) {
-                var at = 'tasks.' + x.id + '.';
-                undo[at + 'status'] = x.status || 'todo';
-                undo[at + 'doneAt'] = x.doneAt || '';
-                patch[at + 'status'] = on ? 'done' : 'todo';
-                patch[at + 'doneAt'] = on ? now : '';
-                if (x.auto) { undo[at + 'auto'] = true; patch[at + 'auto'] = window.FirebaseServices.deleteField(); }
-            };
+            var done = isOpen(k), patch = {}, undo = {}, live = done ? [k].concat(k.subs).map(liveEntry).filter(Boolean) : [];
+            var set = function (x, on) { markTask(x, on, patch, undo); };
             set(k, done);
             if (done) k.subs.filter(isOpen).forEach(function (s) { set(s, true); });
             else if (k.up && !isOpen(k.up)) set(k.up, false);
@@ -9457,6 +9845,9 @@
                     (d.value ? [d.value] : wsActive().map(function (x) { return x.client; })).forEach(function (c) { ws.calOff[c] = !show; });
                     renderWorkspace();
                 }
+                else if (d.ws === 'calendars') openCalendars();
+                else if (d.ws === 'cal-other') tapOtherCal(b);
+                else if (d.ws === 'cal-renew') renewCalendar(d.app);
                 else if (d.ws === 'pick-day') { state.ws.day = d.day; renderWorkspace(); }
                 else if (d.ws === 'conflict') openConflict();
                 else if (d.ws === 'my-all') { state.myAll = !state.myAll; renderMyTasks(); }
@@ -9609,6 +10000,7 @@
             if (state.gate === 'consent') { renderConsent(); return; }
             if (state.gate === 'unlock') { renderUnlock(); return; }
             renderApp();
+            if (calAnswer) setTimeout(takeCalendar, 0);
         };
 
         applyThemeChrome();
