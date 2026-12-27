@@ -1367,6 +1367,7 @@
         .task-foot .who { flex: 1; }
         .task-when, .task-count { white-space: nowrap; font-variant-numeric: tabular-nums; }
         .task-count { color: var(--text-3); }
+        .task-when.is-live, .sub-row .task-count.is-live { color: var(--live); }
         .play { position: relative; flex: none; width: 28px; height: 28px; margin: 0 -4px 0 0; border-radius: 50%; background: var(--tint); color: var(--accent); }
         .play::after { content: ""; position: absolute; inset: -8px; }
         .play .lucide { width: 13px; height: 13px; stroke-width: 2.25; }
@@ -1702,6 +1703,8 @@
             .week-now { position: absolute; left: 0; right: 0; z-index: 2; border-top: 2px solid var(--live); pointer-events: none; }
             .week-now::before { content: ""; position: absolute; left: -4px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--live); }
             .week-day-col .cal-open { position: absolute; padding: 0 2px 2px 0; }
+            /* Room for one line only: the title, without the hour the block already stands at */
+            .week-day-col .is-low .cal-item > :is(small, .avatars) { display: none; }
             /* What does not fit wraps into a second column, which stays hidden, so no line is cut in half */
             .week-day-col .cal-item { display: flex; flex-flow: column wrap; align-content: flex-start; column-gap: 12px; height: 100%; padding: 5px 8px; overflow: hidden; font-size: 12px; line-height: 16px; box-shadow: 0 0 0 1px var(--card); }
             .week-day-col .cal-item > * { flex: none; width: 100%; }
@@ -1824,6 +1827,7 @@
             .stage-list:has(li:nth-child(7)) button { font-size: 12px; line-height: 16px; }
             .ws-side { display: flex; flex-direction: column; gap: var(--sp-5); padding: var(--sp-4); }
             @media (max-width: 359px) {
+                .task-foot .who + .task-count { display: none; }
                 .stage-list:has(li:nth-child(7)) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
                 .hours { grid-template-columns: 50px repeat(var(--lanes, 1), minmax(0, 1fr)); }
                 .hours .is-tight { font-size: 12px; }
@@ -7506,7 +7510,7 @@
 
         /* ---------- Work logged on a project ----------
            An entry of a project in the Workspace is kept there too: its Job title is the task, its Description the sub-task.
-           The entry holds ws = workspace/project/task; the task holds log = { entry: who, date, hours, run }.
+           The entry holds ws = workspace/project/task; the task holds log = { entry: who, date, from, to, hours, run }.
            A task made this way (auto) follows its entries until someone changes it by hand. */
         var plain = function(v) { return String(v || '').trim().replace(/\s+/g, ' ').toLowerCase(); };
         var linkedProject = function(client, name) {
@@ -7519,14 +7523,40 @@
         var taskRef = function(k) { return state.ws.id + '/' + k.project.id + '/' + k.id; };
         var logOf = function(e) {
             var run = !e.endTime && !e.noTime;
-            return { who: wsMe(), date: e.date, hours: run || e.noTime ? 0 : bill(e.hours), run: run, at: new Date().toISOString() };
+            return { who: wsMe(), date: e.date, from: e.noTime ? '' : e.startTime || '', to: e.noTime ? '' : e.endTime || '', hours: run || e.noTime ? 0 : bill(e.hours), run: run, at: new Date().toISOString() };
+        };
+        // The log of a task and its sub-tasks. Own entries are read directly, so a change shows at once.
+        var logsOf = function(k) {
+            var me = wsMe(), out = [];
+            [k].concat(k.subs || []).forEach(function (x) {
+                Object.keys(x.log || {}).forEach(function (id) {
+                    var own = x.log[id].who === me && state.entries.find(function (e) { return e.id === id; });
+                    if (!pendingDeletes[id]) out.push({ log: own ? logOf(own) : x.log[id], top: x === k });
+                });
+            });
+            return out;
         };
         var hoursOf = function(k) {
-            return [k].concat(k.subs || []).reduce(function (sum, x) {
-                return sum + Object.keys(x.log || {}).reduce(function (n, id) { return n + (parseFloat(x.log[id].hours) || 0); }, 0);
-            }, 0);
+            return logsOf(k).reduce(function (sum, x) { return sum + (parseFloat(x.log.hours) || 0); }, 0);
         };
         var liveEntry = function(k) { var ref = taskRef(k); return getRunningEntries().find(function (e) { return e.ws === ref; }) || null; };
+        // When it was worked on. On a task for several people only this person's own work counts: the others still go by the planned hour.
+        var workOf = function(k) {
+            var me = wsMe(), who = whoOf(k);
+            return logsOf(k).filter(function (x) { return x.log.from && (x.log.who === me || (who.length === 1 && who[0] === x.log.who)); }).map(function (x) {
+                return { date: x.log.date, from: x.log.from, to: x.log.to || '', run: x.log.run, top: x.top };
+            }).sort(function (a, b) { return byText(a.date, b.date) || byText(a.from, b.from); });
+        };
+        // The task with the hours it was really worked: live while a clock runs, and the recorded hours in place of the planned ones on its day
+        var asWorked = function(k) {
+            var work = workOf(k), day = k.from ? work.filter(function (x) { return x.date === k.due; }) : [], out = Object.assign({}, k, { live: work.filter(function (x) { return x.run; }).pop() || null });
+            if (!day.length) return out;
+            // An end before its start runs past midnight
+            var last = day.slice().sort(function (a, b) { return byText((a.to < a.from ? '1' : '0') + a.to, (b.to < b.from ? '1' : '0') + b.to); }).pop();
+            out.from = day[0].from;
+            out.to = day.some(function (x) { return x.run; }) ? getCurrentTime() : last.to;
+            return out;
+        };
         // logs: [task, entry, log or null]; made: new tasks by id. Statuses follow in the same write.
         var saveLogs = function(p, logs, made) {
             var tasks = JSON.parse(JSON.stringify(p.tasks || {})), patch = {}, seen = {}, gone = {}, now = new Date().toISOString(), drop = window.FirebaseServices.deleteField;
@@ -7601,7 +7631,7 @@
                     var tasks = p.tasks || {}, want = mine[p.id] || {}, logs = [];
                     Object.keys(want).forEach(function (id) {
                         var k = tasks[want[id][0]], log = logOf(want[id][1]), was = k && (k.log || {})[id];
-                        if (k && (!was || was.date !== log.date || was.hours !== log.hours || was.run !== log.run)) logs.push([want[id][0], id, log]);
+                        if (k && (!was || was.date !== log.date || was.hours !== log.hours || was.run !== log.run || was.from !== log.from || was.to !== log.to)) logs.push([want[id][0], id, log]);
                     });
                     // A line whose entry is gone. A new one may only be waiting for its entry to arrive.
                     Object.keys(tasks).forEach(function (tid) {
@@ -7786,7 +7816,8 @@
             if (!emails || !emails.length) return '<span class="who is-none"><span>' + t('wsNobody') + '</span></span>';
             return '<span class="who">' + avatarsHTML(emails, 4) + (emails.length === 1 ? '<span>' + esc(wsName(emails[0])) + '</span>' : '') + '</span>';
         };
-        var timeLabel = function(k) { return k.from ? k.from + (k.to ? ' - ' + k.to : '') : ''; };
+        var timeLabel = function(k) { return k.live ? t('badgeRun', { time: (k.live.date === getToday() ? '' : dueLabel(k.live.date) + ' ') + k.live.from }) : k.from ? k.from + (k.to && k.to !== k.from ? ' - ' + k.to : '') : ''; };
+        var tickHTML = function(x) { return '<span class="js-elapsed" data-date="' + esc(x.date) + '" data-start="' + esc(x.from) + '">' + elapsedLabel(x.date, x.from) + '</span>'; };
         var checkHTML = function(k, ref) {
             var done = !isOpen(k);
             return '<button type="button" class="task-check is-' + esc(k.status || 'todo') + '" data-ws="toggle"' + ref + ' aria-pressed="' + done + '" aria-label="' + t('wsDone') + ': ' + esc(k.title) + '"><i data-lucide="' + (done ? 'circle-check' : k.status === 'doing' ? 'circle-dot' : 'circle') + '"></i></button>';
@@ -7802,9 +7833,9 @@
         var subsHTML = function(k, add) {
             var ws = state.ws, done = k.subs.filter(function (s) { return !isOpen(s); }), open = k.subs.filter(isOpen), all = ws.subsOpen[k.id] || done.length <= 3;
             var html = (all ? k.subs : open).map(function (s) {
-                var ref = taskAttr(s), who = s.who && s.who.length && s.who.join() !== (k.who || []).join() ? avatarsHTML(s.who, 3) : '';
+                var ref = taskAttr(s), live = asWorked(s).live, who = s.who && s.who.length && s.who.join() !== (k.who || []).join() ? avatarsHTML(s.who, 3) : '';
                 return '<div class="sub-row' + (isOpen(s) ? '' : ' is-done') + '">' + checkHTML(s, ref) + '<button type="button" class="sub-main" data-ws="task"' + ref + '>' + esc(s.title) + '</button>' +
-                    hoursHTML(s) + (s.due && isOpen(s) ? '<span class="task-when' + (isLate(s) ? ' ws-late' : '') + '">' + dueLabel(s.due) + '</span>' : '') + who + playHTML(s, ref) + '</div>';
+                    (live ? '<span class="task-count is-live">' + tickHTML(live) + '</span>' : hoursHTML(s)) + (s.due && isOpen(s) ? '<span class="task-when' + (isLate(s) ? ' ws-late' : '') + '">' + dueLabel(s.due) + '</span>' : '') + who + playHTML(s, ref) + '</div>';
             }).join('') + (all ? '' : '<button type="button" class="sub-new" data-ws="subs"' + taskAttr(k) + '>' + t('wsMoreDone', { count: done.length }) + '</button>');
             if (add) html += ws.addTo === k.id
                 ? '<input id="sub-new" class="goal-add" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" data-parent="' + esc(k.id) + '" placeholder="' + t('wsSub') + '" aria-label="' + t('wsSub') + '">'
@@ -7814,12 +7845,13 @@
         // A task: the same card at every width. opts: noDue, noProject, subs ('list' or 'edit'), tight (beside another one)
         var taskRowHTML = function(k, opts) {
             opts = opts || {};
-            var ref = taskAttr(k), subs = k.subs || [], when = [opts.noDue ? '' : dueLabel(k.due), timeLabel(k)].filter(Boolean).join(' ');
+            k = asWorked(k);
+            var ref = taskAttr(k), subs = k.subs || [], live = k.live, when = live ? opts.noDue || k.due === getToday() ? '' : dueLabel(k.due) : [opts.noDue ? '' : dueLabel(k.due), timeLabel(k)].filter(Boolean).join(' ');
             var sub = [k.status === 'doing' ? '<span class="task-state">' + t('wsDoing') + '</span>' : '', k.up ? '<span>' + esc(k.up.title) + '</span>' : '', opts.noProject ? '' : '<span>' + esc(projectLabel(k.project)) + '</span>'].join('');
             return '<div class="task-row ' + wsColor(k.project.client) + (isOpen(k) ? isLate(k) ? ' is-late' : '' : ' is-done') + (opts.tight ? ' is-tight' : '') + '">' + checkHTML(k, ref) +
                 '<button type="button" class="task-main" data-ws="task"' + ref + '><span class="task-title">' + esc(k.title) + '</span><span class="task-sub">' + sub + '</span></button>' +
-                '<div class="task-foot">' + whoHTML(whoOf(k)) + (subs.length && !opts.subs ? '<span class="task-count">' + subs.filter(function (s) { return !isOpen(s); }).length + '/' + subs.length + '</span>' : '') + (opts.tight ? '' : hoursHTML(k)) +
-                (when ? '<span class="task-when' + (isLate(k) ? ' ws-late' : '') + '">' + when + '</span>' : '') + playHTML(k, ref) + '</div>' +
+                '<div class="task-foot">' + whoHTML(whoOf(k)) + (subs.length && !opts.subs ? '<span class="task-count">' + subs.filter(function (s) { return !isOpen(s); }).length + '/' + subs.length + '</span>' : '') + (opts.tight || live ? '' : hoursHTML(k)) +
+                (when ? '<span class="task-when' + (isLate(k) ? ' ws-late' : '') + '">' + when + '</span>' : '') + (live ? '<span class="task-when is-live">' + timeLabel(k) + (live.top ? ' · ' + tickHTML(live) : '') + '</span>' : '') + playHTML(k, ref) + '</div>' +
                 (k.note && !opts.tight ? '<p class="note" data-ws="task"' + ref + '><span>' + esc(k.note) + '</span></p>' : '') + (opts.subs ? subsHTML(k, opts.subs === 'edit') : '') + '</div>';
         };
         var taskListHTML = function(tasks, opts) { return '<div class="task-list">' + tasks.map(function (k) { return taskRowHTML(k, opts); }).join('') + '</div>'; };
@@ -8041,7 +8073,7 @@
         var dayCardHTML = function(k, opts) { return k.isProject || k.isEvent || k.isLimit ? dateCardHTML(k, opts) : taskRowHTML(k, Object.assign({ noDue: true }, opts)); };
         var datesByDay = function() {
             var byDay = {};
-            wsDates().forEach(function (k) { (byDay[k.due] = byDay[k.due] || []).push(k); });
+            wsDates().map(asWorked).sort(byDue).forEach(function (k) { (byDay[k.due] = byDay[k.due] || []).push(k); });
             return byDay;
         };
         // The same in the month and week grids
@@ -8102,7 +8134,7 @@
                     return '<button type="button" class="day-pick' + (x.d === today ? ' is-today' : '') + '" data-ws="pick-day" data-day="' + x.d + '" aria-pressed="' + (x.d === day) + '" aria-label="' + esc(x.date.toLocaleDateString(wsLocale(), { weekday: 'long', day: 'numeric', month: 'long' })) + '">' + head(x) + (x.items.length ? '<i aria-hidden="true"></i>' : '') + '</button>';
                 }).join('') + '</div>' + (any.length ? '<div class="task-list">' + any.map(function (k) { return dayCardHTML(k); }).join('') + '</div>' : '') + (timed.length ? dayHoursHTML(timed, day === today) : '') + (items.length ? '' : wsEmptyHTML(t('wsNoDates')));
             }
-            var open = function (k, d, style, short) { return '<button type="button" class="cal-open" data-ws="day" data-day="' + d + '"' + (style ? ' style="' + style + '"' : '') + '>' + calItemHTML(k, short) + '</button>'; };
+            var open = function (k, d, style, short, cls) { return '<button type="button" class="cal-open' + (cls || '') + '" data-ws="day" data-day="' + d + '"' + (style ? ' style="' + style + '"' : '') + '>' + calItemHTML(k, short) + '</button>'; };
             var hours = week.reduce(function (all, x) { return all.concat(x.items.filter(function (k) { return k.from; })); }, []);
             if (!hours.length) return '<div class="cal-week">' + week.map(function (x) {
                 return '<div class="cal-col' + (x.d === today ? ' is-today' : '') + (x.off ? ' is-off' : '') + '"><div class="cal-wd">' + head(x) + '</div>' + x.items.map(function (k) { return open(k, x.d); }).join('') + '</div>';
@@ -8118,7 +8150,7 @@
                 '<div class="week-hours-col" style="height:' + (to - from) * 60 + 'px">' + marks + '</div>' + week.map(function (x) {
                     return '<div class="week-day-col' + (x.off ? ' is-off' : '') + '">' + x.timed.map(function (y) {
                         var tall = Math.min(y.b, to * 60) - y.a;
-                        return open(y.k, x.d, '--fit:' + Math.max(1, Math.floor((tall - 12) / 16) - 1) + ';top:' + (y.a - from * 60) + 'px;height:' + tall + 'px;left:' + (y.lane / y.lanes * 100) + '%;width:' + (100 / y.lanes) + '%', y.lanes > 1);
+                        return open(y.k, x.d, '--fit:' + Math.max(1, Math.floor((tall - 12) / 16) - 1) + ';top:' + (y.a - from * 60) + 'px;height:' + tall + 'px;left:' + (y.lane / y.lanes * 100) + '%;width:' + (100 / y.lanes) + '%', y.lanes > 1, tall < 45 ? ' is-low' : '');
                     }).join('') + (x.d === today && at >= 0 && at <= (to - from) * 60 ? '<i class="week-now" style="top:' + at + 'px"></i>' : '') + '</div>';
                 }).join('') + '</div>';
         };
@@ -8997,7 +9029,7 @@
         var openDay = function(day) {
             var items = wsDates().filter(function (k) { return k.due === day; });
             var overlay = openModal('<h2 class="modal-title">' + esc(dueLabel(day)) + '</h2>' + items.map(function (k) {
-                return '<div class="cal-entry"><strong>' + esc(k.isProject ? t('wsProjectDue') : [timeLabel(k), k.isLimit ? limitText(k) : k.title].filter(Boolean).join(' ')) + (k.isLimit ? partyTag(k) : '') + '</strong><p>' + esc(projectLabel(k.project)) + (whoOf(k).length ? ' · ' + esc(wsNames(whoOf(k))) : '') + (k.law ? '<br>' + esc(k.law) : '') + '</p>' +
+                return '<div class="cal-entry"><strong>' + esc(k.isProject ? t('wsProjectDue') : [timeLabel(asWorked(k)), k.isLimit ? limitText(k) : k.title].filter(Boolean).join(' ')) + (k.isLimit ? partyTag(k) : '') + '</strong><p>' + esc(projectLabel(k.project)) + (whoOf(k).length ? ' · ' + esc(wsNames(whoOf(k))) : '') + (k.law ? '<br>' + esc(k.law) : '') + '</p>' +
                     '<div class="cal-links"><button type="button" class="btn-link" data-part="' + (k.isEvent || k.isLimit ? 'agenda' : 'task') + '" data-go="' + esc(k.project.id) + '">' + t('wsOpen') + '</button>' +
                     '<a href="' + esc(googleLink(k)) + '" target="_blank" rel="noopener noreferrer">Google Calendar</a><a href="' + esc(outlookLink(k)) + '" target="_blank" rel="noopener noreferrer">Outlook</a></div></div>';
             }).join(''), true);
