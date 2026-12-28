@@ -2,6 +2,10 @@ rules_version = '2';
 
 // Woker security rules.
 // Each person can read and write only the entries under their own account.
+// A workspace is shared. Its admin, at first whoever made it, gives everyone their position.
+// 'leads' holds the admin and everyone from Middle Associate up: they see and manage every project.
+// Everyone else sees only the projects whose team lists them.
+// Each project also names a PIC and a Co-PIC, of any position, who manage that project.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -10,13 +14,146 @@ service cloud.firestore {
                          && request.auth.uid == userId;
     }
 
-    // TEMPORARY: lets a signed-in person copy entries from their old unique code
-    // ("Bring over entries from an old code"). Read only, no writes.
-    // Closes by itself on 6 January 2027. Delete this block after that date.
-    match /artifacts/{appId}/public/data/{collectionId}/{docId} {
-      allow read: if request.auth != null
-                  && request.auth.token.firebase.sign_in_provider != 'anonymous'
-                  && request.time < timestamp.date(2027, 1, 6);
+    // ---------- Shared workspaces ----------
+    // Membership goes by email, so the address must be verified (Google accounts always are).
+    function verified() {
+      return request.auth != null
+             && request.auth.token.firebase.sign_in_provider != 'anonymous'
+             && request.auth.token.email_verified == true;
+    }
+    function me() {
+      return request.auth.token.email.lower();
+    }
+
+    // ---------- Names ----------
+    // One name, one account: the document is called after the name and holds its owner.
+    function nameKey(name) {
+      return name.lower().replace('[^a-z0-9]+', '-');
+    }
+    match /artifacts/{appId}/names/{key} {
+      function validName(d) {
+        return d.keys().hasOnly(['uid', 'name', 'at'])
+               && d.uid == request.auth.uid
+               && d.name is string && d.name.size() > 1 && d.name.size() <= 60
+               && nameKey(d.name) == key;
+      }
+      // One name can be looked up, the whole list cannot
+      allow get: if request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous';
+      allow create: if verified() && validName(request.resource.data);
+      allow update: if verified() && resource.data.uid == request.auth.uid && validName(request.resource.data);
+      allow delete: if verified() && resource.data.uid == request.auth.uid;
+    }
+
+    match /artifacts/{appId}/workspaces/{wsId} {
+      function validWorkspace(d) {
+        return d.keys().hasOnly(['name', 'admin', 'emails', 'leads', 'names', 'titles', 'createdAt'])
+               && d.name is string && d.name.size() > 0 && d.name.size() <= 80
+               && d.emails is list && d.emails.size() <= 200
+               && d.leads is list && d.admin in d.leads
+               && d.emails.hasAll(d.leads)
+               && d.names is map
+               && d.get('titles', {}) is map;
+      }
+      function changed() {
+        return request.resource.data.diff(resource.data).affectedKeys();
+      }
+      function titles() {
+        return request.resource.data.get('titles', {}).diff(resource.data.get('titles', {}));
+      }
+      // Leads add and remove people, but no other lead, and give no positions
+      function leadChange() {
+        return me() in resource.data.leads
+               && changed().hasOnly(['name', 'emails', 'names', 'titles'])
+               && titles().affectedKeys() == titles().removedKeys()
+               && !request.resource.data.emails.toSet().hasAny(titles().removedKeys());
+      }
+      // Each member chooses a position once, at the first sign-in. Seeing every project still takes the admin.
+      function firstTitle() {
+        return me() in resource.data.emails
+               && changed().hasOnly(['titles'])
+               && titles().affectedKeys() == [me()].toSet()
+               && titles().addedKeys() == [me()].toSet()
+               && request.resource.data.titles[me()] in ['support', 'intern', 'trainee', 'junior', 'middle', 'senior', 'counsel', 'partner'];
+      }
+      function leaving() {
+        return me() in resource.data.emails
+               && changed().hasOnly(['emails', 'leads', 'names', 'titles'])
+               && request.resource.data.emails == resource.data.emails.removeAll([me()])
+               && request.resource.data.leads == resource.data.leads.removeAll([me()])
+               && request.resource.data.names.diff(resource.data.names).affectedKeys().hasOnly([me()])
+               && titles().affectedKeys().hasOnly([me()]);
+      }
+
+      allow read: if verified() && me() in resource.data.emails;
+      allow create: if verified()
+                    && validWorkspace(request.resource.data)
+                    && request.resource.data.emails == [me()]
+                    && request.resource.data.leads == [me()]
+                    && request.resource.data.admin == me();
+      // Only the admin changes positions and hands over. There is always one, and always among the members.
+      allow update: if verified()
+                    && validWorkspace(request.resource.data)
+                    && (me() == resource.data.admin || leadChange() || firstTitle() || leaving());
+      allow delete: if verified() && me() == resource.data.admin;
+
+      function ws() {
+        return get(/databases/$(database)/documents/artifacts/$(appId)/workspaces/$(wsId)).data;
+      }
+
+      // Each member's own name and picture, kept by that member and seen by the workspace
+      match /people/{email} {
+        // Nobody appears under a name that belongs to another account
+        function freeName(name) {
+          let claim = /databases/$(database)/documents/artifacts/$(appId)/names/$(nameKey(name));
+          return !exists(claim) || get(claim).data.uid == request.auth.uid;
+        }
+        function validPerson(d) {
+          return d.keys().hasOnly(['name', 'photo'])
+                 && d.name is string && d.name.size() > 0 && d.name.size() <= 60 && freeName(d.name)
+                 && d.get('photo', '') is string && d.get('photo', '').size() <= 20000;
+        }
+        allow read: if verified() && me() in ws().emails;
+        allow create, update: if verified() && email == me() && me() in ws().emails && validPerson(request.resource.data);
+        allow delete: if verified() && (email == me() || me() in ws().leads);
+      }
+
+      match /projects/{projectId} {
+        function isLead() { return verified() && me() in ws().leads; }
+        function onTeam() { return verified() && me() in resource.data.team && me() in ws().emails; }
+        // Only leads see every name, so only they can record a conflict check, in their own name
+        function honestCheck() {
+          return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['conflict'])
+                 || (isLead() && request.resource.data.conflict.by == me());
+        }
+        function isPic() { return onTeam() && me() in resource.data.get('pics', []); }
+        function validProject(d) {
+          return d.client is string && d.client.size() > 0
+                 && d.name is string
+                 && d.team is list
+                 && d.get('pics', []) is list && d.get('pics', []).size() <= 2 && d.team.hasAll(d.get('pics', []))
+                 && d.get('cover', '') is string && d.get('cover', '').size() <= 200000
+                 && d.get('type', '') is string && d.get('type', '').size() <= 40
+                 && d.get('forum', '') in ['', 'pn', 'gs', 'bani']
+                 && d.get('side', '') in ['', 'p', 't']
+                 && d.get('opp', []) is list && d.get('opp', []).size() <= 40
+                 && d.get('court', '') is string && d.get('court', '').size() <= 200
+                 && d.get('tasks', {}) is map && d.get('hearings', {}) is map && d.get('docs', {}) is map
+                 && d.updatedBy == me();
+        }
+
+        allow read: if isLead() || onTeam();
+        allow create: if isLead() && validProject(request.resource.data)
+                      && request.resource.data.get('conflict', { 'by': me() }).by == me();
+        // The team updates progress, hearings, documents and the picture. Client, opposing party, name,
+        // type, forum, deadline, team, status, PIC and Co-PIC stay with the PIC, the Co-PIC and the leads.
+        allow update: if validProject(request.resource.data) && honestCheck()
+                      && (isLead()
+                          || isPic()
+                          || (onTeam()
+                              && request.resource.data.diff(resource.data).affectedKeys()
+                                   .hasOnly(['stage', 'goals', 'tasks', 'hearings', 'docs', 'cover', 'updatedAt', 'updatedBy'])));
+        allow delete: if isLead();
+      }
     }
   }
 }
