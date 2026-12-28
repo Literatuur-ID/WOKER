@@ -439,13 +439,20 @@
 
         .name-screen { flex-direction: column; justify-content: center; align-items: center; padding: var(--sp-6); }
         .name-screen .auth-body .brand { margin-bottom: var(--sp-10); }
+        .is-this { margin: 0 0 var(--sp-8); font-size: 20px; line-height: 28px; font-weight: 500; color: var(--accent); overflow-wrap: anywhere; }
+        .auth-title + .auth-form { margin-top: var(--sp-8); }
+        .title-picks { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+        .title-picks label { position: relative; display: flex; align-items: center; min-height: 48px; padding: 0 var(--sp-3); background: var(--card); border: 1px solid var(--line-strong); border-radius: var(--r-md); cursor: pointer; font-size: 15px; line-height: 20px; color: var(--text); }
+        .title-picks label:has(input:checked) { background: var(--brand); border-color: transparent; color: var(--on-brand); font-weight: 500; }
+        .title-picks label:has(input:focus-visible) { box-shadow: var(--focus); }
+        .title-picks input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 
         /* =====================================================
            APP SHELL
            Phones: one page with a floating bar. From 768px: a sidebar and a panel beside it.
            ===================================================== */
         .app { min-height: 100vh; min-height: 100dvh; background: var(--bg); }
-        .sidebar { display: none; }
+        .sidebar, .side-edge { display: none; }
         .app-header { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
         .app-header .brand, .segmented.page-seg, .head-search, .month-label > .lucide { display: none; }
         .page-title, .ws-top h1 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; color: var(--text); }
@@ -463,7 +470,7 @@
         .month-year { font-weight: 400; color: var(--text-2); }
 
         @media (min-width: 768px) {
-            .app { display: grid; grid-template-columns: 272px minmax(0, 1fr); height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+            .app { position: relative; display: grid; grid-template-columns: 272px minmax(0, 1fr); height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
             .app.side-min { grid-template-columns: 82px minmax(0, 1fr); }
             .app-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
             .app-header, .ws-top { flex: none; min-height: 68px; padding: var(--sp-4) var(--sp-6) var(--sp-4); }
@@ -480,6 +487,16 @@
             .side-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--sp-1) var(--sp-3) var(--sp-4); scrollbar-width: none; }
             .side-body::-webkit-scrollbar { display: none; }
             .side-foot { padding: var(--sp-2) var(--sp-3) var(--sp-3); border-top: 1px solid var(--line); }
+            /* Opens and closes the sidebar: on its edge beside the logo, in both states */
+            .side-edge {
+                position: absolute; z-index: 5; top: 30px; left: 258px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
+                background: var(--card); border: 1px solid var(--line-strong); border-radius: 50%; box-shadow: var(--shadow-sm); color: var(--text-2); cursor: pointer;
+                transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+            }
+            .side-edge::after { content: ""; position: absolute; inset: -8px; }
+            .side-edge .lucide { width: 16px; height: 16px; }
+            .side-min > .side-edge { left: 68px; }
+            .side-min > .side-edge .lucide { transform: rotate(180deg); }
             #account-btn { min-height: 44px; border-radius: 22px; padding: 0 var(--sp-3) 0 10px; }
             .side-create {
                 display: flex; align-items: center; gap: 9px; width: 100%; height: 44px; margin-bottom: var(--sp-4); padding: 0 var(--sp-3);
@@ -524,7 +541,7 @@
             .side-min .side-tree li .side-item.active::before { background: var(--accent); }
         }
         @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
-            .side-item:hover { background: var(--side-on); color: var(--text); }
+            .side-item:hover, .side-edge:hover { background: var(--side-on); color: var(--text); }
             .side-create:hover { background: var(--brand-hover); }
         }
         @media (min-width: 768px) and (pointer: coarse) { .side-item, .side-tree li .side-item { min-height: 44px; } .side-label { min-height: 44px; } .side-label .icon-btn, .side-label select { width: auto; min-width: 44px; height: 44px; } }
@@ -1126,6 +1143,7 @@
         .acc-row > label.is-long { flex: 1; min-width: 0; }
         .acc-row > span:not(.acc-key) { flex: 1; min-width: 0; }
         .acc-row > .acc-value { text-align: right; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .acc-value small { display: block; font-size: 13px; line-height: 18px; font-weight: 400; color: var(--text-3); }
         .acc-row > input, .acc-row > select { flex: 1; min-width: 0; height: 44px; padding: 0; background: none; border: none; outline: none; text-align: right; font-size: 14px; font-weight: 500; color: var(--text); }
         .acc-row > select { flex: 0 1 auto; max-width: 62%; padding-right: 20px; appearance: none; -webkit-appearance: none; text-overflow: ellipsis; cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2371717a' stroke-width='1.5'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E") no-repeat right 0 center; }
         .acc-row > input[type="number"] { flex: 0 0 72px; -moz-appearance: textfield; }
@@ -1561,6 +1579,8 @@
         .members-head .icon-btn { flex: none; margin: -10px 0; }
         .pic-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: var(--sp-2); margin-top: var(--sp-3); }
         .pic-tools .btn { padding: 0 var(--sp-2); }
+        [data-dot] { position: relative; }
+        [data-dot]::before { content: ""; position: absolute; z-index: 1; top: 3px; right: 3px; width: 8px; height: 8px; border-radius: 50%; background: var(--negative); }
         .member-title { font-size: 13px; color: var(--text-2); white-space: nowrap; }
         #wc-view .cover { height: 160px; border-radius: var(--r-md); }
         .member-list { margin: 0 0 var(--sp-5); border-top: 1px solid var(--line); }
@@ -1988,8 +2008,11 @@
             .hour-marks .hour:last-child { margin-bottom: 0; }
             .hour-marks .hour.is-now { background: var(--card); box-shadow: var(--shadow-sm); color: var(--text); }
             .hour-lanes { position: relative; flex: 1; min-width: 0; }
-            .hours.is-wide { margin: 0 calc(var(--sp-4) * -1); padding-left: var(--sp-4); overflow-x: auto; scrollbar-width: none; }
+            .hours.is-wide { margin: 0 calc(var(--sp-4) * -1); overflow-x: auto; scrollbar-width: none; }
+            .is-wide .hour-marks { box-sizing: content-box; padding-left: var(--sp-4); }
             .hours.is-wide::-webkit-scrollbar { display: none; }
+            .hours.is-wide { scroll-snap-type: x proximity; scroll-padding-left: 78px; }
+            .is-wide .hour-slot { scroll-snap-align: start; }
             .is-wide .hour-lanes { flex: none; width: calc((100vw - 78px) / 2.2 * var(--lanes)); margin-right: var(--sp-4); }
             .hour-slot { position: absolute; padding-right: 5px; }
             .hour-lanes .task-row { height: 100%; align-content: start; padding: 7px 8px 7px 12px; border-radius: 16px; overflow: hidden; }
@@ -2169,8 +2192,12 @@
                 signUpDesc: "Tentukan sendiri rangkaian yang terdiri dari 3 huruf dan 4 angka (contoh: ABC-1234). Ingat dan simpan kode unik ini dengan baik untuk masuk kembali di perangkat Anda yang lain.",
                 loginNote: "Anda dapat mengakses akun pada perangkat lain dengan memasukkan kode unik yang sama.",
                 nameTitle: "Siapa Anda?",
-                nameSub: "Masukkan nama lengkap atau inisial Anda. Nama ini muncul di timesheet yang diunduh.",
-                namePh: "Contoh: Bli Juan",
+                nameSub: "Masukkan nama lengkap Anda.",
+                nameTaken: "{name} sudah dipakai akun lain. Masukkan nama lengkap Anda atau hubungi admin.",
+                whoTitle: "Apakah ini Anda?",
+                whoYes: "Ya, ini saya",
+                whoNo: "Bukan",
+                titleAsk: "Apa jabatan Anda?",
                 nameBtn: "Simpan",
                 tabWork: "Pekerjaan",
                 tabReport: "Laporan",
@@ -2291,14 +2318,6 @@
                 importInclude: "Ikut diimpor",
                 importInvalid: "Entri yang ditandai merah belum lengkap (Klien, Tanggal, dan Pekerjaan/Detail wajib diisi). Perbaiki atau hapus centangnya.",
                 assocPh: "Cari",
-                migrateLink: "Pindahkan dari kode lama",
-                migrateTitle: "Pindahkan catatan dari kode lama",
-                migrateSub: "Masukkan kode unik yang dulu Anda pakai. Semua catatannya akan disalin ke akun ini. Ini cukup dilakukan sekali.",
-                migrateBtn: "Pindahkan",
-                migrateDone: "{count} catatan dipindahkan ke akun Anda",
-                migrateNothing: "Semua catatan dari kode ini sudah ada di akun Anda",
-                migrateNone: "Tidak ada catatan untuk kode ini. Periksa kembali kodenya.",
-                migrateDenied: "Database belum mengizinkan pemindahan. Admin perlu memperbarui aturan Firestore.",
                 privacyLink: "Kebijakan privasi",
                 encTitle: "Enkripsi catatan",
                 encLink: "Enkripsi catatan",
@@ -2500,6 +2519,10 @@
                 calCloudNote: "Siapa pun yang punya tautan itu dapat melihat kalendernya.",
                 wsMembers: "Anggota",
                 wsTitle: "Jabatan",
+                wsTitleLater: "Ditanyakan saat masuk",
+                wsApprove: "Setujui",
+                wsWaiting: "Menunggu admin",
+                wsNewAdmin: "Admin baru",
                 wsPic: "PIC",
                 wsCoPic: "Co-PIC",
                 wsRename: "Ubah nama kantor",
@@ -2526,7 +2549,7 @@
                 wsVerified: "Sudah saya verifikasi",
                 wsNotVerified: "Email belum terverifikasi",
                 wsOff: "Workspace belum dapat dibuka",
-                wsLastLead: "Hanya Anda yang dapat mengelola sebuah workspace. Beri anggota lain jabatan Middle Associate ke atas atau hapus workspace itu dulu.",
+                wsLastLead: "Anda admin sebuah workspace. Keluar dulu dari workspace itu dan pilih admin baru, atau hapus workspace itu.",
                 accFace: "Gambar acak",
                 accNoPhoto: "Hapus gambar",
                 wsSub: "Sub-task",
@@ -2596,8 +2619,12 @@
                 signUpDesc: "Determine your own sequence consisting of 3 letters and 4 numbers (e.g., ABC-1234). Remember and save this unique code securely to log in again on your other devices.",
                 loginNote: "You can access your account on other devices by entering the same unique code.",
                 nameTitle: "Who are you?",
-                nameSub: "Enter your full name or initials. It appears on the timesheets you download.",
-                namePh: "e.g. John Doe",
+                nameSub: "Enter your full name.",
+                nameTaken: "{name} is already used by another account. Enter your full name or contact the admin.",
+                whoTitle: "Is this you?",
+                whoYes: "Yes, that is me",
+                whoNo: "No",
+                titleAsk: "What is your position?",
                 nameBtn: "Save",
                 tabWork: "Work",
                 tabReport: "Report",
@@ -2718,14 +2745,6 @@
                 importInclude: "Include in import",
                 importInvalid: "Entries marked red are incomplete (Client, Date, and Job/Task are required). Fix or untick them.",
                 assocPh: "Search",
-                migrateLink: "Move from an old code",
-                migrateTitle: "Bring over entries from an old code",
-                migrateSub: "Enter the unique code you used before. All its entries will be copied to this account. You only need to do this once.",
-                migrateBtn: "Bring over",
-                migrateDone: "{count} entries moved to your account",
-                migrateNothing: "Every entry from this code is already in your account",
-                migrateNone: "No entries found for this code. Check the code and try again.",
-                migrateDenied: "The database doesn't allow this move yet. The admin needs to update the Firestore rules.",
                 privacyLink: "Privacy policy",
                 encTitle: "Entry encryption",
                 encLink: "Entry encryption",
@@ -2927,6 +2946,10 @@
                 calCloudNote: "Anyone with that link can see the calendar.",
                 wsMembers: "Members",
                 wsTitle: "Position",
+                wsTitleLater: "Asked at sign-in",
+                wsApprove: "Approve",
+                wsWaiting: "Waiting for the admin",
+                wsNewAdmin: "New admin",
                 wsPic: "PIC",
                 wsCoPic: "Co-PIC",
                 wsRename: "Rename firm",
@@ -2953,7 +2976,7 @@
                 wsVerified: "I have verified it",
                 wsNotVerified: "Email not verified yet",
                 wsOff: "Workspaces cannot be opened yet",
-                wsLastLead: "You are the only one who can manage a workspace. Give another member the position of Middle Associate or above, or delete that workspace first.",
+                wsLastLead: "You are the admin of a workspace. Leave that workspace first and choose a new admin, or delete it.",
                 accFace: "Random picture",
                 accNoPhoto: "Remove picture",
                 wsSub: "Sub-task",
@@ -3065,7 +3088,7 @@
            State
            ===================================================== */
         var newWs = function() {
-            return { list: [], id: '', projects: [], people: {}, view: 'projects', open: '', part: 'task', query: '', status: 'active', calMine: false, pickYear: null, fold: {}, subsOpen: {}, subsShown: {}, peopleOpen: {}, calOff: {}, mini: '' };
+            return { list: [], id: '', projects: [], people: {}, view: 'projects', open: '', part: 'task', query: '', status: 'active', calMine: false, pickYear: null, fold: {}, subsOpen: {}, subsShown: {}, peopleOpen: {}, calOff: {}, mini: '', told: {}, live: false };
         };
         var state = {
             ws: newWs(),
@@ -3139,9 +3162,11 @@
         };
 
         /* ---------- Settings: daily target and billing rounding ---------- */
-        var lsGet = function(k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
-        var lsSet = function(k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
-        var lsDel = function(k) { try { localStorage.removeItem(k); } catch (e) {} };
+        // Where the browser refuses to store something, it is kept until the page closes
+        var lsMem = {};
+        var lsGet = function(k) { if (k in lsMem) return lsMem[k]; try { return localStorage.getItem(k); } catch (e) { return null; } };
+        var lsSet = function(k, v) { delete lsMem[k]; try { localStorage.setItem(k, v); } catch (e) { lsMem[k] = String(v); } };
+        var lsDel = function(k) { delete lsMem[k]; try { localStorage.removeItem(k); } catch (e) {} };
         var settings = {
             target: parseFloat(lsGet('woker_target')) || 8,
             rounding: parseFloat(lsGet('woker_round')) || 0
@@ -3241,7 +3266,10 @@
                     if (!display[k]) display[k] = n;
                 });
             });
-            TEAM_SEED.concat(savedNames()).forEach(function (n) {
+            // A new colleague in the workspace is there for everyone at once
+            var office = [];
+            state.ws.list.forEach(function (w) { w.emails.forEach(function (e) { office.push(memberName(w, e)); }); });
+            TEAM_SEED.concat(office.filter(Boolean), savedNames()).forEach(function (n) {
                 var k = n.toLowerCase();
                 if (!display[k]) display[k] = n;
             });
@@ -3592,6 +3620,7 @@
             state.subscribedKey = null;
             state.accessKey = '';
             state.userName = '';
+            state.who = null;
             state.entries = [];
             state.hasLoadedOnce = false;
             state.activeTab = 'input'; tabScroll = {}; shownTab = null; state.barsOpen = false;
@@ -3634,8 +3663,7 @@
         };
 
         var ensureSubscription = function() {
-            if (!state.firebaseReady || !state.user || !state.isLoggedIn ||
-                !state.userName || !window.FirebaseServices) return;
+            if (!state.firebaseReady || !state.user || !state.isLoggedIn || !window.FirebaseServices) return;
 
             var key = state.user.uid;
             if (state.subscribedKey === key) return;
@@ -3654,8 +3682,13 @@
                 state.profile = (snap && snap.exists && snap.exists()) ? (snap.data() || {}) : {};
                 state.profileLoaded = true;
                 state.profileLive = state.profileLive || !(snap.metadata && snap.metadata.fromCache);
+                // The account's own name counts on every device, not the one Google or this browser remembers
+                var named = state.profile.nameKey !== undefined && state.profile.name && state.profile.name !== state.userName;
+                if (named) state.userName = state.profile.name;
                 syncPerson();
-                if (myPhoto() !== photo) refreshPeople();
+                syncTitle();
+                keepName();
+                if (named || myPhoto() !== photo) refreshPeople();
                 openLists();
                 mergeLegacyLists();
                 var known = !!(snap && snap.exists && snap.exists());
@@ -3862,6 +3895,7 @@
                         snap.docs.slice(i, i + 400).forEach(function (d) { batch.delete(d.ref); });
                         await batch.commit();
                     }
+                    if (state.profile.nameKey) await fs.deleteDoc(nameRef(state.profile.nameKey)).catch(function (err) { console.warn('Name not released:', err); });
                     await fs.deleteDoc(profileRef());
                     try { localStorage.removeItem('woker_name_' + user.uid); localStorage.removeItem('woker_lists_moved_' + user.uid); localStorage.removeItem(calsKey(user.uid)); } catch (e) {}
                 } catch (err) {
@@ -4312,7 +4346,7 @@
                 '      <form id="email-form" class="auth-form" novalidate>' +
                      (creating ?
                 '        <div class="field"><label class="label" for="auth-name">' + t('fullName') + '</label>' +
-                '          <input id="auth-name" type="text" autocomplete="name" placeholder="' + t('namePh') + '"></div>' : '') +
+                '          <input id="auth-name" type="text" autocomplete="name"></div>' : '') +
                 '        <div class="field"><label class="label" for="auth-email">' + t('emailLabel') + '</label>' +
                 '          <input id="auth-email" type="email" autocomplete="email" inputmode="email" placeholder="' + t('emailPh') + '"></div>' +
                 '        <div class="field"><div class="label-row"><label class="label" for="auth-pass">' + t('passLabel') + '</label>' +
@@ -4375,37 +4409,180 @@
             refreshIcons();
         };
 
+        /* ---------- First sign-in: the name and the position ----------
+           A name belongs to one account: the claim is a document named after it. Whoever the office already knows picks
+           their full name from the list, so nobody is there twice and nobody signs in under another's name. */
+        var nameKey = function(name) { return String(name || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'); };
+        var nameRef = function(key) { var fs = window.FirebaseServices; return fs.doc(fs.db, 'artifacts', fs.appId, 'names', key); };
+        // Degrees after a comma do not count
+        var nameWords = function(name) { return String(name).toLowerCase().replace(/,.*/, '').split(/[\s.,'-]+/).filter(Boolean); };
+        // Two spellings of one word: a letter more, less or different
+        var nearWord = function(a, b) {
+            if (Math.min(a.length, b.length) < 4 || Math.abs(a.length - b.length) > 1) return false;
+            var i = 0;
+            while (a[i] === b[i]) i++;
+            return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1);
+        };
+        // The shorter name lies within the longer one, in any order, also shortened or as initials
+        var likeName = function(a, b) {
+            var x = nameWords(a), y = nameWords(b);
+            if (x.length > y.length) { var z = x; x = y; y = z; }
+            if (x.length === 1 && y.length > 1 && x[0].length > 1 && x[0] === y.map(function (w) { return w[0]; }).join('')) return true;
+            var several = x.length > 1;
+            return x.length > 0 && x.every(function (w) {
+                var i = y.findIndex(function (v) { return v.indexOf(w) === 0 || (several && w.indexOf(v) === 0) || (w !== v && nearWord(w, v)); });
+                if (i >= 0) y.splice(i, 1);
+                return i >= 0;
+            });
+        };
+        var nameTakenBy = function(key) {
+            return window.FirebaseServices.getDoc(nameRef(key)).then(function (d) { return d.exists() && d.data().uid !== state.user.uid; }, function (err) {
+                if (err && err.code === 'permission-denied') return false; // names are not switched on
+                throw err;
+            });
+        };
+        // Makes the name this account's own. An account whose email is not verified yet does so at a later sign-in.
+        var takeName = async function(name) {
+            name = name.slice(0, 60).trim();
+            var fs = window.FirebaseServices, key = nameKey(name), old = state.profile.nameKey, mine = '';
+            if (/[a-z0-9]/.test(key)) {
+                try {
+                    if (await nameTakenBy(key)) throw { code: 'woker/taken', name: name };
+                    if (state.user.emailVerified) {
+                        await fs.setDoc(nameRef(key), { uid: state.user.uid, name: name, at: new Date().toISOString() });
+                        mine = key;
+                    }
+                } catch (err) {
+                    if (!err || err.code !== 'permission-denied') throw err;
+                    console.warn('Name not claimed:', err);
+                }
+            }
+            if (old && old !== mine) fs.deleteDoc(nameRef(old)).catch(function () {});
+            state.userName = name;
+            state.pendingName = '';
+            lsSet('woker_name_' + state.user.uid, name);
+            if (fs.updateProfile && fs.auth.currentUser) fs.updateProfile(fs.auth.currentUser, { displayName: name }).catch(function () {});
+            saveProfile({ name: name, nameKey: mine });
+            syncPerson();
+        };
+        // Once the email is verified, the name becomes this account's own. If someone has it by then, the question comes back.
+        var keepName = function() {
+            var key = nameKey(state.userName);
+            if (state.profile.nameKey !== '' || !state.profileLive || !state.user.emailVerified || !/[a-z0-9]/.test(key) || state.keeping) return;
+            state.keeping = true;
+            takeName(state.userName).catch(function (err) {
+                if (!err || err.code !== 'woker/taken') return;
+                var fs = window.FirebaseServices;
+                state.who = { not: {}, error: nameError(err) };
+                fs.setDoc(profileRef(), { nameKey: fs.deleteField() }, { merge: true });
+            }).then(function () { state.keeping = false; });
+        };
+        var nameError = function(err) { return err && err.code === 'woker/taken' ? t('nameTaken', { name: err.name }) : t('syncErr'); };
+        // The name an admin gave with the invitation
+        var givenName = function() {
+            var w = state.ws.list.find(function (x) { return x.names && x.names[wsMe()]; });
+            return w ? w.names[wsMe()] : '';
+        };
+        // One known person: that name. More, or a short form: the question. Nobody: a new name, once it was typed here.
+        var lookUpName = async function(name, typed) {
+            var given = givenName(), seen = {};
+            var known = (given ? [given] : []).concat(TEAM_SEED).filter(function (n) {
+                var k = nameKey(n), first = !seen[k];
+                seen[k] = true;
+                return first && !state.who.not[k] && likeName(name, n);
+            }).slice(0, 5);
+            var same = known.find(function (n) { return nameKey(n) === nameKey(name); });
+            if (same) return takeName(same);
+            var taken = await Promise.all(known.map(function (n) { return nameTakenBy(nameKey(n)); })), free = known.filter(function (n, i) { return !taken[i]; });
+            if (free.length) { state.who.ask = free; return; }
+            if (known.length) throw { code: 'woker/taken', name: known[0] };
+            if (typed) return takeName(name);
+        };
         var renderName = function() {
+            var who = state.who, first = !who;
+            if (first) who = state.who = { not: {}, ask: null, error: '', typed: state.userName };
+            var run = function (job) {
+                who.busy = true;
+                who.error = '';
+                renderName();
+                job.catch(function (err) { if (!err || err.code !== 'woker/taken') console.error('Name error:', err); who.ask = null; who.error = nameError(err); }).then(function () {
+                    if (state.who !== who) return;
+                    who.busy = false;
+                    if (gateFor() === 'name') renderName(); else { state.who = null; render(); }
+                });
+            };
+            if (first) {
+                var given = givenName();
+                if (given && nameKey(given) !== nameKey(state.userName)) { run(nameTakenBy(nameKey(given)).then(function (taken) { if (!taken) who.ask = [given]; })); return; }
+                // A name known from the sign-in is looked up at once
+                if (state.userName) { run(lookUpName(state.userName, state.pendingName === state.userName)); return; }
+            }
+            if (who.busy) { renderSplash(); return; }
+            var ask = who.ask;
             root.innerHTML =
                 '<div class="auth-split name-screen">' +
                 '  <div class="auth-body">' +
                      brandHTML() +
-                '    <h2 class="auth-title">' + t('nameTitle') + '</h2>' +
-                '    <p class="auth-sub">' + t('nameSub') + '</p>' +
-                '    <form id="name-form" class="auth-form">' +
-                '      <input id="name-input" class="code-input is-name" type="text" required aria-label="' + t('nameTitle') + '"' +
-                '             placeholder="' + t('namePh') + '" autocomplete="name">' +
+                (ask
+                    ? '<h2 class="auth-title">' + t('whoTitle') + '</h2>' + (ask.length === 1 ? '<p class="is-this">' + esc(ask[0]) + '</p>' : '') +
+                      '<div class="auth-form">' + ask.map(function (n) {
+                          return '<button type="button" class="btn ' + (ask.length === 1 ? 'btn-primary' : 'btn-ghost') + ' btn-block" data-who="' + esc(n) + '">' + (ask.length === 1 ? t('whoYes') : esc(n)) + '</button>';
+                      }).join('') + '<button type="button" class="btn ' + (ask.length === 1 ? 'btn-ghost' : 'btn-link') + ' btn-block" data-who="">' + t('whoNo') + '</button></div>'
+                    : '<h2 class="auth-title">' + t('nameTitle') + '</h2>' +
+                      '<p class="auth-sub">' + t('nameSub') + '</p>' +
+                      '<form id="name-form" class="auth-form">' +
+                      '  <input id="name-input" class="code-input is-name" type="text" required maxlength="60" aria-label="' + t('nameTitle') + '" autocomplete="name" value="' + esc(who.typed || '') + '">' +
+                      '  <p class="auth-error" role="alert"' + (who.error ? '' : ' hidden') + '>' + esc(who.error) + '</p>' +
+                      '  <button type="submit" class="btn btn-primary btn-block">' + t('nameBtn') + '</button>' +
+                      '</form>') +
+                '  </div>' +
+                '</div>';
+            refreshIcons();
+            if (ask) {
+                root.querySelector('.auth-form').addEventListener('click', function (e) {
+                    var b = e.target.closest('[data-who]');
+                    if (!b) return;
+                    if (b.dataset.who) { run(takeName(b.dataset.who)); return; }
+                    ask.forEach(function (n) { who.not[nameKey(n)] = true; });
+                    who.ask = null;
+                    renderName();
+                });
+                return;
+            }
+            $('#name-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                var name = $('#name-input').value.trim().replace(/\s+/g, ' ');
+                if (name.length < 2) { showInfoModal(t('errLength')); return; }
+                who.typed = name;
+                run(lookUpName(name, true));
+            });
+            $('#name-input').focus();
+        };
+        var myTitle = function() {
+            var w = wsCur(), me = wsMe();
+            return (w && w.titles && w.titles[me]) || state.profile.title || '';
+        };
+        var renderTitle = function() {
+            root.innerHTML =
+                '<div class="auth-split name-screen">' +
+                '  <div class="auth-body">' +
+                     brandHTML() +
+                '    <h2 class="auth-title">' + t('titleAsk') + '</h2>' +
+                '    <form id="title-form" class="auth-form">' +
+                '      <div class="title-picks" role="radiogroup" aria-label="' + t('wsTitle') + '">' + WS_TITLES.map(function (x) {
+                           return '<label><input type="radio" name="title" value="' + x[0] + '" required>' + x[1] + '</label>';
+                       }).join('') + '</div>' +
                 '      <button type="submit" class="btn btn-primary btn-block">' + t('nameBtn') + '</button>' +
                 '    </form>' +
                 '  </div>' +
                 '</div>';
-
-            $('#name-form').addEventListener('submit', function (e) {
-                e.preventDefault();
-                var name = $('#name-input').value.trim();
-                if (name.length < 2) { showInfoModal(t('errLength')); return; }
-                state.userName = name;
-                if (state.user) {
-                    lsSet('woker_name_' + state.user.uid, name);
-                    var fsn = window.FirebaseServices;
-                    if (fsn && fsn.updateProfile) fsn.updateProfile(state.user, { displayName: name }).catch(function () {});
-                }
-                render();
-                ensureSubscription();
-            });
-
             refreshIcons();
-            $('#name-input').focus();
+            $('#title-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                saveProfile({ title: root.querySelector('[name="title"]:checked').value });
+                syncTitle();
+                render();
+            });
         };
 
         /* =====================================================
@@ -4743,10 +4920,10 @@
                 '    <div class="side-head">' + brandHTML() + '</div>' +
                 '    <div class="side-body" id="side-body"></div>' +
                 '    <div class="side-foot">' +
-                '      <button type="button" class="side-item" id="side-toggle" aria-controls="side-body"><i data-lucide="panel-left"></i><span>' + t('sideHide') + '</span></button>' +
                 '      <button type="button" class="side-item" id="account-btn" aria-label="' + t('navAccount') + '" title="' + t('navAccount') + '"></button>' +
                 '    </div>' +
                 '  </aside>' +
+                '  <button type="button" class="side-edge" id="side-toggle" aria-controls="side-body"><i data-lucide="chevron-left"></i></button>' +
 
                 '  <div class="app-panel">' +
                 '  <header class="app-header">' +
@@ -5139,7 +5316,6 @@
                 var editBtn = e.target.closest('[data-action="edit"]');
                 var delBtn = e.target.closest('[data-action="delete"]');
                 var dupBtn = e.target.closest('[data-action="duplicate"]');
-                if (e.target.closest('[data-action="migrate"]')) { openMigrateModal(); return; }
                 if (e.target.closest('[data-action="import"]')) { $('#import-file').click(); return; }
                 var moreBtn = e.target.closest('[data-action="more"]');
                 if (moreBtn) {
@@ -5367,16 +5543,17 @@
             refreshPeople();
         };
         var saveName = function(input) {
-            var name = input.value.trim();
+            var name = input.value.trim().replace(/\s+/g, ' ');
             if (name === state.userName) return;
             if (name.length < 2) { input.value = state.userName; showInfoModal(t('errLength')); return; }
-            state.userName = name;
-            lsSet('woker_name_' + state.user.uid, name);
-            var fs = window.FirebaseServices;
-            if (fs.updateProfile && fs.auth && fs.auth.currentUser) fs.updateProfile(fs.auth.currentUser, { displayName: name }).catch(function () {});
-            syncPerson();
-            refreshPeople();
-            showToast(t('nameSaved'));
+            takeName(name).then(function () {
+                input.defaultValue = name;
+                refreshPeople();
+                showToast(t('nameSaved'));
+            }, function (err) {
+                input.value = state.userName;
+                showInfoModal(nameError(err));
+            });
         };
         // Everywhere the signed-in person's own picture or name is on screen
         var refreshPeople = function() {
@@ -5399,13 +5576,10 @@
                 }).join('') + '</div></div>';
             };
             var keys = function (list, label) { return '<li><span>' + label + '</span><span>' + list.map(function (k) { return '<kbd>' + k + '</kbd>'; }).join('') + '</span></li>'; };
-            var position = '';
-            if (w) {
-                position = row(t('wsTitle'), '').replace('</div>', wsIsLead()
-                    ? '<select id="acc-title" aria-label="' + t('wsTitle') + '">' + optionsHTML(LEAD_TITLES, wsTitle(w, me)) + '</select></div>'
-                    : '<span class="acc-value">' + WS_TITLES.find(function (x) { return x[0] === wsTitle(w, me); })[1] + '</span></div>') +
-                    '<button type="button" class="acc-row" data-acc="firm"><span class="acc-key">' + t('wsWorkspaceName') + '</span><span class="acc-value">' + esc(w.name) + '</span></button>';
-            }
+            var title = myTitle(), position = row(t('wsTitle'), '').replace('</div>', wsIsAdmin()
+                ? '<select id="acc-title" aria-label="' + t('wsTitle') + '">' + optionsHTML(WS_TITLES, title) + '</select></div>'
+                : '<span class="acc-value">' + titleName(title) + (w && isWaiting(w, me) ? '<small>' + t('wsWaiting') + '</small>' : '') + '</span></div>') +
+                (w ? '<button type="button" class="acc-row" data-acc="firm"><span class="acc-key">' + t('wsWorkspaceName') + '</span><span class="acc-value">' + esc(w.name) + '</span></button>' : '');
             return '<div class="acc"><div class="acc-side"><section class="acc-card"><div class="acc-photo">' + avatarOf(photo, state.userName) +
                 '<div class="pic-tools"><button type="button" class="btn btn-ghost" data-acc="photo"><i data-lucide="image-up"></i>' + t('wsPicFile') + '</button><button type="button" class="btn btn-ghost" data-acc="face"><i data-lucide="shuffle"></i>' + t('accFace') + '</button></div>' +
                 (photo ? '<button type="button" class="btn-link" data-acc="no-photo">' + t('accNoPhoto') + '</button>' : '') + '<input type="file" id="acc-file" accept="image/*" hidden></div>' +
@@ -5418,7 +5592,7 @@
                 seg(t('language'), 'data-lang', [['id', 'Bahasa Indonesia'], ['en', 'English']], state.lang) +
                 '<div class="acc-row"><label for="set-target">' + t('setTarget') + '</label><input id="set-target" type="number" inputmode="decimal" min="0.5" max="24" step="0.5" value="' + settings.target + '"></div>' +
                 '<div class="acc-row"><label for="set-round">' + t('setRounding') + '</label><select id="set-round">' + [[0, 'roundNone'], [0.1, 'round01'], [0.25, 'round025']].map(function (r) { return '<option value="' + r[0] + '"' + (settings.rounding === r[0] ? ' selected' : '') + '>' + t(r[1]) + '</option>'; }).join('') + '</select></div></section>' +
-                '<section><h2>' + t('setEntries') + '</h2><div class="acc-card">' + link('import', 'file-up', t('btnImport')) + link('rename', 'pencil-line', t('renameTitle')) + link('dedupe', 'copy-x', t('dedupeLink')) + link('migrate', 'folder-input', t('migrateLink')) + '</div></section>' +
+                '<section><h2>' + t('setEntries') + '</h2><div class="acc-card">' + link('import', 'file-up', t('btnImport')) + link('rename', 'pencil-line', t('renameTitle')) + link('dedupe', 'copy-x', t('dedupeLink')) + '</div></section>' +
                 '<section><h2>' + t('setPrivacy') + '</h2><div class="acc-card">' + link('encrypt', 'lock', t('encLink')) +
                 '<a class="acc-row" href="privacy.html' + (state.lang === 'id' ? '#id' : '') + '" target="_blank" rel="noopener"><i data-lucide="shield"></i><span>' + t('privacyLink') + '</span></a>' + link('delete', 'trash-2', t('deleteAccount'), ' is-danger') + '</div></section>' +
                 '<section class="acc-keys"><h2>' + t('shortcuts') + '</h2><div class="acc-card"><ul class="shortcut-list">' + keys(['N'], t('scNew')) + keys(['/'], t('scSearch')) + keys(['←', '→'], t('scMonth')) + keys([modKey, 'Enter'], t('scSave')) + keys(['?'], t('accountTitle')) + '</ul></div></section>' +
@@ -5452,7 +5626,7 @@
                     'switch': leaveAccount,
                     logout: handleLogout,
                     'import': function () { $('#import-file').click(); },
-                    rename: openRenameModal, dedupe: openDedupeModal, migrate: openMigrateModal, encrypt: openEncryption, 'delete': deleteAccount
+                    rename: openRenameModal, dedupe: openDedupeModal, encrypt: openEncryption, 'delete': deleteAccount
                 }[b.dataset.acc];
                 run();
             });
@@ -5653,8 +5827,7 @@
                     '<div class="empty-state">' +
                     '  <i data-lucide="inbox"></i>' +
                     '  <p class="empty-title">' + t('emptyData') + '</p>' +
-                       (state.entries.length === 0 ? '  <button type="button" class="btn btn-ghost btn-sm empty-action" data-action="import"><i data-lucide="file-up"></i>' + t('btnImport') + '</button>' +
-                          '  <button type="button" class="btn btn-ghost btn-sm empty-action" data-action="migrate"><i data-lucide="folder-input"></i>' + t('migrateLink') + '</button>' : '') +
+                       (state.entries.length === 0 ? '  <button type="button" class="btn btn-ghost btn-sm empty-action" data-action="import"><i data-lucide="file-up"></i>' + t('btnImport') + '</button>' : '') +
                     '</div>';
                 refreshIcons();
                 return;
@@ -6401,79 +6574,6 @@
             };
             ok.addEventListener('click', submit);
             overlay.querySelector('#rn-form').addEventListener('submit', function (e) { e.preventDefault(); submit(); });
-        };
-
-        /* ---------- One-time move of entries saved under an old unique code ---------- */
-        var openMigrateModal = function() {
-            var overlay = openModal(
-                '<h2 class="modal-title">' + t('migrateTitle') + '</h2>' +
-                '<p class="modal-sub">' + t('migrateSub') + '</p>' +
-                '<div class="modal-fields">' +
-                '  <input id="mig-code" class="code-input" type="text" maxlength="8" placeholder="ABC-1234" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="' + t('migrateTitle') + '">' +
-                '  <p id="mig-error" class="auth-error" role="alert" hidden></p>' +
-                '</div>' +
-                '<div class="modal-actions">' +
-                '  <button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button>' +
-                '  <button type="button" class="btn btn-primary" data-modal-ok disabled>' + t('migrateBtn') + '</button>' +
-                '</div>',
-                true
-            );
-            var input = overlay.querySelector('#mig-code');
-            var ok = overlay.querySelector('[data-modal-ok]');
-            var errEl = overlay.querySelector('#mig-error');
-            var valid = function (v) { return /^[A-Z]{3}-[0-9]{4}$/.test(v); };
-            input.addEventListener('input', function () {
-                var val = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-                input.value = val.length > 3 ? val.slice(0, 3) + '-' + val.slice(3, 7) : val;
-                ok.disabled = !valid(input.value);
-                errEl.hidden = true;
-            });
-            input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !ok.disabled) ok.click(); });
-            overlay.querySelector('[data-modal-cancel]').addEventListener('click', function () { closeModal(overlay); });
-            ok.addEventListener('click', async function () {
-                var code = input.value;
-                var fs = window.FirebaseServices;
-                ok.disabled = true;
-                overlay.dataset.busy = '1';
-                ok.innerHTML = '<span class="spinner"></span>' + t('migrateBtn');
-                try {
-                    var oldCol = fs.collection(fs.db, 'artifacts', fs.appId, 'public', 'data', safeCollectionKey(code));
-                    var snap = await fs.getDocs(oldCol);
-                    if (snap.empty) throw { code: 'woker/none' };
-                    var have = {};
-                    state.entries.forEach(function (e) {
-                        have[(e.date || '') + '|' + String(e.client || '').toUpperCase() + '|' + String(e.task || '').trim().toLowerCase()] = true;
-                    });
-                    var toCopy = [];
-                    snap.docs.forEach(function (d) {
-                        var e = d.data();
-                        var k = (e.date || '') + '|' + String(e.client || '').toUpperCase() + '|' + String(e.task || '').trim().toLowerCase();
-                        if (have[k]) return;
-                        have[k] = true;
-                        toCopy.push(Object.assign({}, e, { userId: state.user.uid, movedFromCode: code }));
-                    });
-                    toCopy = await Promise.all(toCopy.map(function (x) { return sealFields(x); }));
-                    for (var i = 0; i < toCopy.length; i += 400) {
-                        var batch = fs.writeBatch(fs.db);
-                        toCopy.slice(i, i + 400).forEach(function (e) { batch.set(fs.doc(entriesCol()), e); });
-                        await batch.commit();
-                    }
-                    await fs.setDoc(fs.doc(fs.db, 'artifacts', fs.appId, 'users', state.user.uid), {
-                        name: state.userName, email: state.user.email || '', lastMovedCode: code, movedAt: new Date().toISOString()
-                    }, { merge: true });
-                    delete overlay.dataset.busy;
-                    closeModal(overlay);
-                    showToast(toCopy.length ? t('migrateDone', { count: toCopy.length }) : t('migrateNothing'));
-                } catch (err) {
-                    console.error('Move error:', err);
-                    delete overlay.dataset.busy;
-                    errEl.textContent = err && err.code === 'woker/none' ? t('migrateNone')
-                        : (err && err.code === 'permission-denied' ? t('migrateDenied') : t('syncErr'));
-                    errEl.hidden = false;
-                    ok.disabled = false;
-                    ok.textContent = t('migrateBtn');
-                }
-            });
         };
 
         // Action sheet for an entry on phones: Duplicate, Edit, Delete
@@ -7455,14 +7555,22 @@
         var WS_VIEWS = ['projects', 'team', 'calendar'];
         // From Middle Associate up: every client and project, and the members. The positions before it: the projects they are on.
         var WS_TITLES = [['support', 'Support'], ['intern', 'Intern'], ['trainee', 'Trainee Associate'], ['junior', 'Junior Associate'], ['middle', 'Middle Associate'], ['senior', 'Senior Associate'], ['counsel', 'Counsel'], ['partner', 'Partner']];
-        var LEAD_TITLES = WS_TITLES.slice(4);
-        var isLeadTitle = function(title) { return LEAD_TITLES.some(function (x) { return x[0] === title; }); };
+        var isLeadTitle = function(title) { return WS_TITLES.slice(4).some(function (x) { return x[0] === title; }); };
+        var titleName = function(title) { return (WS_TITLES.find(function (x) { return x[0] === title; }) || ['', ''])[1]; };
         var wsMe = function() { return ((state.user && state.user.email) || '').toLowerCase(); };
         var wsCur = function() { return state.ws.list.find(function (w) { return w.id === state.ws.id; }) || null; };
         var wsIsLead = function() { var w = wsCur(); return !!w && (w.leads || []).indexOf(wsMe()) >= 0; };
-        var wsTitle = function(w, email) { return (w.titles && w.titles[email]) || ((w.leads || []).indexOf(email) >= 0 ? 'partner' : 'junior'); };
+        // Whoever made the workspace is its admin: only the admin gives and changes positions
+        var wsIsAdmin = function() { var w = wsCur(); return !!w && w.admin === wsMe(); };
+        var wsTitle = function(w, email) { return (w.titles && w.titles[email]) || ''; };
+        // A position chosen at the first sign-in that sees every project works once the admin approves it
+        var isWaiting = function(w, email) { return isLeadTitle(wsTitle(w, email)) && (w.leads || []).indexOf(email) < 0; };
         // The PIC and Co-PIC of a project (first and second in p.pics) manage that project, whatever their position
         var wsCanEdit = function(p) { return wsIsLead() || (p.pics || []).indexOf(wsMe()) >= 0; };
+        var memberName = function(w, email) {
+            var x = w.id === state.ws.id && state.ws.people[email];
+            return (x && x.name) || (w.names && w.names[email]) || '';
+        };
         var wsName = function(email) {
             var w = wsCur(), x = state.ws.people[email];
             return (email === wsMe() && state.userName) || (x && x.name) || (w && w.names && w.names[email]) || String(email).split('@')[0];
@@ -7621,6 +7729,18 @@
             ws.people[me] = { name: name, photo: photo };
             window.FirebaseServices.setDoc(wsPersonRef(ws.id, me), ws.people[me]).catch(function (err) { console.warn('Picture not shared:', err); });
         };
+        // The position chosen at the first sign-in goes to a workspace that has none yet. One given there is remembered.
+        var syncTitle = function() {
+            var ws = state.ws, w = wsCur(), me = wsMe(), mine = state.profile.title, given = w && wsTitle(w, me);
+            if (!state.profileLive || !ws.live) return;
+            if (given && given !== mine) saveProfile({ title: given });
+            if (!mine) return;
+            ws.list.forEach(function (x) {
+                if (wsTitle(x, me) || ws.told[x.id]) return;
+                ws.told[x.id] = true;
+                window.FirebaseServices.updateDoc(wsRef(x.id), new window.FirebaseServices.FieldPath('titles', me), mine).catch(function (err) { console.warn('Position not shared:', err); });
+            });
+        };
         var wsStop = function() {
             if (state.ws.unsub) state.ws.unsub();
             if (state.ws.unsubPeople) state.ws.unsubPeople();
@@ -7632,7 +7752,8 @@
             if (!state.user || state.ws.key === state.user.uid) return;
             wsStop();
             state.ws.key = state.user.uid;
-            if (!state.user.emailVerified) { state.ws.loaded = true; renderWorkspace(); return; }
+            var ready = function () { if (gateFor() !== state.gate) render(); };
+            if (!state.user.emailVerified) { state.ws.loaded = true; renderWorkspace(); ready(); return; }
             state.ws.unsub = fs.onSnapshot(fs.query(wsCol(), fs.where('emails', 'array-contains', wsMe())), { includeMetadataChanges: true }, function (snap) {
                 var had = {};
                 state.ws.list.forEach(function (w) { had[w.id] = true; });
@@ -7642,7 +7763,10 @@
                 // An empty copy on the device says nothing yet about the account
                 if (state.ws.list.length || !snap.metadata.fromCache || navigator.onLine === false) state.ws.loaded = true;
                 state.ws.error = false;
+                state.ws.live = state.ws.live || !snap.metadata.fromCache;
                 wsPick(state.ws.id || lsGet('woker_ws_' + state.user.uid));
+                syncTitle();
+                ready();
             }, function (err) {
                 if (lsGet(WIPE_FLAG)) return;
                 console.error('Workspace read error:', err);
@@ -7654,6 +7778,7 @@
                 state.ws.loaded = true;
                 state.ws.error = true;
                 renderWorkspace();
+                ready();
             });
         };
         var wsPick = function(id) {
@@ -7715,15 +7840,17 @@
             await fs.getDocs(wsPeopleCol(id)).then(function (snap) { return Promise.all(snap.docs.map(function (d) { return fs.deleteDoc(d.ref); })); }, function () {});
             await fs.deleteDoc(wsRef(id));
         };
-        var wsLeave = function(w) {
+        var wsLeave = function(w, admin) {
             var fs = window.FirebaseServices, me = wsMe();
             var args = [wsRef(w.id), 'emails', fs.arrayRemove(me), new fs.FieldPath('names', me), fs.deleteField(), new fs.FieldPath('titles', me), fs.deleteField()];
-            if ((w.leads || []).indexOf(me) >= 0) args.push('leads', fs.arrayRemove(me));
+            var leads = w.leads.filter(function (e) { return e !== me; });
+            if (admin) args.push('admin', admin, 'leads', leads.indexOf(admin) < 0 ? leads.concat(admin) : leads);
+            else if (leads.length < w.leads.length) args.push('leads', fs.arrayRemove(me));
             // The name and picture go last: while access lasts, this device would put them back
             return fs.updateDoc.apply(null, args).then(function () { return fs.deleteDoc(wsPersonRef(w.id, me)).catch(function () {}); });
         };
-        var wsOnlyLead = function(w) { return (w.leads || []).length === 1 && w.leads[0] === wsMe() && w.emails.length > 1; };
-        // Before an account is deleted: leave every workspace. Returns false when one would be left without a lead.
+        var wsRunsForOthers = function(w) { return w.admin === wsMe() && w.emails.length > 1; };
+        // Before an account is deleted: leave every workspace. Returns false when one would be left without an admin.
         var wsLeaveAll = async function() {
             var fs = window.FirebaseServices, snap;
             if (!state.user.emailVerified) return true;
@@ -7734,7 +7861,7 @@
                 throw err;
             }
             var list = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
-            if (list.some(wsOnlyLead)) return false;
+            if (list.some(wsRunsForOthers)) return false;
             for (var i = 0; i < list.length; i++) {
                 if (list[i].emails.length === 1) await wsDeleteAll(list[i].id);
                 else await wsLeave(list[i]);
@@ -8514,7 +8641,7 @@
         var wsTeamHTML = function() {
             var ws = state.ws, w = wsCur(), open = openTasks(), runs = wsRuns(), none = open.filter(function (k) { return ![k].concat(k.subs.filter(isOpen)).some(function (x) { return whoOf(x).length; }); });
             var row = function (e, name, avatar, tasks, now, given) {
-                var on = !!ws.peopleOpen[e], late = tasks.filter(isLate).length, title = e && w.emails.indexOf(e) >= 0 ? WS_TITLES.find(function (x) { return x[0] === wsTitle(w, e); })[1] : '';
+                var on = !!ws.peopleOpen[e], late = tasks.filter(isLate).length, title = e && w.emails.indexOf(e) >= 0 ? titleName(wsTitle(w, e)) : '';
                 return '<section class="team-row' + (on ? ' is-open' : '') + '"><button type="button" class="team-head" data-ws="person" data-value="' + esc(e) + '" aria-expanded="' + on + '">' + avatar +
                     '<span class="team-name"><strong>' + esc(name) + '</strong><small>' + title + '</small></span>' + (now.length ? '<span class="live-dot">' + tickHTML(now[0]) + '</span>' : '') +
                     (late ? lateHTML({ late: late }) : '') + '<span class="team-count">' + t('wsOpenCount', { count: tasks.length }) + '</span><span class="fold-icon"><i data-lucide="chevron-down"></i></span></button>' +
@@ -8788,7 +8915,7 @@
         };
         // The page heading. Phones: the logo and name over the projects, then a round back button and a centred title.
         var wsTopHTML = function(project) {
-            var ws = state.ws, w = wsCur(), lead = wsIsLead(), tools = '', name;
+            var ws = state.ws, w = wsCur(), lead = wsIsLead(), tools = '', name, waits = wsWaits() ? ' data-dot' : '';
             var back = roundBtn('back', 'arrow-left', t('wsBack'));
             if (isPhone()) {
                 if (!project && ws.view === 'projects') {
@@ -8797,7 +8924,7 @@
                 }
                 name = project ? t('fProject') : t('wsView_' + ws.view);
                 if (project) tools = wsCanEdit(project) ? roundBtn('edit-project', 'ellipsis', t('wsEdit'), ' data-project="' + esc(project.id) + '"') : '';
-                else if (ws.view === 'team') tools = roundBtn('members', 'user-plus', t('wsMembers'));
+                else if (ws.view === 'team') tools = roundBtn('members', 'user-plus', t('wsMembers'), waits);
                 else if (ws.view === 'calendar') tools = roundBtn('cal-menu', 'ellipsis', t('wsMore'));
                 if (onCalendar()) back = roundBtn('cal-mode', wsWeekMode() ? 'calendar-days' : 'calendar-range', t(wsWeekMode() ? 'wsMonth' : 'wsWeek'), ' data-value="' + (wsWeekMode() ? 'month' : 'week') + '"');
                 return '<header class="ws-top">' + back + '<h1>' + esc(name) + '</h1><div class="ws-tools">' + tools + '</div></header>';
@@ -8808,7 +8935,7 @@
                     '<div class="ws-tools">' + (wsCanEdit(project) ? '<button type="button" class="btn btn-ghost btn-sm" data-ws="edit-project" data-project="' + esc(project.id) + '">' + t('wsEdit') + '</button>' : '') + task + '</div></header>';
             }
             if (ws.view === 'projects') tools = segHTML('list-as', t('wsShow'), [['list', t('wsList')], ['timeline', t('wsTimeline')]], onTimeline() ? 'timeline' : 'list') + searchHTML('') + '<select id="ws-status" class="select-sm" aria-label="' + t('wsStatus') + '">' + optionsHTML(statusOptions(), ws.status) + '</select>' + (lead ? addBtn('new-project', t('fProject')) : '');
-            else if (ws.view === 'team') tools = '<button type="button" class="btn btn-ghost btn-sm" data-ws="members"><i data-lucide="user-plus"></i>' + t('wsMembers') + '</button>' + task;
+            else if (ws.view === 'team') tools = '<button type="button" class="btn btn-ghost btn-sm" data-ws="members"' + waits + '><i data-lucide="user-plus"></i>' + t('wsMembers') + '</button>' + task;
             else {
                 // As in a calendar app: today, back and on, the month; how it is shown and whose; then a new task
                 var pick = function (id, icon, label, options, value) { return '<span class="tool-pick' + (id === 'cal-who' && value ? ' is-set' : '') + '"><i data-lucide="' + icon + '"></i><select id="' + id + '" aria-label="' + label + '">' + optionsHTML(options, value) + '</select></span>'; };
@@ -8880,7 +9007,7 @@
                         ? wsSwitchHTML()
                         : '<span title="' + esc(w.name) + '">' + esc(w.name) + '</span>') +
                     (lead ? '<button type="button" class="icon-btn" data-ws="rename" aria-label="' + t('wsRename') + '" title="' + t('wsRename') + '"><i data-lucide="pencil-line"></i></button>' : '') +
-                    '<button type="button" class="icon-btn" data-ws="members" aria-label="' + t('wsMembers') + '" title="' + t('wsMembers') + '"><i data-lucide="user-plus"></i></button></div>' +
+                    '<button type="button" class="icon-btn" data-ws="members"' + (wsWaits() ? ' data-dot' : '') + ' aria-label="' + t('wsMembers') + '" title="' + t('wsMembers') + '"><i data-lucide="user-plus"></i></button></div>' +
                     WS_VIEWS.map(function (v) {
                         return item('data-ws="view" data-view="' + v + '"', { projects: 'briefcase', team: 'users-round', calendar: 'calendar-days' }[v], t('wsView_' + v), onWs && !open && ws.view === v);
                     }).join('') + (lead ? item('data-ws="conflict"', 'scan-search', t('wsConflict'), false) : '') + '</nav>';
@@ -9361,13 +9488,14 @@
             });
         };
 
+        var wsWaits = function() { var w = wsCur(); return wsIsAdmin() && w.emails.some(function (e) { return isWaiting(w, e); }); };
         // Partners first, then by name
         var byPosition = function(w, emails) {
             var rank = function (e) { return WS_TITLES.findIndex(function (x) { return x[0] === wsTitle(w, e); }); };
             return emails.slice().sort(function (a, b) { return rank(b) - rank(a) || byText(wsName(a), wsName(b)); });
         };
         var openMembers = function() {
-            var fs = window.FirebaseServices, id = state.ws.id, lead = wsIsLead(), me = wsMe();
+            var fs = window.FirebaseServices, id = state.ws.id, lead = wsIsLead(), admin = wsIsAdmin(), me = wsMe();
             var w = wsCur();
             var overlay = openModal('<div class="members-head"><h2 class="modal-title">' + esc(w.name) + '</h2>' + (lead ? '<button type="button" class="icon-btn" data-rename aria-label="' + t('wsRename') + '" title="' + t('wsRename') + '"><i data-lucide="pencil-line"></i></button>' : '') + '</div><div class="ws-members"></div>', true);
             makeSheet(overlay);
@@ -9381,22 +9509,22 @@
                 w = state.ws.list.find(function (x) { return x.id === id; });
                 if (!w) { closeModal(overlay); return; }
                 box.innerHTML = '<div class="member-list">' + byPosition(w, w.emails).map(function (e) {
-                        // Nobody can take their own access away here, so a workspace always has someone to manage it
-                        var titles = e === me ? LEAD_TITLES : WS_TITLES;
-                        return '<div class="member-row"><div><strong>' + esc(wsName(e)) + '</strong><small>' + esc(e) + '</small></div>' +
-                            (lead
-                                ? '<select class="select-sm" data-title="' + esc(e) + '" aria-label="' + t('wsTitle') + ': ' + esc(wsName(e)) + '">' + optionsHTML(titles, wsTitle(w, e)) + '</select>' +
-                                  (e === me ? '<span class="icon-btn" aria-hidden="true"></span>' : '<button type="button" class="icon-btn" data-remove="' + esc(e) + '" aria-label="' + t('modalDeleteBtn') + ': ' + esc(wsName(e)) + '"><i data-lucide="x"></i></button>')
-                                : '<span class="member-title">' + WS_TITLES.find(function (x) { return x[0] === wsTitle(w, e); })[1] + '</span>') + '</div>';
+                        var title = wsTitle(w, e), canRemove = e !== me && (admin || (lead && w.leads.indexOf(e) < 0));
+                        return '<div class="member-row"><div><strong>' + esc(wsName(e)) + '</strong><small>' + (e === w.admin ? 'Admin · ' : '') + esc(e) + '</small>' +
+                            (admin && isWaiting(w, e) ? '<button type="button" class="btn-link small" data-approve="' + esc(e) + '">' + t('wsApprove') + '</button>' : '') + '</div>' +
+                            (admin
+                                ? '<select class="select-sm" data-title="' + esc(e) + '" aria-label="' + t('wsTitle') + ': ' + esc(wsName(e)) + '">' + optionsHTML((title ? [] : [['', '-']]).concat(WS_TITLES), title) + '</select>'
+                                : '<span class="member-title">' + titleName(title) + '</span>') +
+                            (canRemove ? '<button type="button" class="icon-btn" data-remove="' + esc(e) + '" aria-label="' + t('modalDeleteBtn') + ': ' + esc(wsName(e)) + '"><i data-lucide="x"></i></button>' : lead ? '<span class="icon-btn" aria-hidden="true"></span>' : '') + '</div>';
                     }).join('') + '</div>' +
                     (lead ? '<form class="modal-fields" id="ws-invite"><div class="field-row"><div class="field"><label class="label" for="wi-name">' + t('accountName') + '</label><input id="wi-name" type="text" maxlength="60" required autocomplete="off"></div>' +
                         '<div class="field"><label class="label" for="wi-email">' + t('emailLabel') + '</label><input id="wi-email" type="email" maxlength="200" required autocomplete="off" autocapitalize="off"></div></div>' +
-                        '<div class="field"><label class="label" for="wi-title">' + t('wsTitle') + '</label><select id="wi-title">' + optionsHTML(WS_TITLES, 'junior') + '</select></div>' +
+                        (admin ? '<div class="field"><label class="label" for="wi-title">' + t('wsTitle') + '</label><select id="wi-title">' + optionsHTML([['', t('wsTitleLater')]].concat(WS_TITLES), '') + '</select></div>' : '') +
                         '<button type="submit" class="btn btn-primary">' + t('wsInvite') + '</button></form>' : '') +
                     '<div class="settings-links">' +
                     '<button type="button" class="settings-link" data-new><i data-lucide="plus"></i><span>' + t('wsNew') + '</span></button>' +
-                    (wsOnlyLead(w) || w.emails.length === 1 ? '' : '<button type="button" class="settings-link" data-leave><i data-lucide="log-out"></i><span>' + t('wsLeave') + '</span></button>') +
-                    (lead ? '<button type="button" class="settings-link account-delete" data-drop><i data-lucide="trash-2"></i><span>' + t('wsDelete') + '</span></button>' : '') + '</div>';
+                    (w.emails.length === 1 ? '' : '<button type="button" class="settings-link" data-leave><i data-lucide="log-out"></i><span>' + t('wsLeave') + '</span></button>') +
+                    (admin ? '<button type="button" class="settings-link account-delete" data-drop><i data-lucide="trash-2"></i><span>' + t('wsDelete') + '</span></button>' : '') + '</div>';
                 refreshIcons();
                 // The button that was pressed is gone: keep the keyboard inside the dialog
                 if (document.activeElement === document.body) overlay.querySelector('.modal-panel').focus({ preventScroll: true });
@@ -9408,8 +9536,9 @@
                 var name = box.querySelector('#wi-name').value.trim(), email = box.querySelector('#wi-email').value.trim().toLowerCase();
                 if (!name || !email) return;
                 if (w.emails.indexOf(email) >= 0) { showInfoModal(t('wsAlready')); return; }
-                var title = box.querySelector('#wi-title').value;
-                var args = ['emails', fs.arrayUnion(email), new fs.FieldPath('names', email), name, new fs.FieldPath('titles', email), title];
+                var title = admin ? box.querySelector('#wi-title').value : '';
+                var args = ['emails', fs.arrayUnion(email), new fs.FieldPath('names', email), name];
+                if (title) args.push(new fs.FieldPath('titles', email), title);
                 if (isLeadTitle(title)) args.push('leads', fs.arrayUnion(email));
                 box.querySelector('[type="submit"]').disabled = true;
                 fs.updateDoc.apply(null, [wsRef(id)].concat(args)).then(function () {
@@ -9419,7 +9548,8 @@
             });
             box.addEventListener('change', function (e) {
                 var who = e.target.dataset.title, title = e.target.value;
-                if (who) change([new fs.FieldPath('titles', who), title, 'leads', isLeadTitle(title) ? fs.arrayUnion(who) : fs.arrayRemove(who)]);
+                // The admin manages the workspace in any position
+                if (who && title) change([new fs.FieldPath('titles', who), title, 'leads', isLeadTitle(title) || who === w.admin ? fs.arrayUnion(who) : fs.arrayRemove(who)]);
             });
             box.addEventListener('click', function (e) {
                 var rm = e.target.closest('[data-remove]');
@@ -9434,9 +9564,14 @@
                             });
                         });
                     });
+                } else if (e.target.closest('[data-approve]')) {
+                    change(['leads', fs.arrayUnion(e.target.closest('[data-approve]').dataset.approve)]);
                 } else if (e.target.closest('[data-new]')) {
                     closeModal(overlay);
                     openNewWorkspace();
+                } else if (e.target.closest('[data-leave]') && admin) {
+                    closeModal(overlay);
+                    handOver(w);
                 } else if (e.target.closest('[data-leave]')) {
                     showConfirm(t('wsLeaveTxt', { name: w.name }), t('wsLeave'), function () { closeModal(overlay); wsLeave(w).catch(fail); });
                 } else if (e.target.closest('[data-drop]')) {
@@ -9444,14 +9579,25 @@
                 }
             });
         };
+        // The admin leaves: someone else becomes the admin
+        var handOver = function(w) {
+            var others = byPosition(w, w.emails).filter(function (e) { return e !== wsMe(); });
+            var overlay = wsDialog(t('wsLeave'), fieldHTML('wh-who', t('wsNewAdmin'), '<select id="wh-who">' + optionsHTML(others.map(function (e) { return [e, wsName(e)]; }), others[0]) + '</select>'),
+                '<button type="button" class="btn btn-ghost" data-modal-cancel>' + t('modalCancel') + '</button><button type="submit" class="btn btn-danger">' + t('wsLeave') + '</button>');
+            overlay.querySelector('form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                closeModal(overlay);
+                wsLeave(w, overlay.querySelector('#wh-who').value).catch(function (err) { console.error('Workspace save error:', err); showInfoModal(t('syncErr')); });
+            });
+        };
         var createWorkspace = function(name) {
             var fs = window.FirebaseServices, me = wsMe(), names = {}, titles = {}, ref = fs.doc(wsCol());
             names[me] = state.userName;
-            titles[me] = 'partner';
+            titles[me] = myTitle();
             state.ws.id = ref.id;
             state.ws.open = '';
             state.ws.view = 'projects';
-            fs.setDoc(ref, { name: name, emails: [me], leads: [me], names: names, titles: titles, createdAt: new Date().toISOString() })
+            fs.setDoc(ref, { name: name, admin: me, emails: [me], leads: [me], names: names, titles: titles, createdAt: new Date().toISOString() })
                 .catch(function (err) { console.error('Workspace create error:', err); showInfoModal(t(err && err.code === 'permission-denied' ? 'wsOff' : 'syncErr')); });
         };
         var openNewWorkspace = function() {
@@ -10028,11 +10174,13 @@
            ===================================================== */
         // Which screen the signed-in person should see: waiting for the profile, the consent screen, or the app
         var gateFor = function() {
-            if (!state.authResolved || !state.isLoggedIn || !state.userName) return 'other';
+            if (!state.authResolved || !state.isLoggedIn) return 'other';
             if (!state.profileLoaded) return 'splash';
             if (!hasConsent()) return 'consent';
             if (encOn() && !state.keyChecked) return 'splash';
             if (encOn() && !state.encKey) return 'unlock';
+            if (state.profile.nameKey === undefined) return state.ws.loaded ? 'name' : 'splash';
+            if (!myTitle()) return state.ws.loaded ? 'title' : 'splash';
             return 'app';
         };
         var render = function() {
@@ -10040,10 +10188,11 @@
             state.gate = gateFor();
             if (!state.authResolved) { renderSplash(); return; }
             if (!state.isLoggedIn) { renderLogin(); return; }
-            if (!state.userName) { renderName(); return; }
             if (state.gate === 'splash') { renderSplash(); return; }
             if (state.gate === 'consent') { renderConsent(); return; }
             if (state.gate === 'unlock') { renderUnlock(); return; }
+            if (state.gate === 'name') { renderName(); return; }
+            if (state.gate === 'title') { renderTitle(); return; }
             renderApp();
             if (calAnswer) setTimeout(takeCalendar, 0);
         };
