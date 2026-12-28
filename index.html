@@ -452,7 +452,7 @@
            Phones: one page with a floating bar. From 768px: a sidebar and a panel beside it.
            ===================================================== */
         .app { min-height: 100vh; min-height: 100dvh; background: var(--bg); }
-        .sidebar, .side-edge { display: none; }
+        .sidebar { display: none; }
         .app-header { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
         .app-header .brand, .segmented.page-seg, .head-search, .month-label > .lucide { display: none; }
         .page-title, .ws-top h1 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 500; letter-spacing: -0.02em; color: var(--text); }
@@ -483,20 +483,14 @@
             /* A floating card, as the bar is on phones. Every icon has its centre 35px from the left edge of the card,
                so closing the sidebar takes the words away and nothing else moves. */
             .sidebar { display: flex; flex-direction: column; min-height: 0; margin: var(--sp-3) 0 var(--sp-3) var(--sp-3); background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
-            .side-head { display: flex; align-items: center; height: 64px; padding: var(--sp-1) var(--sp-3) 0 20px; }
+            .side-head { display: flex; align-items: center; gap: 1px; height: 64px; padding: var(--sp-1) var(--sp-3) 0 var(--sp-4); }
             .side-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--sp-1) var(--sp-3) var(--sp-4); scrollbar-width: none; }
             .side-body::-webkit-scrollbar { display: none; }
             .side-foot { padding: var(--sp-2) var(--sp-3) var(--sp-3); border-top: 1px solid var(--line); }
-            /* Opens and closes the sidebar: on its edge beside the logo, in both states */
-            .side-edge {
-                position: absolute; z-index: 5; top: 30px; left: 258px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
-                background: var(--card); border: 1px solid var(--line-strong); border-radius: 50%; box-shadow: var(--shadow-sm); color: var(--text-2); cursor: pointer;
-                transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
-            }
-            .side-edge::after { content: ""; position: absolute; inset: -8px; }
-            .side-edge .lucide { width: 16px; height: 16px; }
-            .side-min > .side-edge { left: 68px; }
-            .side-min > .side-edge .lucide { transform: rotate(180deg); }
+            /* Opens and closes the sidebar: a quiet icon in line with the others, at the same spot in both states */
+            .side-toggle { position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; background: none; border: none; border-radius: 50%; color: var(--text-3); cursor: pointer; transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease); }
+            .side-toggle::after { content: ""; position: absolute; inset: -4px; }
+            .side-toggle .lucide { width: 18px; height: 18px; }
             #account-btn { min-height: 44px; border-radius: 22px; padding: 0 var(--sp-3) 0 10px; }
             .side-create {
                 display: flex; align-items: center; gap: 9px; width: 100%; height: 44px; margin-bottom: var(--sp-4); padding: 0 var(--sp-3);
@@ -530,7 +524,7 @@
             .side-tree li .side-item { font-weight: 400; min-height: 34px; border-radius: 17px; padding-left: var(--sp-3); }
             .side-tree li .side-item.active { font-weight: 500; }
 
-            .side-min .brand-text, .side-min .side-label > *, .side-min .side-item > span:not(.avatar), .side-min .side-create span { display: none; }
+            .side-min .side-head .brand, .side-min .side-label > *, .side-min .side-item > span:not(.avatar), .side-min .side-create span { display: none; }
             /* Where a heading was there is a line, and a dot where a project was */
             .side-min .side-label { justify-content: center; padding: 0; }
             .side-min .side-label::before { content: ""; width: 20px; border-top: 1px solid var(--line-strong); }
@@ -541,7 +535,7 @@
             .side-min .side-tree li .side-item.active::before { background: var(--accent); }
         }
         @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
-            .side-item:hover, .side-edge:hover { background: var(--side-on); color: var(--text); }
+            .side-item:hover, .side-toggle:hover { background: var(--side-on); color: var(--text); }
             .side-create:hover { background: var(--brand-hover); }
         }
         @media (min-width: 768px) and (pointer: coarse) { .side-item, .side-tree li .side-item { min-height: 44px; } .side-label { min-height: 44px; } .side-label .icon-btn, .side-label select { width: auto; min-width: 44px; height: 44px; } }
@@ -613,6 +607,9 @@
         .entry-meta { display: flex; flex-wrap: wrap; column-gap: var(--sp-3); font-variant-numeric: tabular-nums; }
         .entry-meta .is-pending { color: var(--live); }
         .entry-more .entry-task { margin-top: var(--sp-3); padding: 10px var(--sp-3); background: var(--note); border-radius: 14px; box-shadow: var(--shadow-note); color: var(--text); white-space: pre-line; }
+        .entry-draft { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 24px; margin-top: var(--sp-2); color: var(--accent); text-decoration: none; }
+        @media (pointer: coarse) { .entry-draft { min-height: 44px; margin-bottom: calc(var(--sp-2) * -1); } .entry-task + .entry-draft { margin-top: var(--sp-1); } }
+        @media (hover: hover) and (pointer: fine) { .entry-draft:hover { text-decoration: underline; text-underline-offset: 3px; } }
         .entry-card.is-open .entry-more { display: block; }
         .entry-card.is-open :is(.entry-client, .entry-job) { white-space: normal; overflow-wrap: anywhere; }
         .cell-project { display: block; font-size: 12px; color: var(--text-3); }
@@ -1243,7 +1240,8 @@
         /* ---------- New entry: the description grows with the text, the team opens on request ---------- */
         .entry-form .field-task textarea { min-height: 66px; max-height: 320px; resize: none; }
         .add-team { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0; background: none; border: none; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--accent); }
-        .add-team[hidden] { display: none; }
+        .add-row { display: flex; flex-wrap: wrap; gap: 0 var(--sp-5); }
+        .add-row:not(:has(> :not([hidden]))) { display: none; }
         .add-team .lucide { width: 16px; height: 16px; }
         @media (pointer: coarse) { .add-team { min-height: 44px; font-size: 15px; margin: calc(var(--sp-2) * -1) 0; } }
 
@@ -1393,6 +1391,9 @@
         .task-live { font-size: var(--fs-item); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .is-done > .task-main .task-title, .is-done > .sub-main { color: var(--text-3); text-decoration: line-through; }
         .task-side { display: flex; align-items: center; gap: var(--sp-3); }
+        /* The working draft of a task: only there when it has one */
+        .draft-link { position: relative; flex: none; width: 28px; height: 28px; margin: 0 -6px; text-decoration: none; }
+        .draft-link::after { content: ""; position: absolute; inset: -8px -4px; }
         .task-count { color: var(--text-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
         .subs-fold { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 0; background: none; border: none; border-radius: var(--r-xs); cursor: pointer; font: inherit; font-variant-numeric: tabular-nums; color: var(--text-2); }
         .subs-fold::after { content: ""; position: absolute; inset: -12px -8px; }
@@ -1817,14 +1818,16 @@
             .tool-pick.is-set select { background-color: var(--tint); border-color: transparent; color: var(--accent); }
             .tool-pick select:focus-visible { box-shadow: var(--focus); }
 
-            @media (max-width: 900px) { .tool-pick .lucide { display: none; } .tool-pick select { padding-left: 14px; } }
-            /* The panel beside it already names the month */
-            @media (max-width: 1279px) { .cal-side + .is-cal h2 { display: none; } }
-            @media (max-width: 1119px) {
-                .cal-side + .is-cal .tool-pick .lucide { display: block; left: 10px; }
-                .cal-side + .is-cal .tool-pick select { width: 36px; padding: 0; color: transparent; background-image: none; }
-                .cal-side + .is-cal option { color: var(--text); }
+            /* The bar gives way as it gets narrower, by its own width: the sidebar and the panel can be open or closed */
+            .ws-top.is-cal { container: calbar / inline-size; position: relative; z-index: 3; }
+            @container calbar (max-width: 780px) {
+                /* The panel beside it already names the month */
+                .cal-side + .is-cal h2 { display: none; }
+                .is-cal .tool-pick select { width: 36px; padding: 0; color: transparent; background-image: none; }
+                .is-cal .tool-pick .lucide { left: 10px; }
+                .is-cal .tool-pick option { color: var(--text); }
             }
+            @container calbar (max-width: 590px) { .is-cal:not(.cal-side + *) .cal-nav .btn-link { display: none; } }
 
             .is-calendar.ws-body { --gone: color-mix(in srgb, var(--card) 35%, var(--bg)); container-type: inline-size; padding: 0; background: var(--card); border-left: 1px solid var(--line); display: flex; flex-direction: column; }
             .cal-grid.is-big { flex: 1 0 auto; grid-template-rows: auto repeat(var(--rows), minmax(104px, 1fr)); container-type: inline-size; }
@@ -2276,6 +2279,10 @@
                 byClientCount: "Entri per klien",
                 gapsTitle: "Hari belum lengkap",
                 addTeam: "Tambah tim",
+                addDraft: "Tambah working draft",
+                fDraft: "Link working draft",
+                draftOpen: "Buka working draft",
+                draftBad: "Link ini belum lengkap. Salin alamat dokumennya, misalnya dari Drive atau OneDrive.",
                 overlapMark: "Tumpang tindih",
                 overlapHint: "Ada waktu yang tercatat ganda pada hari ini. Jam tidak diubah.",
                 avgDay: "Rata-rata per hari",
@@ -2321,7 +2328,7 @@
                 privacyLink: "Kebijakan privasi",
                 encTitle: "Enkripsi catatan",
                 encLink: "Enkripsi catatan",
-                encOffSub: "Klien, proyek, pekerjaan, detail pekerjaan, dan tim dienkripsi di perangkat Anda sebelum disimpan, sehingga Google dan pengembang Woker tidak dapat membacanya. Tanggal dan jam tetap terbaca agar total jam dapat dihitung.",
+                encOffSub: "Klien, proyek, pekerjaan, detail pekerjaan, link working draft, dan tim dienkripsi di perangkat Anda sebelum disimpan, sehingga Google dan pengembang Woker tidak dapat membacanya. Tanggal dan jam tetap terbaca agar total jam dapat dihitung.",
                 encOnSub: "Aktif. Catatan Anda dienkripsi dengan kata kunci yang hanya Anda ketahui.",
                 encEnable: "Aktifkan enkripsi",
                 encChange: "Ganti kata kunci",
@@ -2703,6 +2710,10 @@
                 byClientCount: "Entries by client",
                 gapsTitle: "Incomplete days",
                 addTeam: "Add team",
+                addDraft: "Add working draft",
+                fDraft: "Working draft link",
+                draftOpen: "Open working draft",
+                draftBad: "This link is not complete. Copy the address of the document, for example from Drive or OneDrive.",
                 overlapMark: "Overlap",
                 overlapHint: "Some time on this day is recorded twice. Hours are not changed.",
                 avgDay: "Average per day",
@@ -2748,7 +2759,7 @@
                 privacyLink: "Privacy policy",
                 encTitle: "Entry encryption",
                 encLink: "Entry encryption",
-                encOffSub: "Client, project, job title, task details and team are encrypted on your device before they are saved, so Google and the Woker developer cannot read them. Dates and times stay readable so totals can be counted.",
+                encOffSub: "Client, project, job title, task details, working draft link and team are encrypted on your device before they are saved, so Google and the Woker developer cannot read them. Dates and times stay readable so totals can be counted.",
                 encOnSub: "On. Your entries are encrypted with a passphrase only you know.",
                 encEnable: "Turn on encryption",
                 encChange: "Change passphrase",
@@ -3921,10 +3932,10 @@
         };
 
         /* ---------- Optional entry encryption (one account at a time) ----------
-           A random data key (AES-GCM 256) encrypts client, project, job title, task and team on the device.
+           A random data key (AES-GCM 256) encrypts client, project, job title, task, draft link and team on the device.
            The data key is stored in the profile only in wrapped form: once under the passphrase and once
            under the recovery code. Each device keeps an unwrapped, non-extractable copy in IndexedDB until logout. */
-        var ENC_FIELDS = ['client', 'project', 'jobTitle', 'task', 'associates'];
+        var ENC_FIELDS = ['client', 'project', 'jobTitle', 'task', 'associates', 'draft'];
         var PASS_ITER = 310000, CODE_ITER = 100000;
         var decCache = {};
         var openSeq = 0;
@@ -4917,13 +4928,12 @@
             root.innerHTML =
                 '<div class="app">' +
                 '  <aside class="sidebar" id="sidebar">' +
-                '    <div class="side-head">' + brandHTML() + '</div>' +
+                '    <div class="side-head"><button type="button" class="side-toggle" id="side-toggle" aria-controls="side-body"><i data-lucide="panel-left"></i></button>' + brandHTML() + '</div>' +
                 '    <div class="side-body" id="side-body"></div>' +
                 '    <div class="side-foot">' +
                 '      <button type="button" class="side-item" id="account-btn" aria-label="' + t('navAccount') + '" title="' + t('navAccount') + '"></button>' +
                 '    </div>' +
                 '  </aside>' +
-                '  <button type="button" class="side-edge" id="side-toggle" aria-controls="side-body"><i data-lucide="chevron-left"></i></button>' +
 
                 '  <div class="app-panel">' +
                 '  <header class="app-header">' +
@@ -4986,11 +4996,11 @@
                 '                <input id="f-end" type="time">' +
                 '              </div>' +
                 '            </div>' +
-                '            <button type="button" class="add-team" id="add-team"><i data-lucide="user-plus"></i>' + t('addTeam') + '</button>' +
+                '            <div class="add-row"><button type="button" class="add-team" id="add-team"><i data-lucide="user-plus"></i>' + t('addTeam') + '</button>' + draftBtnHTML('f-draft', '') + '</div>' +
                 '            <div class="field" id="team-field" hidden>' +
                 '              <label class="label" for="f-assoc">' + t('fAssoc') + '</label>' +
                                pickerHTML('f-assoc') +
-                '            </div>' +
+                '            </div>' + draftBoxHTML('f-draft', '') +
                 '            <div class="field field-task">' +
                 '              <label class="label" for="f-task">' + t('fTask') + '</label>' +
                 '              <div class="recent" id="f-subs" role="group" aria-label="' + t('wsSub') + '" hidden></div>' +
@@ -5085,6 +5095,7 @@
             var task = $('#f-task');
             if (!task) return;
             if (pickers['f-assoc']) showTeam(!!pickers['f-assoc'].get());
+            showDraft('f-draft', !!$('#f-draft').value);
             fitTask();
             syncLink();
         };
@@ -5096,6 +5107,28 @@
             var task = $('#f-task');
             task.style.height = 'auto';
             if (task.scrollHeight) task.style.height = (task.scrollHeight + 2) + 'px';
+        };
+
+        /* A link to the working draft, for who wants one: a quiet button that makes room for the field */
+        var linkInputHTML = function(id, value) { return '<input id="' + id + '" type="text" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="2000" value="' + esc(value) + '">'; };
+        var draftBtnHTML = function(id, link) { return '<button type="button" class="add-team" data-draft="' + id + '"' + (link ? ' hidden' : '') + '><i data-lucide="file-text"></i>' + t('addDraft') + '</button>'; };
+        var draftBoxHTML = function(id, link) { return '<div class="field"' + (link ? '' : ' hidden') + '><label class="label" for="' + id + '">' + t('fDraft') + '</label>' + linkInputHTML(id, link) + '</div>'; };
+        var showDraft = function(id, on) {
+            document.querySelector('[data-draft="' + id + '"]').hidden = on;
+            document.getElementById(id).closest('.field').hidden = !on;
+        };
+        document.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-draft]');
+            if (!b) return;
+            showDraft(b.dataset.draft, true);
+            document.getElementById(b.dataset.draft).focus();
+        });
+        // The link that was typed, or null after saying that it is not one
+        var readDraftLink = function(id) {
+            var typed = document.getElementById(id).value.trim(), link = toLink(typed);
+            if (!typed || link) return link;
+            showInfoModal(t('draftBad'));
+            return null;
         };
 
         // An entry for a project of the Workspace is kept there too, unless the switch is off. With encryption on, that is a choice to make each time.
@@ -5124,11 +5157,11 @@
             if (!$('#entry-form')) return null;
             var d = {
                 client: $('#f-client').value, project: $('#f-project').value, job: $('#f-job').value,
-                assoc: pickers['f-assoc'] ? pickers['f-assoc'].get() : '', task: $('#f-task').value,
+                assoc: pickers['f-assoc'] ? pickers['f-assoc'].get() : '', task: $('#f-task').value, draft: $('#f-draft').value,
                 date: $('#f-date').value, start: $('#f-start').value, end: $('#f-end').value, track: $('#f-track').checked,
                 dateTouched: state.dateTouched, startTouched: state.startTouched
             };
-            return (d.client || d.project || d.job || d.assoc || d.task || d.end) ? d : null;
+            return (d.client || d.project || d.job || d.assoc || d.task || d.draft || d.end) ? d : null;
         };
         var saveDraft = async function() {
             clearTimeout(draftTimer);
@@ -5153,6 +5186,7 @@
             $('#f-project').value = d.project || '';
             $('#f-job').value = d.job || '';
             $('#f-task').value = d.task || '';
+            $('#f-draft').value = d.draft || '';
             pickers['f-assoc'].set(d.assoc);
             $('#f-track').checked = d.track !== false;
             $('#time-fields').hidden = d.track === false;
@@ -5206,8 +5240,10 @@
                 else if (e.target.closest('#side-new')) openEntrySheet($('#f-client'));
             });
             $('#side-toggle').addEventListener('click', function () {
+                var fits = calSideFits();
                 lsSet('woker_side', sideMin() ? 'full' : 'min');
                 syncSidebar();
+                if (fits !== calSideFits()) renderWorkspace();
             });
             $('#page-seg').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) setActiveTab(b.dataset.tab); });
             syncSidebar();
@@ -5700,7 +5736,7 @@
             var job = entry.jobTitle || entry.task, team = entry.associates && entry.associates !== '-' ? entry.associates : '';
             // A search can match what a closed row does not show
             var q = (state.query || '').toLowerCase(), hit = q && [entry.client, job].join(' ').toLowerCase().indexOf(q) < 0;
-            var open = entry.id in state.entryOpen ? state.entryOpen[entry.id] : !!hit;
+            var open = entry.id in state.entryOpen ? state.entryOpen[entry.id] : !!hit, draft = entryDraft(entry);
             var since = '', figure = '<span class="entry-figure">' + fmtH(entry.hours) + 'h</span>', time = esc(entry.startTime) + ' - ' + esc(entry.endTime);
             if (entry.noTime) {
                 figure = '<i data-lucide="timer-off"></i>';
@@ -5727,6 +5763,7 @@
                      (entry.project ? '<p class="entry-project">' + esc(entry.project) + '</p>' : '') +
                      (meta ? '<p class="entry-meta">' + meta + '</p>' : '') +
                      (entry.task && plain(entry.task) !== plain(job) ? '<p class="entry-task">' + esc(entry.task) + '</p>' : '') +
+                     (draft ? '<a class="entry-draft" href="' + esc(draft) + '" target="_blank" rel="noopener noreferrer"><i data-lucide="file-text"></i>' + t('draftOpen') + '</a>' : '') +
                 '    <button type="button" class="icon-btn row-more" data-action="more"' + id + ' aria-label="' + t('moreActions') + '"><i data-lucide="ellipsis"></i></button>' +
                 '  </div>' +
                 '  <div class="entry-actions">' +
@@ -6254,7 +6291,8 @@
             }
             var associates = pickers['f-assoc'] ? pickers['f-assoc'].get() : '';
             var jobTitle = $('#f-job').value.trim();
-            var task = $('#f-task').value.trim();
+            var task = $('#f-task').value.trim(), draft = readDraftLink('f-draft');
+            if (draft === null) return;
 
             var newEntry = {
                 client: client.toUpperCase(),
@@ -6271,6 +6309,7 @@
                 userId: state.user.uid,
                 createdAt: new Date().toISOString()
             };
+            if (draft) newEntry.draft = draft;
 
             setHiddenOf('client', newEntry.client, false);
             setHiddenOf('project', newEntry.project, false);
@@ -6288,6 +6327,7 @@
                 $('#f-project').value = '';
                 $('#f-job').value = '';
                 $('#f-task').value = '';
+                $('#f-draft').value = '';
                 if (pickers['f-assoc']) pickers['f-assoc'].set('');
                 fitForm();
                 $('#f-end').value = '';
@@ -6350,6 +6390,7 @@
             $('#f-project').value = entry.project || '';
             $('#f-job').value = entry.jobTitle || '';
             $('#f-task').value = entry.task || '';
+            $('#f-draft').value = entryDraft(entry);
             if (pickers['f-assoc']) pickers['f-assoc'].set(entry.associates);
             fitForm();
             $('#f-date').value = getToday();
@@ -6734,7 +6775,7 @@
         };
 
         var openEditModal = function(entry) {
-            var overlay = openModal(
+            var hadDraft = entryDraft(entry), overlay = openModal(
                 '<h2 class="modal-title">' + t('modalEdit') + '</h2>' +
                 '<div class="modal-fields">' +
                 '  <div class="field-row">' +
@@ -6763,7 +6804,7 @@
                 '  <div class="field">' +
                 '    <label class="label" for="me-task">' + t('fTask') + '</label>' +
                 '    <textarea id="me-task">' + esc(entry.task) + '</textarea>' +
-                '  </div>' +
+                '  </div>' + draftBtnHTML('me-draft', hadDraft) + draftBoxHTML('me-draft', hadDraft) +
                 '  <label class="track-toggle" id="me-link-row" hidden><input type="checkbox" id="me-link"' + (entry.ws || (!encOn() && !linkedProject(entry.client, entry.project)) ? ' checked' : '') + '><span>' + t('wsLink') + '</span></label>' +
                 '</div>' +
                 '<div class="modal-actions">' +
@@ -6801,6 +6842,9 @@
                     return;
                 }
 
+                var draft = readDraftLink('me-draft');
+                if (draft === null) return;
+
                 var fs = window.FirebaseServices;
                 try {
                     var docRef = entryRef(entry.id);
@@ -6818,11 +6862,14 @@
                         noTime: !track,
                         hours: calcHours(startTime, endTime)
                     };
+                    if (entry.draft || draft !== hadDraft) next.draft = draft;
                     var data = await sealFields(next), shared = overlay.querySelector('#me-link').checked ? linkedProject(client, project) : null;
                     var was = String(entry.ws || '').split('/'), stays = !!shared && was[0] === state.ws.id && was[1] === shared.id;
                     if (shared && !(stays && (shared.tasks || {})[was[2]] && jobTitle === entry.jobTitle && task === entry.task)) {
                         if (!stays) unlinkEntry(entry);
                         data.ws = linkEntry(shared, entry.id, next, stays ? was[2] : '');
+                    } else if (shared && draft !== hadDraft) {
+                        wsSave(shared, draftPatch(shared, was[2], draft, hadDraft));
                     } else if (!shared && entry.ws && was[0] === state.ws.id) {
                         unlinkEntry(entry);
                         data.ws = '';
@@ -8060,9 +8107,26 @@
             out.to = day.some(function (x) { return x.run; }) ? getCurrentTime() : last.to;
             return out;
         };
-        // logs: [task, entry, log or null]; made: new tasks by id. Statuses follow in the same write.
-        var saveLogs = function(p, logs, made) {
-            var tasks = JSON.parse(JSON.stringify(p.tasks || {})), patch = {}, seen = {}, gone = {}, now = new Date().toISOString(), drop = window.FirebaseServices.deleteField;
+        // The working draft: a sub-task without one of its own shows the one of its task, an entry without one that of the task it is on
+        var draftOf = function(k) { return isLink(k.draft) ? k.draft : k.up ? draftOf(k.up) : ''; };
+        var entryDraft = function(e) {
+            if (isLink(e.draft)) return e.draft;
+            var ref = String(e.ws || '').split('/'), p = ref[0] && ref[0] === state.ws.id ? wsProject(ref[1]) : null, k = p && wsTask(p, ref[2]);
+            return k ? draftOf(k) : '';
+        };
+        // Puts the link of an entry on the task it is on, for everyone on the project: in place of the link it had there,
+        // else on the task itself, or on the sub-task when the task already has another draft
+        var draftPatch = function(p, at, link, old, made) {
+            var patch = {}, get = function (id) { return (made && made[id]) || (p.tasks || {})[id] || {}; }, up = get(at).parent;
+            var on = function (v) { return (up ? [at, up] : [at]).find(function (id) { return get(id).draft === v; }); };
+            var to = (old && on(old)) || (link && !on(link) ? (up && !get(up).draft ? up : at) : '');
+            if (!to || link === old) return patch;
+            if (made && made[to]) made[to].draft = link; else patch['tasks.' + to + '.draft'] = link;
+            return patch;
+        };
+        // logs: [task, entry, log or null]; made: new tasks by id; more: what else goes in the same write. Statuses follow.
+        var saveLogs = function(p, logs, made, more) {
+            var tasks = JSON.parse(JSON.stringify(p.tasks || {})), patch = Object.assign({}, more), seen = {}, gone = {}, now = new Date().toISOString(), drop = window.FirebaseServices.deleteField;
             made = made || {};
             Object.assign(tasks, made);
             logs.forEach(function (x) {
@@ -8112,7 +8176,8 @@
                 var sub = top && find(top.subs, text);
                 at = sub ? sub.id : make(text, at);
             }
-            saveLogs(p, (before ? [[before, id, null]] : []).concat([[at, id, logOf(e)]]), made);
+            var draft = e.draft ? draftPatch(p, at, e.draft, '', made) : {};
+            saveLogs(p, (before ? [[before, id, null]] : []).concat([[at, id, logOf(e)]]), made, draft);
             return state.ws.id + '/' + p.id + '/' + at;
         };
         var unlinkEntry = function(e) {
@@ -8360,6 +8425,7 @@
             var live = liveEntry(k), label = t(live ? 'btnFinish' : 'wsStart') + ': ' + k.title;
             return isOpen(k) ? '<button type="button" class="icon-btn play' + (live ? ' is-live' : '') + '" data-ws="play"' + ref + ' aria-label="' + esc(label) + '" title="' + t(live ? 'btnFinish' : 'wsStart') + '"><i data-lucide="' + (live ? 'square' : 'play') + '"></i></button>' : '';
         };
+        var draftHTML = function(link) { return link ? '<a class="icon-btn draft-link" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer" aria-label="' + t('draftOpen') + '" title="' + t('draftOpen') + ' · ' + esc(hostOf(link)) + '"><i data-lucide="file-text"></i></a>' : ''; };
         var taskAttr = function(k) { return ' data-project="' + esc(k.project.id) + '" data-task="' + esc(k.id) + '"'; };
         var hoursHTML = function(k) { var h = hoursOf(k); return h ? '<span class="task-count">' + fmtH(h) + 'h</span>' : ''; };
         // Open sub-tasks in the card; many finished ones fold into one line
@@ -8367,7 +8433,7 @@
             var ws = state.ws, done = k.subs.filter(function (s) { return !isOpen(s); }), open = k.subs.filter(isOpen), all = ws.subsOpen[k.id] || done.length <= 3;
             var html = (all ? k.subs : open).map(function (s) {
                 var ref = taskAttr(s), runs = runsOf(s), who = s.who && s.who.length && s.who.join() !== (k.who || []).join() ? avatarsHTML(s.who, 3) : '';
-                return '<div class="sub-row' + (isOpen(s) ? '' : ' is-done') + '">' + checkHTML(s, ref) + '<button type="button" class="sub-main" data-ws="task"' + ref + '>' + esc(s.title) + '</button>' +
+                return '<div class="sub-row' + (isOpen(s) ? '' : ' is-done') + '">' + checkHTML(s, ref) + '<button type="button" class="sub-main" data-ws="task"' + ref + '>' + esc(s.title) + '</button>' + (draftOf(s) === draftOf(k) ? '' : draftHTML(draftOf(s))) +
                     runs.map(function (r) { return '<span class="live-dot">' + (r.who === wsMe() ? '' : !who || s.who.indexOf(r.who) < 0 ? esc(wsName(r.who)) + ' ' : '<span class="who-name">' + esc(wsName(r.who)) + '</span>') + tickHTML(r) + '</span>'; }).join('') + (s.due && isOpen(s) ? '<span class="task-when' + (isLate(s) ? ' ws-late' : '') + '">' + dueLabel(s.due) + '</span>' : '') + who + (still ? '' : playHTML(s, ref)) + '</div>';
             }).join('') + (all ? '' : '<button type="button" class="sub-new" data-ws="subs"' + taskAttr(k) + '>' + t('wsMoreDone', { count: done.length }) + '</button>');
             if (add) html += ws.addTo === k.id
@@ -8390,7 +8456,7 @@
                 (opts.noProject ? '' : '<span class="task-place">' + esc(k.project.client) + (k.up || k.project.name ? '<span class="task-proj"> · ' + esc(k.up ? k.up.title : k.project.name) + '</span>' : '') + '</span>');
             return '<div class="task-row ' + wsColor(k.project.client) + (isOpen(k) ? isLate(k) ? ' is-late' : '' : ' is-done') + (opts.tight ? ' is-tight' : '') + '">' + checkHTML(k, ref) +
                 '<button type="button" class="task-main" data-ws="task"' + ref + '><span class="task-title">' + esc(k.title) + '</span><span class="task-sub">' + sub + '</span></button>' +
-                '<div class="task-side">' + (live ? live.top && !opts.noDue && !runs.length ? '<span class="task-live">' + tickHTML(live) + '</span>' : '' : opts.who && !opts.noDue ? hoursHTML(k) : '') +
+                '<div class="task-side">' + draftHTML(draftOf(k)) + (live ? live.top && !opts.noDue && !runs.length ? '<span class="task-live">' + tickHTML(live) + '</span>' : '' : opts.who && !opts.noDue ? hoursHTML(k) : '') +
                 (opts.who && !opts.noDue && who.length ? (who.length === 1 ? '<span class="who-name">' + esc(wsName(who[0])) + '</span>' : '') + avatarsHTML(who, 3) : '') +
                 (fold ? '<button type="button" class="subs-fold" data-ws="subs-fold"' + ref + ' aria-expanded="' + open + '" aria-label="' + t('wsSub') + ': ' + subs.length + '">' + subs.length + '<span class="fold-icon"><i data-lucide="chevron-down"></i></span></button>' : '') +
                 (pass ? '<button type="button" class="icon-btn" data-ws="pass" data-value="' + esc(opts.from) + '"' + ref + ' aria-label="' + t('wsPass') + ': ' + esc(k.title) + '" title="' + t('wsPass') + '"><i data-lucide="forward"></i></button>' : '') +
@@ -8765,7 +8831,8 @@
         };
         var calKey = function(k) { return k.isOther ? ['other', k.app, k.id].join('/') : [k.project.id, k.isProject ? 'due' : k.isLimit ? 'limit' : k.isEvent ? 'event' : 'task', k.id].join('/'); };
         // Beside the month and the week on wide screens: a small month to jump with, and which clients are shown
-        var calSideOn = function() { var v = lsGet('woker_cal_side'); return v ? v === '1' : window.innerWidth >= 1200; };
+        var calSideFits = function() { return window.innerWidth - (sideMin() ? 82 : 272) >= 700; };
+        var calSideOn = function() { var v = lsGet('woker_cal_side'); return calSideFits() && (v ? v === '1' : window.innerWidth >= 1200); };
         var miniMonth = function() { return state.ws.mini || isoDate(calDate()).slice(0, 7); };
         var calSideHTML = function() {
             var ws = state.ws, month = miniMonth(), first = month + '-01', start = weekStart(first), today = getToday(), days = '', heads = '', clients = [];
@@ -8939,7 +9006,7 @@
             else {
                 // As in a calendar app: today, back and on, the month; how it is shown and whose; then a new task
                 var pick = function (id, icon, label, options, value) { return '<span class="tool-pick' + (id === 'cal-who' && value ? ' is-set' : '') + '"><i data-lucide="' + icon + '"></i><select id="' + id + '" aria-label="' + label + '">' + optionsHTML(options, value) + '</select></span>'; };
-                return (calSideOn() ? calSideHTML() : '') + '<header class="ws-top is-cal">' + roundBtn('cal-side', 'panel-left', t('wsPanel'), ' aria-pressed="' + calSideOn() + '"') + calNavHTML() + (calSideOn() ? '<h2>' : '<h1>') + calPickHTML() + (calSideOn() ? '</h2>' : '</h1>') + '<div class="ws-tools">' +
+                return (calSideOn() ? calSideHTML() : '') + '<header class="ws-top is-cal">' + (calSideFits() ? roundBtn('cal-side', 'list-checks', t('wsPanel'), ' aria-pressed="' + calSideOn() + '"') : '') + calNavHTML() + (calSideOn() ? '<h2>' : '<h1>') + calPickHTML() + (calSideOn() ? '</h2>' : '</h1>') + '<div class="ws-tools">' +
                     pick('cal-mode', wsWeekMode() ? 'calendar-range' : 'calendar-days', t('wsShow'), [['week', t('wsWeek')], ['month', t('wsMonth')]], wsWeekMode() ? 'week' : 'month') + pick('cal-who', 'list-filter', t('wsWho'), [['', t('wsAll')], ['1', t('wsMine')]], ws.calMine ? '1' : '') +
                     roundBtn('ics', 'calendar-arrow-down', t('wsIcs')) + (wsActive().length ? addBtn('new-task', t('wsTask')) : '') + '</div></header>';
             }
@@ -9168,7 +9235,7 @@
             var overlay = wsDialog(t(isSub ? 'wsEditSub' : task ? 'wsEditTask' : 'wsNewTask'),
                 fieldHTML('wt-title', t(isSub ? 'wsSub' : 'wsTask'), textHTML('wt-title', k.title, 300, ' required')) +
                 (task ? '' : fieldHTML('wt-subs', t('wsSubLines'), areaHTML('wt-subs', '', 3, 4000))) +
-                fieldHTML('wt-note', t('fTask'), areaHTML('wt-note', k.note, isSub ? 2 : 3, 2000)) +
+                fieldHTML('wt-note', t('fTask'), areaHTML('wt-note', k.note, isSub ? 2 : 3, 2000)) + draftBtnHTML('wt-draft', k.draft) + draftBoxHTML('wt-draft', k.draft || '') +
                 (project ? '' : fieldHTML('wt-project', t('fProject'), '<select id="wt-project">' + optionsHTML(projects.map(function (p) { return [p.id, projectLabel(p)]; }), cur.id) + '</select>')) +
                 fieldHTML('', t('wsWho'), '<div class="pick-list" id="wt-who"></div>' + (task && passesOf(task).length ? '<ol class="pass-log">' + passesOf(task).map(function (x) {
                     return '<li>' + esc(wsName(x.from)) + '<i data-lucide="arrow-right" aria-label="' + t('wsPassTo') + '"></i>' + esc(wsName(x.to)) + '<time>' + dueLabel(isoDate(new Date(x.at))) + '</time></li>';
@@ -9191,8 +9258,11 @@
                 e.preventDefault();
                 var title = val('#wt-title'), status = val('#wt-status'), due = val('#wt-due'), from = due ? val('#wt-from') : '', to = val('#wt-to'), now = new Date().toISOString(), people = picked(who), patch = {};
                 if (!title) return;
+                var draft = readDraftLink('wt-draft');
+                if (draft === null) return;
                 if (isSub && people.slice().sort().join() === ((k.up.who || []).slice().sort().join())) people = [];
                 var item = { title: title, note: val('#wt-note'), who: people, due: due, from: from, to: from && to > from ? to : '', status: status, doneAt: status === 'done' ? k.doneAt || now : '' };
+                if (draft || k.draft) item.draft = draft;
                 if (task) {
                     Object.keys(item).forEach(function (f) { patch['tasks.' + task.id + '.' + f] = item[f]; });
                     if (task.auto) patch['tasks.' + task.id + '.auto'] = window.FirebaseServices.deleteField();
@@ -9302,7 +9372,6 @@
         };
 
         /* ---------- Links to the project's folder ---------- */
-        var linkInputHTML = function(id, value) { return '<input id="' + id + '" type="text" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="2000" value="' + esc(value) + '">'; };
         var openDocForm = function(p, id) {
             var d = id ? rawItem(p, 'docs', id) : { t: linksOf(p).length ? '' : t('wsDocFolder') };
             var overlay = wsDialog(t(id ? 'wsEditDoc' : 'wsNewDoc'), fieldHTML('wd-link', t('wsDocLink'), linkInputHTML('wd-link', d.link || '')) + fieldHTML('wd-title', t('accountName'), textHTML('wd-title', d.t, 200, ' autocomplete="off"')), wsFormActions(!!id));
