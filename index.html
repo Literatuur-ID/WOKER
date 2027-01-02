@@ -42,6 +42,34 @@
         })();
     </script>
 
+    <!-- Money tab: Google returns its read-only pass to this page in a small window. Hand it to the
+         Woker tab that asked, then close, before the app itself starts here. -->
+    <script>
+        (function () {
+            var h = location.hash.replace(/^#/, '');
+            if (!/(^|&)state=wm-/.test(h)) return;
+            history.replaceState(null, '', location.pathname + location.search);
+            var msg = { type: 'woker-money-token', hash: h };
+            var handed = false;
+            try { if (window.opener && window.opener !== window) { window.opener.postMessage(msg, location.origin); handed = true; } } catch (e) {}
+            try { var bc = new BroadcastChannel('woker-money'); bc.postMessage(msg); bc.close(); handed = true; } catch (e) {}
+            var sameTab = false;
+            try { sameTab = sessionStorage.getItem('woker_money_redirect') === '1'; sessionStorage.removeItem('woker_money_redirect'); } catch (e) {}
+            if (!sameTab) {
+                window.__wokerMoneyPopup = true;
+                document.documentElement.style.visibility = 'hidden';
+                setTimeout(function () { window.close(); }, 150);
+                setTimeout(function () {
+                    document.documentElement.style.visibility = '';
+                    document.body.innerHTML = '<p style="font:15px system-ui,sans-serif;text-align:center;margin:40vh 24px 0">' +
+                        (handed ? 'Done. You can close this window.' : 'Something went wrong. Close this window and try again.') + '</p>';
+                }, 1200);
+                return;
+            }
+            try { sessionStorage.setItem('woker_money_hash', h); sessionStorage.setItem('woker_tab', 'money'); } catch (e) {}
+        })();
+    </script>
+
     <style>
         /* =====================================================
            WOKER DESIGN TOKENS
@@ -1395,6 +1423,152 @@
         }
 
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+        /* =====================================================
+           MONEY TAB
+           Same ledger as the report: cards on graphite, navy for the one
+           figure that matters, orange only for "ahead of pace" and due soon.
+           ===================================================== */
+        .m-source {
+            display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+            min-height: 44px; margin-bottom: var(--sp-4); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
+            background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md);
+            font-size: 13px; line-height: 18px; color: var(--text-2);
+        }
+        .m-source p { margin: 0; display: inline-flex; align-items: center; gap: var(--sp-2); }
+        .m-source.is-warn { background: var(--live-soft); border-color: transparent; color: var(--text); }
+        .m-source .btn { flex-shrink: 0; }
+
+        .m-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); margin-bottom: var(--sp-6); }
+        @media (min-width: 1024px) { .m-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+        .m-col { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
+
+        .m-hero { padding: var(--sp-6); display: flex; flex-direction: column; }
+        .m-hero .summary-meta { margin-bottom: var(--sp-5); }
+        .m-hero-actions { display: flex; gap: var(--sp-1); margin: -6px -8px -6px 0; }
+        .m-total { font-size: 48px; overflow-wrap: anywhere; }
+        .m-total .m-cur { font-size: 20px; margin: 0 6px 0 0; }
+        @media (max-width: 420px) { .m-total { font-size: 38px; } }
+        .m-hero .summary-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-5); }
+
+        .m-budget { padding-top: var(--sp-5); border-top: 1px solid var(--line); }
+        .m-budget-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); margin-bottom: var(--sp-4); }
+        .m-fig { margin: var(--sp-1) 0 2px; font-family: var(--mono); font-size: 20px; line-height: 28px; font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+        .m-fig.is-neg { color: var(--negative); }
+        .m-sub { margin: 0; font-size: 12px; line-height: 16px; color: var(--text-3); display: inline-flex; align-items: center; gap: 4px; }
+        .m-sub .lucide { width: 14px; height: 14px; }
+        .m-sub.is-ok { color: var(--positive); }
+        .m-sub.is-live { color: var(--live); }
+        .m-hint { margin: var(--sp-3) 0 0; font-size: 13px; line-height: 20px; color: var(--text-3); }
+
+        /* A meter: one bar that fills, with a thin mark where today's pace sits */
+        .m-meter { position: relative; height: 8px; border-radius: 4px; background: var(--raised); }
+        .m-meter.is-thin { height: 6px; margin-top: 6px; }
+        .m-meter-fill { display: block; height: 100%; min-width: 2px; border-radius: 4px; background: var(--accent); transition: width var(--t-enter) var(--ease); }
+        .m-meter-fill.is-live { background: var(--live); }
+        .m-meter-fill.is-neg { background: var(--negative); }
+        .m-meter-pace { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--text); opacity: 0.55; }
+
+        .m-panel { padding: var(--sp-5) var(--sp-6) var(--sp-6); }
+        .m-title { margin: 0 0 var(--sp-4); font-size: 13px; line-height: 16px; font-weight: 500; color: var(--text-2); }
+        .m-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; margin-bottom: var(--sp-4); }
+        .m-title-row .m-title { margin: 0; }
+        .m-title-row strong { color: var(--text); font-weight: 500; }
+
+        .m-plain, .m-cards, .m-bills, .m-bars { list-style: none; margin: 0; padding: 0; }
+        .m-plain li { display: flex; justify-content: space-between; gap: var(--sp-3); padding: 6px 0; font-size: 14px; border-bottom: 1px solid var(--line); }
+        .m-plain li:last-child { border-bottom: none; }
+        .m-cards { display: flex; flex-direction: column; gap: var(--sp-5); }
+        .m-cardrow-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; font-size: 13px; }
+        .m-cardname { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: var(--text); }
+        .m-cardname .lucide { color: var(--text-3); }
+        .m-due { color: var(--text-2); font-size: 12px; }
+        .m-due.is-live { color: var(--live); font-weight: 500; }
+        .m-cardrow .m-meter { margin-top: var(--sp-2); }
+        .m-bars { display: flex; flex-direction: column; gap: var(--sp-4); }
+        .m-bars .m-sub { margin-top: 4px; }
+
+        .m-bills li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name amt" "tag amt"; column-gap: var(--sp-3); row-gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+        .m-bills li:last-child { border-bottom: none; padding-bottom: 0; }
+        .m-bill-name { grid-area: name; font-size: 14px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .m-bill-amt { grid-area: amt; align-self: center; font-size: 13px; color: var(--text); }
+        .m-bills .m-tag { grid-area: tag; justify-self: start; }
+        .m-bills li.is-paid .m-bill-name, .m-bills li.is-paid .m-bill-amt { color: var(--text-3); }
+        .m-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-3); }
+        .m-tag .lucide { width: 13px; height: 13px; }
+        .m-tag.is-ok { color: var(--positive); }
+        .m-tag.is-live { color: var(--live); }
+        .m-tag.is-neg { color: var(--negative); }
+
+        /* Calendar: one square per day, a single navy ramp from empty to heavy */
+        .m-cal-head, .m-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+        .m-cal-head { margin-bottom: 4px; }
+        .m-cal-head span { text-align: center; font-size: 11px; line-height: 16px; color: var(--text-3); }
+        .m-day {
+            position: relative; display: flex; align-items: flex-start; justify-content: flex-start;
+            aspect-ratio: 1; min-height: 32px; padding: 4px 5px; border: none; border-radius: var(--r-xs);
+            background: var(--raised); cursor: pointer; font-family: var(--mono); font-size: 11px; line-height: 1; color: var(--text-2);
+            transition: box-shadow var(--t-fast) var(--ease);
+        }
+        .m-day.is-blank { background: none; cursor: default; }
+        .m-day.lv1 { background: color-mix(in srgb, var(--accent) 18%, var(--card)); }
+        .m-day.lv2 { background: color-mix(in srgb, var(--accent) 38%, var(--card)); }
+        .m-day.lv3 { background: color-mix(in srgb, var(--accent) 62%, var(--card)); color: var(--on-brand); }
+        .m-day.lv4 { background: var(--accent); color: var(--on-brand); }
+        [data-theme="dark"] .m-day.lv3, [data-theme="dark"] .m-day.lv4 { color: #141415; }
+        .m-day.is-future { opacity: 0.45; }
+        .m-day.is-today { box-shadow: inset 0 0 0 2px var(--text); }
+        .m-day.is-picked { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
+        @media (hover: hover) and (pointer: fine) { .m-day:not(.is-blank):hover { box-shadow: inset 0 0 0 1px var(--line-strong); } }
+        .m-legend { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: var(--sp-3); font-size: 11px; color: var(--text-3); }
+        .m-legend .m-day { width: 12px; height: 12px; min-height: 0; padding: 0; cursor: default; }
+        .m-legend span { margin: 0 4px; }
+
+        .m-share { margin-left: 4px; font-family: var(--mono); font-size: 11px; color: var(--text-3); }
+        .m-delta { margin-right: var(--sp-2); font-size: 11px; color: var(--text-3); }
+        .m-delta.is-up { color: var(--live); }
+
+        .m-list { margin-bottom: var(--sp-6); }
+        .m-filters { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+        .m-filters .assoc-chip { gap: 6px; padding-right: 8px; cursor: pointer; }
+        .m-filters .m-sub { margin-left: auto; font-size: 13px; color: var(--text); }
+        .m-txs { list-style: none; margin: 0; padding: 0; overflow: hidden; }
+        .m-dayhead { display: flex; justify-content: space-between; padding: 8px var(--sp-4); background: var(--raised); font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-2); }
+        .m-tx { display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-4) 0 0; border-bottom: 1px solid var(--line); }
+        .m-tx:last-child { border-bottom: none; }
+        .m-tx-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 10px 0 10px var(--sp-4); background: none; border: none; text-align: left; color: inherit; font: inherit; }
+        button.m-tx-main { cursor: pointer; }
+        @media (hover: hover) and (pointer: fine) { .m-tx.is-manual:hover { background: var(--raised); } }
+        .m-tx-name { font-size: 14px; line-height: 20px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .m-tx-name .m-tag { margin-left: 4px; font-weight: 400; }
+        .m-tx-sub { font-size: 12px; line-height: 16px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .m-tx-amt { flex-shrink: 0; font-size: 13px; color: var(--text); }
+        .m-tx-amt.is-in { color: var(--positive); }
+        .m-more { display: block; margin: var(--sp-3) auto 0; }
+
+        .m-link { max-width: 560px; margin: var(--sp-8) auto; padding: var(--sp-8) var(--sp-6); }
+        .m-link-form { display: flex; flex-direction: column; gap: var(--sp-3); }
+        .m-link-form .btn-row { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+
+        .m-form { display: flex; flex-direction: column; gap: var(--sp-4); }
+        .m-form .field select { width: 100%; }
+        .m-set-title { margin: var(--sp-2) 0 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text); }
+        .m-set-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-3); }
+        .m-set-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--sp-2); align-items: end; padding: var(--sp-3) 0; border-bottom: 1px solid var(--line); }
+        .m-set-row .icon-btn { margin-bottom: 4px; }
+        @media (max-width: 640px) {
+            .m-set-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+            .m-set-row .field:first-child { grid-column: 1 / -1; }
+            .m-set-row .icon-btn { grid-row: 1; grid-column: 3; align-self: start; margin-bottom: 0; }
+            .m-set-row .field:first-child { grid-column: 1 / 3; }
+        }
+
+        /* Phones: the bottom bar gains a Money button */
+        @media (max-width: 767px) {
+            .bottom-nav { grid-template-columns: repeat(6, 1fr); }
+            .m-panel, .m-hero { padding: var(--sp-5); }
+            .m-source { flex-wrap: wrap; }
+        }
     </style>
 </head>
 <body>
@@ -2103,7 +2277,7 @@
             entries: [],
             currentMonth: new Date().getMonth(),
             currentYear: new Date().getFullYear(),
-            activeTab: (function () { try { return sessionStorage.getItem('woker_tab') === 'rekap' ? 'rekap' : 'input'; } catch (e) { return 'input'; } })(),
+            activeTab: (function () { try { var v = sessionStorage.getItem('woker_tab'); return v === 'rekap' || v === 'money' ? v : 'input'; } catch (e) { return 'input'; } })(),
             isSubmitting: false,
             startTouched: false,
             dateTouched: false,
@@ -2534,6 +2708,9 @@
         var resetSession = function() {
             if (state.unsubscribe) { state.unsubscribe(); state.unsubscribe = null; }
             if (state.unsubProfile) { state.unsubProfile(); state.unsubProfile = null; }
+            if (state.unsubMoney) { state.unsubMoney(); state.unsubMoney = null; }
+            try { Object.keys(sessionStorage).forEach(function (k) { if (k.indexOf('woker_money_') === 0) sessionStorage.removeItem(k); }); } catch (e) {}
+            money.uid = null; money.rows = []; money.manual = []; money.rawManual = []; money.settings = null; money.settingsCt = null;
             state.profile = {};
             state.profileLoaded = false;
             state.encKey = null;
@@ -2625,6 +2802,7 @@
                 state.profileLoaded = true;
                 if (gateFor() !== state.gate) render();
             });
+            subscribeMoney();
             state.unsubscribe = fs.onSnapshot(entriesCol(), { includeMetadataChanges: true }, function (snapshot) {
                 state.rawEntries = snapshot.docs.map(function (d) {
                     return Object.assign({ id: d.id, _pending: !!(d.metadata && d.metadata.hasPendingWrites) }, d.data());
@@ -3667,6 +3845,7 @@
                 '      <div class="tabs" role="tablist">' +
                 '        <button type="button" class="tab-btn" id="tab-btn-input" role="tab"><i data-lucide="pen-line"></i>' + t('tabWork') + '</button>' +
                 '        <button type="button" class="tab-btn" id="tab-btn-rekap" role="tab"><i data-lucide="bar-chart-3"></i>' + t('tabReport') + '</button>' +
+                '        <button type="button" class="tab-btn" id="tab-btn-money" role="tab"><i data-lucide="wallet"></i>' + mt('tabMoney') + '</button>' +
                 '      </div>' +
                 '      <nav class="month-nav" aria-label="Month">' +
                 '        <button type="button" class="month-btn" id="prev-month" aria-label="Previous month"><i data-lucide="chevron-left"></i></button>' +
@@ -3782,6 +3961,10 @@
                 '      <div id="report-hero"></div>' +
                 '      <div id="report-table" class="card report-card"></div>' +
                 '    </section>' +
+
+                '    <section id="tab-money" class="tab-panel" hidden>' +
+                '      <div id="money-root"></div>' +
+                '    </section>' +
                 '  </main>' +
 
                 '  <div class="entry-backdrop" id="entry-backdrop" hidden></div>' +
@@ -3789,6 +3972,7 @@
                 '    <button type="button" class="bnav-btn" id="bnav-work"><i data-lucide="briefcase"></i><span>' + t('tabWork') + '</span></button>' +
                 '    <button type="button" class="bnav-btn" id="bnav-report"><i data-lucide="bar-chart-3"></i><span>' + t('tabReport') + '</span></button>' +
                 '    <button type="button" class="bnav-btn bnav-new" id="bnav-new" aria-label="' + t('formTitle') + '"><span class="bnav-fab"><i data-lucide="plus"></i></span><span>' + t('navNew') + '</span></button>' +
+                '    <button type="button" class="bnav-btn" id="bnav-money"><i data-lucide="wallet"></i><span>' + mt('tabMoney') + '</span></button>' +
                 '    <button type="button" class="bnav-btn" id="bnav-settings"><i data-lucide="settings-2"></i><span>' + t('navSetting') + '</span></button>' +
                 '    <button type="button" class="bnav-btn" id="bnav-account"><i data-lucide="circle-user-round"></i><span>' + t('navAccount') + '</span></button>' +
                 '  </nav>' +
@@ -3799,6 +3983,8 @@
             updateConnectionUI();
             renderEntryList();
             renderReport();
+            bindMoneyEvents();
+            renderMoney();
             updateDatalists();
             updateMonthGlance();
             renderRecent();
@@ -3909,11 +4095,13 @@
 
             $('#tab-btn-input').addEventListener('click', function () { setActiveTab('input'); });
             $('#tab-btn-rekap').addEventListener('click', function () { setActiveTab('rekap'); });
+            $('#tab-btn-money').addEventListener('click', function () { setActiveTab('money'); });
 
             // Phone bottom navigation
             $('#bnav-work').addEventListener('click', function () { closeEntrySheet(); tapTab('input'); });
             $('#bnav-report').addEventListener('click', function () { closeEntrySheet(); tapTab('rekap'); });
-            $('#bnav-new').addEventListener('click', function () { openEntrySheet(); });
+            $('#bnav-money').addEventListener('click', function () { closeEntrySheet(); tapTab('money'); });
+            $('#bnav-new').addEventListener('click', function () { if (state.activeTab === 'money') openSpendForm(); else openEntrySheet(); });
             $('#bnav-settings').addEventListener('click', function () { closeEntrySheet(); openSettings(); });
             $('#bnav-account').addEventListener('click', function () { closeEntrySheet(); openAccount(); });
             $('#form-close').addEventListener('click', function () { closeEntrySheet(); });
@@ -4117,14 +4305,14 @@
             try { sessionStorage.setItem('woker_tab', tab); } catch (e) {}
             var appEl = document.querySelector('.app');
             if (appEl) appEl.classList.toggle('is-work', tab === 'input');
-            $('#tab-input').hidden = tab !== 'input';
-            $('#tab-rekap').hidden = tab !== 'rekap';
-            $('#tab-btn-input').classList.toggle('active', tab === 'input');
-            $('#tab-btn-rekap').classList.toggle('active', tab === 'rekap');
-            $('#bnav-work').classList.toggle('active', tab === 'input');
-            $('#bnav-report').classList.toggle('active', tab === 'rekap');
-            if (tab === 'input') { $('#bnav-work').setAttribute('aria-current', 'page'); $('#bnav-report').removeAttribute('aria-current'); }
-            else { $('#bnav-report').setAttribute('aria-current', 'page'); $('#bnav-work').removeAttribute('aria-current'); }
+            [['input', '#tab-input', '#tab-btn-input', '#bnav-work'], ['rekap', '#tab-rekap', '#tab-btn-rekap', '#bnav-report'], ['money', '#tab-money', '#tab-btn-money', '#bnav-money']].forEach(function (x) {
+                var on = tab === x[0];
+                $(x[1]).hidden = !on;
+                $(x[2]).classList.toggle('active', on);
+                $(x[3]).classList.toggle('active', on);
+                if (on) $(x[3]).setAttribute('aria-current', 'page'); else $(x[3]).removeAttribute('aria-current');
+            });
+            if (tab === 'money') onMoneyShown();
             if (from && from !== tab) window.scrollTo(0, tabScroll[tab] || 0);
         };
         // Tapping the tab you are on goes back to the top
@@ -4776,6 +4964,7 @@
             renderRecent();
             renderEntryList();
             renderReport();
+            renderMoney();
             updateDatalists();
             updateMonthGlance();
         };
@@ -6243,6 +6432,1015 @@
         };
 
         /* =====================================================
+           MONEY TAB
+           Spending read live from the person's own Google Sheet, in this browser, with
+           Google's read-only permission; nothing passes through another server. Entries
+           typed here (cash and the like) and the Money settings are saved in the person's
+           own account, and encrypted on the device when entry encryption is on.
+           ===================================================== */
+        var MT = {
+            en: {
+                tabMoney: "Money",
+                mSpentIn: "Spent in {month}",
+                mTxOne: "transaction",
+                mTx: "transactions",
+                mVsPrev: "vs {period}",
+                mAdd: "Add spending",
+                mSetup: "Money settings",
+                mFromSheet: "From your sheet, updated {ago}",
+                mJustNow: "just now",
+                mMinAgo: "{n} min ago",
+                mHourAgo: "{n} h ago",
+                mRefresh: "Refresh",
+                mConnect: "Connect Google",
+                mReconnect: "Load latest",
+                mLoading: "Reading your sheet…",
+                mNeedAuth: "Google asks you to confirm access about once an hour. Tap Load latest to read the newest rows.",
+                mLinkTitle: "Link your spending sheet",
+                mLinkSub: "Paste the link of the Google Sheet that holds your spending. Woker reads its Transactions tab in this browser with read-only access, and never changes it.",
+                mLinkPh: "https://docs.google.com/spreadsheets/d/…",
+                mLinkSave: "Link sheet",
+                mBadLink: "That doesn't look like a Google Sheets link.",
+                mErrApi: "Google Sheets isn't switched on for Woker yet. In Google Cloud, turn on the Google Sheets API for the Woker project, then tap Refresh.",
+                mErrForbidden: "This Google account can't open the sheet. Tap Connect Google and pick the account that owns it.",
+                mErrNotFound: "The sheet wasn't found. Check the link in Money settings.",
+                mErrTab: "The sheet has no tab named Transactions.",
+                mErrNet: "Couldn't reach Google. The figures below are from your last read.",
+                mErrDenied: "Google access wasn't given, so only the spending you add here is shown.",
+                mBudgetLeft: "Left to spend",
+                mOver: "Over budget by",
+                mSafeDay: "Safe to spend each day",
+                mOnPace: "On pace",
+                mAhead: "{amount} ahead of pace",
+                mOfBudget: "of {amount}",
+                mCards: "Cards",
+                mLimitLeft: "Limit left this cycle",
+                mSpentCycle: "spent since {date}",
+                mPayBy: "Pay by {date}",
+                mInDays: "in {n} days",
+                mToday: "today",
+                mTomorrow: "tomorrow",
+                mCycleNote: "Estimate: balance carried from the last statement isn't counted.",
+                mNoCards: "Add your cards in Money settings to see limit left and due dates.",
+                mPaidWith: "Paid with",
+                mBudgets: "Budgets",
+                mNoBudgets: "Set a monthly budget for each category in Money settings.",
+                mBills: "Bills and subscriptions",
+                mLeftToPay: "Left to pay this month",
+                mPaidOn: "Paid {date}",
+                mOverdue: "Overdue",
+                mDueIn: "Due {when}",
+                mDueOn: "Due {date}",
+                mNoBills: "List your bills and subscriptions in Money settings to track what's paid and what's due.",
+                mDays: "By day",
+                mLess: "Less",
+                mMore: "More",
+                mByCat: "By category",
+                mVsLastMonth: "vs {month}",
+                mNew: "new",
+                mList: "Transactions",
+                mAllDays: "Whole month",
+                mShowAll: "Show all {count}",
+                mNone: "No spending in this month yet.",
+                mManual: "added by you",
+                mNoData: "Nothing to show for this month.",
+                mAmount: "Amount (IDR)",
+                mDate: "Date",
+                mWhat: "What",
+                mWhatPh: "e.g. Warung, parking",
+                mCategory: "Category",
+                mPaid: "Paid with",
+                mCash: "Cash",
+                mNote: "Note (optional)",
+                mSave: "Save",
+                mCancel: "Cancel",
+                mDelete: "Delete",
+                mEdit: "Edit spending",
+                mDeleteAsk: "Delete this spending?",
+                mSaved: "Saved",
+                mDeleted: "Deleted",
+                mSheetLink: "Google Sheet link",
+                mMonthly: "Monthly budget (IDR)",
+                mMonthlyHint: "Leave empty to use the sum of the category budgets.",
+                mCatBudgets: "Budget per category (IDR)",
+                mCardName: "Card, as in Paid with",
+                mLimit: "Limit",
+                mStatementDay: "Statement day",
+                mDueDay: "Due day",
+                mAddCard: "Add card",
+                mBillName: "Name",
+                mBillAmount: "Amount",
+                mBillDay: "Due day",
+                mBillMatch: "Matches merchant",
+                mAddBill: "Add bill",
+                mRemove: "Remove",
+                mSettingsSaved: "Money settings saved",
+                mLocked: "Unlock your entries first."
+            },
+            id: {
+                tabMoney: "Uang",
+                mSpentIn: "Pengeluaran {month}",
+                mTxOne: "transaksi",
+                mTx: "transaksi",
+                mVsPrev: "dibanding {period}",
+                mAdd: "Tambah pengeluaran",
+                mSetup: "Pengaturan Uang",
+                mFromSheet: "Dari sheet Anda, diperbarui {ago}",
+                mJustNow: "baru saja",
+                mMinAgo: "{n} menit lalu",
+                mHourAgo: "{n} jam lalu",
+                mRefresh: "Muat ulang",
+                mConnect: "Hubungkan Google",
+                mReconnect: "Muat terbaru",
+                mLoading: "Membaca sheet Anda…",
+                mNeedAuth: "Google meminta konfirmasi akses sekitar sekali sejam. Ketuk Muat terbaru untuk membaca baris terbaru.",
+                mLinkTitle: "Tautkan sheet pengeluaran Anda",
+                mLinkSub: "Tempel tautan Google Sheet yang berisi pengeluaran Anda. Woker membaca tab Transactions di browser ini dengan akses baca saja dan tidak pernah mengubahnya.",
+                mLinkPh: "https://docs.google.com/spreadsheets/d/…",
+                mLinkSave: "Tautkan sheet",
+                mBadLink: "Tautan itu bukan tautan Google Sheets.",
+                mErrApi: "Google Sheets belum diaktifkan untuk Woker. Di Google Cloud, aktifkan Google Sheets API untuk project Woker, lalu ketuk Muat ulang.",
+                mErrForbidden: "Akun Google ini tidak dapat membuka sheet tersebut. Ketuk Hubungkan Google dan pilih akun pemilik sheet.",
+                mErrNotFound: "Sheet tidak ditemukan. Periksa tautan di Pengaturan Uang.",
+                mErrTab: "Sheet tidak memiliki tab bernama Transactions.",
+                mErrNet: "Tidak dapat terhubung ke Google. Angka di bawah berasal dari pembacaan terakhir.",
+                mErrDenied: "Akses Google tidak diberikan, jadi hanya pengeluaran yang Anda tambahkan di sini yang ditampilkan.",
+                mBudgetLeft: "Sisa anggaran",
+                mOver: "Melebihi anggaran",
+                mSafeDay: "Aman dibelanjakan per hari",
+                mOnPace: "Sesuai laju",
+                mAhead: "{amount} di atas laju",
+                mOfBudget: "dari {amount}",
+                mCards: "Kartu",
+                mLimitLeft: "Sisa limit siklus ini",
+                mSpentCycle: "terpakai sejak {date}",
+                mPayBy: "Bayar paling lambat {date}",
+                mInDays: "{n} hari lagi",
+                mToday: "hari ini",
+                mTomorrow: "besok",
+                mCycleNote: "Perkiraan: saldo dari tagihan sebelumnya tidak dihitung.",
+                mNoCards: "Tambahkan kartu Anda di Pengaturan Uang untuk melihat sisa limit dan jatuh tempo.",
+                mPaidWith: "Dibayar dengan",
+                mBudgets: "Anggaran",
+                mNoBudgets: "Tetapkan anggaran bulanan per kategori di Pengaturan Uang.",
+                mBills: "Tagihan dan langganan",
+                mLeftToPay: "Sisa yang harus dibayar bulan ini",
+                mPaidOn: "Dibayar {date}",
+                mOverdue: "Lewat jatuh tempo",
+                mDueIn: "Jatuh tempo {when}",
+                mDueOn: "Jatuh tempo {date}",
+                mNoBills: "Daftarkan tagihan dan langganan Anda di Pengaturan Uang untuk melihat yang sudah dan belum dibayar.",
+                mDays: "Per hari",
+                mLess: "Sedikit",
+                mMore: "Banyak",
+                mByCat: "Per kategori",
+                mVsLastMonth: "dibanding {month}",
+                mNew: "baru",
+                mList: "Transaksi",
+                mAllDays: "Sebulan penuh",
+                mShowAll: "Tampilkan semua {count}",
+                mNone: "Belum ada pengeluaran di bulan ini.",
+                mManual: "ditambahkan Anda",
+                mNoData: "Tidak ada data untuk bulan ini.",
+                mAmount: "Jumlah (IDR)",
+                mDate: "Tanggal",
+                mWhat: "Untuk apa",
+                mWhatPh: "contoh: Warung, parkir",
+                mCategory: "Kategori",
+                mPaid: "Dibayar dengan",
+                mCash: "Tunai",
+                mNote: "Catatan (opsional)",
+                mSave: "Simpan",
+                mCancel: "Batal",
+                mDelete: "Hapus",
+                mEdit: "Ubah pengeluaran",
+                mDeleteAsk: "Hapus pengeluaran ini?",
+                mSaved: "Tersimpan",
+                mDeleted: "Terhapus",
+                mSheetLink: "Tautan Google Sheet",
+                mMonthly: "Anggaran bulanan (IDR)",
+                mMonthlyHint: "Kosongkan untuk memakai jumlah anggaran per kategori.",
+                mCatBudgets: "Anggaran per kategori (IDR)",
+                mCardName: "Kartu, sesuai kolom Paid with",
+                mLimit: "Limit",
+                mStatementDay: "Tanggal cetak tagihan",
+                mDueDay: "Tanggal jatuh tempo",
+                mAddCard: "Tambah kartu",
+                mBillName: "Nama",
+                mBillAmount: "Jumlah",
+                mBillDay: "Jatuh tempo (tanggal)",
+                mBillMatch: "Cocok dengan merchant",
+                mAddBill: "Tambah tagihan",
+                mRemove: "Hapus",
+                mSettingsSaved: "Pengaturan Uang tersimpan",
+                mLocked: "Buka kunci catatan Anda terlebih dahulu."
+            }
+        };
+        var mt = function(key, vars) {
+            var str = (MT[state.lang] && MT[state.lang][key]) || MT.en[key] || key;
+            if (vars) { for (var k in vars) { str = str.split('{' + k + '}').join(vars[k]); } }
+            return str;
+        };
+
+        var MONEY_CATS = ['Food & drink', 'Groceries', 'Transport', 'Shopping', 'Travel & leisure', 'Bills', 'Subscriptions', 'Health', 'Personal care', 'Household', 'Other'];
+        var SHEETS_SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly';
+        var money = {
+            rows: [], loadedAt: 0, loading: false, error: '', needAuth: false,
+            rawManual: [], manual: [], settings: null, settingsCt: null,
+            day: '', cat: '', showAll: false, uid: null
+        };
+
+        /* ---------- Money helpers: numbers, dates, formatting ---------- */
+        var mNum = function(v) {
+            if (typeof v === 'number') return isFinite(v) ? v : 0;
+            var s = String(v == null ? '' : v).trim();
+            if (!s || s === '-') return 0;
+            var neg = /^\(.*\)$/.test(s) || /^-|^\u2212/.test(s);
+            s = s.replace(/[^0-9.,]/g, '');
+            // "1,234,567" or "1.234.567" are thousands; a single separator followed by 1 or 2 digits is a decimal
+            var m = s.match(/^(.*)[.,](\d{1,2})$/);
+            var n = m && !/[.,]\d{3}$/.test(s) ? parseFloat(m[1].replace(/[.,]/g, '') + '.' + m[2]) : parseFloat(s.replace(/[.,]/g, ''));
+            if (!isFinite(n)) return 0;
+            return neg ? -n : n;
+        };
+        var mDate = function(v) {
+            if (typeof v === 'number' && v > 20000 && v < 80000) {
+                var d = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 86400000);
+                return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+            }
+            var s = String(v == null ? '' : v).trim();
+            var a = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+            if (a) return a[1] + '-' + pad(+a[2]) + '-' + pad(+a[3]);
+            var b = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
+            if (b) return b[3] + '-' + pad(+b[2]) + '-' + pad(+b[1]);
+            var t0 = Date.parse(s);
+            return isFinite(t0) ? isoDate(new Date(t0)) : '';
+        };
+        var mLocale = function() { return state.lang === 'id' ? 'id-ID' : 'en-US'; };
+        var fmtIDR = function(n, signed) {
+            var v = Math.round(n || 0);
+            var s = new Intl.NumberFormat(mLocale(), { maximumFractionDigits: 0 }).format(Math.abs(v));
+            return (v < 0 ? '\u2212' : signed && v > 0 ? '+' : '') + 'Rp\u00a0' + s;
+        };
+        var fmtShortIDR = function(n) {
+            var v = Math.abs(n || 0), id = state.lang === 'id';
+            if (v >= 1e9) return (Math.round(v / 1e8) / 10).toLocaleString(mLocale()) + (id ? ' M' : 'B');
+            if (v >= 1e6) return (Math.round(v / 1e5) / 10).toLocaleString(mLocale()) + (id ? ' jt' : 'M');
+            if (v >= 1e3) return Math.round(v / 1e3).toLocaleString(mLocale()) + (id ? ' rb' : 'k');
+            return String(Math.round(v));
+        };
+        var fmtDay = function(iso) {
+            var p = String(iso).split('-');
+            var mon = i18n[state.lang].months[+p[1] - 1].slice(0, 3);
+            return state.lang === 'id' ? (+p[2]) + ' ' + mon : mon + ' ' + (+p[2]);
+        };
+        var monthKeyOf = function(y, m) { return y + '-' + pad(m + 1); };
+        var daysIn = function(y, m) { return new Date(y, m + 1, 0).getDate(); };
+        var dayDiff = function(fromIso, toIso) {
+            var a = fromIso.split('-'), b = toIso.split('-');
+            return Math.round((Date.UTC(+b[0], +b[1] - 1, +b[2]) - Date.UTC(+a[0], +a[1] - 1, +a[2])) / 86400000);
+        };
+        // A day of the month, moved back to the month's last day when the month is shorter
+        var dayInMonth = function(y, m, day) { return isoDate(new Date(y, m, Math.min(day, daysIn(y, m)))); };
+
+        /* ---------- Reading the sheet ---------- */
+        var sheetIdFrom = function(s) {
+            s = String(s || '').trim();
+            var m = s.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]{20,})/) || s.match(/^([a-zA-Z0-9_-]{30,})$/);
+            return m ? m[1] : '';
+        };
+        var parseSheetRows = function(values) {
+            if (!values || !values.length) return [];
+            var head = values[0].map(function (h) { return String(h || '').trim().toLowerCase(); });
+            var col = function(prefix) { for (var i = 0; i < head.length; i++) if (head[i].indexOf(prefix) === 0) return i; return -1; };
+            var c = { date: col('date'), time: col('time'), merchant: col('merchant'), category: col('category'), amount: col('amount'),
+                      type: col('type'), net: col('net'), paid: col('paid'), note: col('note') };
+            if (c.date < 0 || (c.amount < 0 && c.net < 0)) return [];
+            var out = [];
+            for (var r = 1; r < values.length; r++) {
+                var row = values[r] || [];
+                var date = mDate(row[c.date]);
+                if (!date) continue;
+                var netCell = c.net >= 0 ? row[c.net] : undefined;
+                var amt = netCell !== undefined && netCell !== '' ? mNum(netCell) : mNum(c.amount >= 0 ? row[c.amount] : 0);
+                out.push({
+                    id: 's' + r, src: 'sheet', date: date,
+                    time: c.time >= 0 ? String(row[c.time] == null ? '' : row[c.time]) : '',
+                    merchant: c.merchant >= 0 ? String(row[c.merchant] || '') : '',
+                    category: (c.category >= 0 && String(row[c.category] || '').trim()) || 'Other',
+                    amount: amt,
+                    type: c.type >= 0 ? String(row[c.type] || '') : '',
+                    paidWith: c.paid >= 0 ? String(row[c.paid] || '') : '',
+                    note: c.note >= 0 ? String(row[c.note] || '') : ''
+                });
+            }
+            return out;
+        };
+
+        // Google's short-lived read-only pass, kept for this browser tab only
+        var tokKey = function() { return 'woker_money_tok_' + (state.user ? state.user.uid : ''); };
+        var tokenGet = function() {
+            try {
+                var o = JSON.parse(sessionStorage.getItem(tokKey()) || 'null');
+                if (o && o.tok && o.exp > Date.now() + 60000) return o.tok;
+            } catch (e) {}
+            return null;
+        };
+        var tokenSet = function(tok, secs) {
+            try { sessionStorage.setItem(tokKey(), JSON.stringify({ tok: tok, exp: Date.now() + (parseInt(secs, 10) || 3600) * 1000 })); } catch (e) {}
+        };
+        var tokenClear = function() { try { sessionStorage.removeItem(tokKey()); } catch (e) {} };
+        var hintKey = function() { return 'woker_money_hint_' + (state.user ? state.user.uid : ''); };
+        var rowsKey = function() { return 'woker_money_rows_' + (state.user ? state.user.uid : ''); };
+
+        // Google sends the pass back to this page in a small window; the window hands it over and closes
+        var askSheetAccess = function(pickAccount) {
+            var st = 'wm-' + randomToken();
+            try { sessionStorage.setItem('woker_money_state', st); } catch (e) {}
+            var hint = lsGet(hintKey());
+            var params = {
+                client_id: GOOGLE_CLIENT_ID,
+                redirect_uri: appHomeUrl(),
+                response_type: 'token',
+                scope: SHEETS_SCOPE + ' email',
+                include_granted_scopes: 'true',
+                state: st
+            };
+            if (hint && !pickAccount) params.login_hint = hint; else params.prompt = 'select_account';
+            var url = 'https://accounts.google.com/o/oauth2/v2/auth?' + Object.keys(params).map(function (k) {
+                return k + '=' + encodeURIComponent(params[k]);
+            }).join('&');
+            var w = null;
+            try { w = window.open(url, 'woker-google', 'popup,width=500,height=680'); } catch (e) {}
+            if (!w) { try { sessionStorage.setItem('woker_tab', 'money'); sessionStorage.setItem('woker_money_redirect', '1'); } catch (e) {} location.assign(url); }
+        };
+        var takeTokenHash = function(hash) {
+            var p = {};
+            String(hash || '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); });
+            var st = null;
+            try { st = sessionStorage.getItem('woker_money_state'); } catch (e) {}
+            if (!st || p.state !== st) return;
+            try { sessionStorage.removeItem('woker_money_state'); } catch (e) {}
+            if (p.error || !p.access_token) {
+                money.error = p.error === 'access_denied' ? 'denied' : 'forbidden';
+                renderMoney();
+                return;
+            }
+            tokenSet(p.access_token, p.expires_in);
+            money.needAuth = false;
+            money.error = '';
+            // Remember which Google account holds the sheet, so the next pass needs no account picker
+            fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + p.access_token } })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (u) { if (u && u.email) lsSet(hintKey(), u.email); })
+                .catch(function () {});
+            loadSheet();
+        };
+        window.addEventListener('message', function (e) {
+            if (e.origin !== location.origin || !e.data || e.data.type !== 'woker-money-token') return;
+            takeTokenHash(e.data.hash);
+        });
+        try {
+            var moneyChannel = new BroadcastChannel('woker-money');
+            moneyChannel.onmessage = function (e) { if (e.data && e.data.type === 'woker-money-token') takeTokenHash(e.data.hash); };
+        } catch (e) {}
+
+        var loadSheet = function() {
+            var s = moneySettings();
+            var id = sheetIdFrom(s.sheet);
+            if (!id || !state.user) return;
+            var tok = tokenGet();
+            if (!tok) { money.needAuth = true; renderMoney(); return; }
+            if (money.loading) return;
+            money.loading = true;
+            renderMoney();
+            var uid = state.user.uid;
+            var url = 'https://sheets.googleapis.com/v4/spreadsheets/' + encodeURIComponent(id) + '/values/' +
+                encodeURIComponent('Transactions!A1:Z') + '?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING';
+            fetch(url, { headers: { Authorization: 'Bearer ' + tok } })
+                .then(function (res) {
+                    if (res.ok) return res.json();
+                    return res.json().catch(function () { return {}; }).then(function (j) {
+                        var msg = String((j && j.error && j.error.message) || '');
+                        if (res.status === 401) { tokenClear(); money.needAuth = true; throw { code: '' }; }
+                        if (res.status === 403 && /has not been used|is disabled|SERVICE_DISABLED/i.test(msg + JSON.stringify(j))) throw { code: 'api' };
+                        if (res.status === 403) throw { code: 'forbidden' };
+                        if (res.status === 404) throw { code: 'notfound' };
+                        if (res.status === 400 && /parse range|Unable to parse/i.test(msg)) throw { code: 'tab' };
+                        throw { code: 'net' };
+                    });
+                })
+                .then(function (j) {
+                    if (!state.user || state.user.uid !== uid) return;
+                    money.rows = parseSheetRows(j.values || []);
+                    money.loadedAt = Date.now();
+                    money.error = '';
+                    money.needAuth = false;
+                    try { sessionStorage.setItem(rowsKey(), JSON.stringify({ at: money.loadedAt, sheet: id, rows: money.rows })); } catch (e) {}
+                })
+                .catch(function (err) { money.error = (err && err.code !== undefined) ? err.code : 'net'; })
+                .then(function () { money.loading = false; renderMoney(); });
+        };
+        // The last read stays for this tab, so a reload shows figures straight away
+        var restoreRows = function() {
+            if (!state.user || money.uid === state.user.uid) return;
+            money.uid = state.user.uid;
+            money.rows = []; money.loadedAt = 0; money.error = ''; money.needAuth = false; money.settings = null; money.settingsCt = null;
+            try {
+                var o = JSON.parse(sessionStorage.getItem(rowsKey()) || 'null');
+                if (o && Array.isArray(o.rows)) { money.rows = o.rows; money.loadedAt = o.at || 0; money.cachedSheet = o.sheet; }
+            } catch (e) {}
+            var h = null;
+            try { h = sessionStorage.getItem('woker_money_hash'); sessionStorage.removeItem('woker_money_hash'); } catch (e) {}
+            if (h) setTimeout(function () { takeTokenHash(h); }, 0);
+        };
+
+        /* ---------- Settings and typed entries, in the person's own account ---------- */
+        var normSettings = function(o) {
+            o = o || {};
+            var num = function(v) { var n = mNum(v); return n > 0 ? n : 0; };
+            var day = function(v) { var n = parseInt(v, 10); return n >= 1 && n <= 31 ? n : 0; };
+            var budgets = {};
+            Object.keys(o.budgets || {}).forEach(function (k) { var n = num(o.budgets[k]); if (n) budgets[k] = n; });
+            return {
+                sheet: String(o.sheet || ''),
+                monthly: num(o.monthly),
+                budgets: budgets,
+                cards: (Array.isArray(o.cards) ? o.cards : []).map(function (c) {
+                    return { name: String(c.name || '').trim(), limit: num(c.limit), statementDay: day(c.statementDay), dueDay: day(c.dueDay) };
+                }).filter(function (c) { return c.name; }),
+                bills: (Array.isArray(o.bills) ? o.bills : []).map(function (b) {
+                    return { name: String(b.name || '').trim(), amount: num(b.amount), dueDay: day(b.dueDay), match: String(b.match || '').trim() };
+                }).filter(function (b) { return b.name; })
+            };
+        };
+        var moneySettings = function() {
+            var p = state.profile || {};
+            if (p.moneyEnc && p.moneyEnc.ct) {
+                if (money.settingsCt === p.moneyEnc.ct && money.settings) return money.settings;
+                var hit = decCache[p.moneyEnc.ct];
+                if (hit) { money.settings = normSettings(hit); money.settingsCt = p.moneyEnc.ct; return money.settings; }
+                if (state.encKey && money.opening !== p.moneyEnc.ct) {
+                    var ct = money.opening = p.moneyEnc.ct;
+                    openObj(p.moneyEnc).then(function (o) { decCache[ct] = o; renderMoney(); })
+                        .catch(function (err) { console.error('Decrypt money settings error:', err); });
+                }
+                return money.settings || normSettings({});
+            }
+            return normSettings(p.money);
+        };
+        var saveMoneySettings = async function(s) {
+            var fs = window.FirebaseServices;
+            if (!fs || !state.user) return;
+            s = normSettings(s);
+            if (encOn()) {
+                if (!state.encKey) { showInfoModal(mt('mLocked')); return; }
+                var box = await sealObj(s);
+                decCache[box.ct] = s;
+                money.settings = s; money.settingsCt = box.ct;
+                await writeLocal(fs.setDoc(profileRef(), { moneyEnc: box, money: null }, { merge: true }));
+            } else {
+                money.settings = s; money.settingsCt = null;
+                await writeLocal(fs.setDoc(profileRef(), { money: s, moneyEnc: null }, { merge: true }));
+            }
+        };
+        var moneyCol = function() {
+            var fs = window.FirebaseServices;
+            return fs.collection(fs.db, 'artifacts', fs.appId, 'users', state.user.uid, 'money');
+        };
+        var moneyRef = function(id) {
+            var fs = window.FirebaseServices;
+            return fs.doc(fs.db, 'artifacts', fs.appId, 'users', state.user.uid, 'money', id);
+        };
+        var MONEY_SECRET = ['amount', 'merchant', 'category', 'paidWith', 'note'];
+        var subscribeMoney = function() {
+            var fs = window.FirebaseServices;
+            if (state.unsubMoney) { state.unsubMoney(); state.unsubMoney = null; }
+            money.rawManual = []; money.manual = [];
+            state.unsubMoney = fs.onSnapshot(moneyCol(), function (snap) {
+                money.rawManual = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+                openManual();
+            }, function (err) {
+                if (lsGet(WIPE_FLAG)) return;
+                console.error('Money read error:', err);
+            });
+        };
+        var openManual = function() {
+            var list = money.rawManual || [];
+            var finish = function () {
+                money.manual = list.map(function (d) {
+                    var o = d.enc ? decCache[d.enc.ct] : null;
+                    var e = o ? Object.assign({}, d, o) : d;
+                    if (d.enc && !o) return null;
+                    return { id: d.id, src: 'manual', date: e.date, time: e.time || '', merchant: e.merchant || '', category: e.category || 'Other',
+                             amount: mNum(e.amount), type: 'Charge', paidWith: e.paidWith || '', note: e.note || '' };
+                }).filter(Boolean);
+                renderMoney();
+            };
+            var need = state.encKey ? list.filter(function (d) { return d.enc && !decCache[d.enc.ct]; }) : [];
+            if (!need.length) { finish(); return Promise.resolve(); }
+            return Promise.all(need.map(function (d) {
+                return openObj(d.enc).then(function (o) { decCache[d.enc.ct] = o; }).catch(function (err) { console.error('Decrypt money error:', err); });
+            })).then(finish);
+        };
+        var saveManual = async function(id, data) {
+            var fs = window.FirebaseServices;
+            if (!fs || !state.user) return;
+            var doc = { date: data.date, time: data.time || '', updatedAt: fs.serverTimestamp() };
+            if (encOn()) {
+                if (!state.encKey) { showInfoModal(mt('mLocked')); return; }
+                var secret = {};
+                MONEY_SECRET.forEach(function (f) { secret[f] = data[f]; });
+                doc.enc = await sealObj(secret);
+                decCache[doc.enc.ct] = secret;
+                MONEY_SECRET.forEach(function (f) { doc[f] = f === 'amount' ? 0 : ''; });
+            } else {
+                MONEY_SECRET.forEach(function (f) { doc[f] = data[f]; });
+                doc.enc = null;
+            }
+            if (id) await writeLocal(fs.setDoc(moneyRef(id), doc));
+            else { doc.createdAt = fs.serverTimestamp(); await writeLocal(fs.addDoc(moneyCol(), doc)); }
+            showToast(mt('mSaved'));
+        };
+
+        /* ---------- Figures for the month on screen ---------- */
+        var moneyModel = function() {
+            var s = moneySettings();
+            var y = state.currentYear, m = state.currentMonth;
+            var key = monthKeyOf(y, m);
+            var sheetId = sheetIdFrom(s.sheet);
+            var sheetRows = sheetId && (!money.cachedSheet || money.cachedSheet === sheetId || money.loadedAt) ? money.rows : [];
+            var all = sheetRows.concat(money.manual);
+            var inMonth = function(k) { return all.filter(function (r) { return r.date.slice(0, 7) === k; }); };
+            var rows = inMonth(key);
+            var today = getToday(), now = new Date();
+            var running = y === now.getFullYear() && m === now.getMonth();
+            var future = key > today.slice(0, 7);
+            var dim = daysIn(y, m);
+            var dayN = running ? now.getDate() : future ? 0 : dim;
+            var sum = function(list) { return list.reduce(function (a, r) { return a + r.amount; }, 0); };
+            var spent = sum(rows);
+
+            // The month before, over the same days while this month is still running
+            var pm = m === 0 ? 11 : m - 1, py = m === 0 ? y - 1 : y;
+            var prevRows = inMonth(monthKeyOf(py, pm));
+            var upTo = running && dayN < daysIn(py, pm) ? dayN : 0;
+            var prevSame = upTo ? prevRows.filter(function (r) { return +r.date.slice(8, 10) <= upTo; }) : prevRows;
+
+            var budget = s.monthly || Object.keys(s.budgets).reduce(function (a, k) { return a + s.budgets[k]; }, 0);
+            var daysLeft = running ? dim - dayN + 1 : 0;
+            var expected = budget ? budget * (dayN / dim) : 0;
+
+            var byCat = {}, byCatPrev = {}, byDay = {}, byPaid = {};
+            rows.forEach(function (r) {
+                byCat[r.category] = (byCat[r.category] || 0) + r.amount;
+                byDay[r.date] = (byDay[r.date] || 0) + r.amount;
+                var pw = r.paidWith || (r.src === 'manual' ? mt('mCash') : '');
+                if (pw) byPaid[pw] = (byPaid[pw] || 0) + r.amount;
+            });
+            prevSame.forEach(function (r) { byCatPrev[r.category] = (byCatPrev[r.category] || 0) + r.amount; });
+            var cats = Object.keys(byCat).concat(Object.keys(s.budgets)).filter(function (c, i, a) { return a.indexOf(c) === i; });
+
+            // Cards: spending since the last statement, and the next due date, counted from today
+            var cards = s.cards.map(function (c) {
+                var start = '', due = '', cycleSpent = 0;
+                if (c.statementDay) {
+                    var stmt = dayInMonth(now.getFullYear(), now.getMonth(), c.statementDay);
+                    if (stmt >= today) stmt = dayInMonth(now.getFullYear(), now.getMonth() - 1, c.statementDay);
+                    var sd = new Date(+stmt.slice(0, 4), +stmt.slice(5, 7) - 1, +stmt.slice(8, 10) + 1);
+                    start = isoDate(sd);
+                    cycleSpent = sum(all.filter(function (r) { return r.paidWith === c.name && r.date >= start && r.date <= today; }));
+                }
+                if (c.dueDay) {
+                    due = dayInMonth(now.getFullYear(), now.getMonth(), c.dueDay);
+                    if (due < today) due = dayInMonth(now.getFullYear(), now.getMonth() + 1, c.dueDay);
+                }
+                return { name: c.name, limit: c.limit, start: start, cycleSpent: cycleSpent, left: c.limit ? c.limit - cycleSpent : null, due: due,
+                         dueIn: due ? dayDiff(today, due) : null, monthSpent: byPaid[c.name] || 0 };
+            });
+
+            // Bills: paid once a matching charge shows in the month
+            var bills = s.bills.map(function (b) {
+                var word = (b.match || b.name).toLowerCase();
+                var hit = rows.filter(function (r) { return r.amount > 0 && (r.merchant + ' ' + r.note).toLowerCase().indexOf(word) >= 0; })
+                    .sort(function (a, b2) { return a.date < b2.date ? -1 : 1; })[0];
+                var due = b.dueDay ? dayInMonth(y, m, b.dueDay) : '';
+                var st = hit ? 'paid' : future ? 'due' : due && due < today ? 'overdue' : 'due';
+                return { name: b.name, amount: hit ? hit.amount : b.amount, due: due, dueIn: due ? dayDiff(today, due) : null, state: st, paidOn: hit ? hit.date : '' };
+            }).sort(function (a, b2) { return (a.state === 'paid') - (b2.state === 'paid') || String(a.due).localeCompare(String(b2.due)); });
+            var leftToPay = bills.filter(function (b) { return b.state !== 'paid'; }).reduce(function (a, b) { return a + b.amount; }, 0);
+
+            return {
+                s: s, key: key, y: y, m: m, rows: rows, spent: spent, running: running, future: future, dim: dim, dayN: dayN, today: today,
+                prevTotal: sum(prevSame), prevName: i18n[state.lang].months[pm], upTo: upTo, hasPrev: prevRows.length > 0,
+                budget: budget, daysLeft: daysLeft, expected: expected,
+                byCat: byCat, byCatPrev: byCatPrev, cats: cats, byDay: byDay, byPaid: byPaid,
+                cards: cards, bills: bills, leftToPay: leftToPay, sheetId: sheetId
+            };
+        };
+
+        /* ---------- Drawing the tab ---------- */
+        var agoText = function(at) {
+            var mins = Math.floor((Date.now() - at) / 60000);
+            if (mins < 1) return mt('mJustNow');
+            if (mins < 60) return mt('mMinAgo', { n: mins });
+            return mt('mHourAgo', { n: Math.floor(mins / 60) });
+        };
+        var whenText = function(n, iso) {
+            if (n === 0) return mt('mToday');
+            if (n === 1) return mt('mTomorrow');
+            if (n > 1 && n <= 14) return mt('mInDays', { n: n });
+            return fmtDay(iso);
+        };
+        var sourceBar = function(md) {
+            var err = money.error;
+            var msg = '', act = '';
+            if (money.loading) msg = '<span class="spinner" aria-hidden="true"></span>' + mt('mLoading');
+            else if (err === 'api') msg = mt('mErrApi');
+            else if (err === 'forbidden') { msg = mt('mErrForbidden'); act = '<button type="button" class="btn btn-ghost btn-sm" data-m-connect="pick"><i data-lucide="link"></i>' + mt('mConnect') + '</button>'; }
+            else if (err === 'notfound') msg = mt('mErrNotFound');
+            else if (err === 'tab') msg = mt('mErrTab');
+            else if (err === 'denied') { msg = mt('mErrDenied'); act = '<button type="button" class="btn btn-ghost btn-sm" data-m-connect>' + mt('mConnect') + '</button>'; }
+            else if (err === 'net') { msg = mt('mErrNet'); act = '<button type="button" class="btn btn-ghost btn-sm" data-m-refresh><i data-lucide="refresh-cw"></i>' + mt('mRefresh') + '</button>'; }
+            else if (!money.loadedAt) { msg = ''; act = '<button type="button" class="btn btn-primary btn-sm" data-m-connect><i data-lucide="link"></i>' + mt('mConnect') + '</button>'; }
+            else if (money.needAuth || !tokenGet()) { msg = mt('mFromSheet', { ago: agoText(money.loadedAt) }); act = '<button type="button" class="btn btn-ghost btn-sm" data-m-connect><i data-lucide="refresh-cw"></i>' + mt('mReconnect') + '</button>'; }
+            else { msg = mt('mFromSheet', { ago: agoText(money.loadedAt) }); act = '<button type="button" class="btn btn-ghost btn-sm" data-m-refresh><i data-lucide="refresh-cw"></i>' + mt('mRefresh') + '</button>'; }
+            var warn = err && err !== '' && !money.loading;
+            return '<div class="m-source' + (warn ? ' is-warn' : '') + '" role="status"><p>' + msg + '</p>' + act + '</div>';
+        };
+
+        var heroHTML = function(md) {
+            var month = i18n[state.lang].months[md.m];
+            var n = md.rows.length;
+            var meta = n + ' ' + (n === 1 ? mt('mTxOne') : mt('mTx'));
+            if (md.hasPrev && (md.spent || md.prevTotal)) {
+                var period = !md.upTo ? md.prevName : state.lang === 'id' ? '1 sampai ' + md.upTo + ' ' + md.prevName : md.prevName + ' 1 to ' + md.upTo;
+                meta += ' · ' + fmtIDR(md.spent - md.prevTotal, true) + ' ' + mt('mVsPrev', { period: period });
+            }
+            var budgetHTML = '';
+            if (md.budget && !md.future) {
+                var left = md.budget - md.spent;
+                var pct = Math.min(100, md.spent / md.budget * 100);
+                var pace = md.running ? md.expected / md.budget * 100 : 100;
+                var ahead = md.running && md.spent > md.expected;
+                budgetHTML =
+                    '<div class="m-budget">' +
+                    '  <div class="m-budget-row"><div><p class="summary-label">' + (left >= 0 ? mt('mBudgetLeft') : mt('mOver')) + '</p>' +
+                    '    <p class="m-fig' + (left < 0 ? ' is-neg' : '') + '">' + fmtIDR(Math.abs(left)) + '</p><p class="m-sub">' + mt('mOfBudget', { amount: fmtIDR(md.budget) }) + '</p></div>' +
+                    (md.running ? '<div><p class="summary-label">' + mt('mSafeDay') + '</p><p class="m-fig">' + fmtIDR(Math.max(0, left) / md.daysLeft) + '</p>' +
+                        '<p class="m-sub ' + (ahead ? 'is-live' : 'is-ok') + '"><i data-lucide="' + (ahead ? 'trending-up' : 'check') + '"></i>' +
+                        (ahead ? mt('mAhead', { amount: fmtIDR(md.spent - md.expected) }) : mt('mOnPace')) + '</p></div>' : '') +
+                    '  </div>' +
+                    '  <div class="m-meter" role="img" aria-label="' + Math.round(pct) + '%"><span class="m-meter-fill' + (left < 0 ? ' is-neg' : ahead ? ' is-live' : '') + '" style="width:' + pct.toFixed(1) + '%"></span>' +
+                         (md.running ? '<span class="m-meter-pace" style="left:' + pace.toFixed(1) + '%"></span>' : '') + '</div>' +
+                    '</div>';
+            }
+            return '<div class="card m-hero">' +
+                '  <div class="summary-head"><p class="summary-label">' + mt('mSpentIn', { month: month + ' ' + md.y }) + '</p>' +
+                '    <div class="m-hero-actions"><button type="button" class="icon-btn" data-m-settings aria-label="' + mt('mSetup') + '" title="' + mt('mSetup') + '"><i data-lucide="sliders-horizontal"></i></button></div></div>' +
+                '  <div class="summary-figure m-total">' + fmtIDR(md.spent).replace('Rp\u00a0', '<span class="m-cur">Rp</span>') + '</div>' +
+                '  <p class="summary-meta">' + meta + '</p>' +
+                   budgetHTML +
+                '  <div class="summary-actions"><button type="button" class="btn btn-primary" data-m-add><i data-lucide="plus"></i>' + mt('mAdd') + '</button></div>' +
+                '</div>';
+        };
+
+        var cardsHTML = function(md) {
+            var body;
+            if (!md.cards.length) {
+                var paid = Object.keys(md.byPaid).sort(function (a, b) { return md.byPaid[b] - md.byPaid[a]; });
+                body = (paid.length ? '<ul class="m-plain">' + paid.map(function (p) {
+                    return '<li><span>' + esc(p) + '</span><span class="mono">' + fmtIDR(md.byPaid[p]) + '</span></li>';
+                }).join('') + '</ul>' : '') + '<p class="m-hint">' + mt('mNoCards') + '</p>';
+            } else {
+                body = '<ul class="m-cards">' + md.cards.map(function (c) {
+                    var pct = c.limit ? Math.min(100, Math.max(0, c.cycleSpent / c.limit * 100)) : 0;
+                    return '<li class="m-cardrow">' +
+                        '<div class="m-cardrow-head"><span class="m-cardname"><i data-lucide="credit-card"></i>' + esc(c.name) + '</span>' +
+                        (c.due ? '<span class="m-due' + (c.dueIn <= 3 ? ' is-live' : '') + '">' + mt('mPayBy', { date: fmtDay(c.due) }) + ' · ' + whenText(c.dueIn, c.due) + '</span>' : '') + '</div>' +
+                        (c.limit ? '<p class="m-fig">' + fmtIDR(c.left) + '</p><p class="m-sub">' + mt('mLimitLeft') + (c.start ? ' · ' + fmtIDR(c.cycleSpent) + ' ' + mt('mSpentCycle', { date: fmtDay(c.start) }) : '') + '</p>' +
+                            '<div class="m-meter"><span class="m-meter-fill' + (pct > 90 ? ' is-neg' : '') + '" style="width:' + pct.toFixed(1) + '%"></span></div>'
+                            : '<p class="m-fig">' + fmtIDR(c.monthSpent) + '</p>') +
+                        '</li>';
+                }).join('') + '</ul>' + (md.cards.some(function (c) { return c.limit; }) ? '<p class="m-hint">' + mt('mCycleNote') + '</p>' : '');
+            }
+            return '<section class="card m-panel"><h2 class="m-title">' + (md.cards.length ? mt('mCards') : mt('mPaidWith')) + '</h2>' + body + '</section>';
+        };
+
+        var budgetsHTML = function(md) {
+            var keys = Object.keys(md.s.budgets);
+            if (!keys.length) return '';
+            var list = keys.map(function (k) { return { name: k, budget: md.s.budgets[k], spent: md.byCat[k] || 0 }; })
+                .sort(function (a, b) { return b.spent / b.budget - a.spent / a.budget; });
+            var pace = md.running ? md.dayN / md.dim * 100 : 100;
+            return '<section class="card m-panel"><h2 class="m-title">' + mt('mBudgets') + '</h2><ol class="m-bars">' + list.map(function (b) {
+                var pct = Math.min(100, b.spent / b.budget * 100), over = b.spent > b.budget;
+                var ahead = md.running && b.spent > b.budget * md.dayN / md.dim;
+                return '<li><div class="client-bar-head"><span class="client-bar-name">' + esc(b.name) + '</span><span class="client-bar-hours">' +
+                    fmtShortIDR(b.spent) + ' / ' + fmtShortIDR(b.budget) + '</span></div>' +
+                    '<div class="m-meter is-thin"><span class="m-meter-fill' + (over ? ' is-neg' : ahead ? ' is-live' : '') + '" style="width:' + pct.toFixed(1) + '%"></span>' +
+                    (md.running ? '<span class="m-meter-pace" style="left:' + pace.toFixed(1) + '%"></span>' : '') + '</div>' +
+                    '<p class="m-sub">' + (over ? mt('mOver') + ' ' + fmtIDR(b.spent - b.budget) : mt('mBudgetLeft') + ' ' + fmtIDR(b.budget - b.spent)) + '</p></li>';
+            }).join('') + '</ol></section>';
+        };
+
+        var billsHTML = function(md) {
+            if (!md.bills.length) return '<section class="card m-panel"><h2 class="m-title">' + mt('mBills') + '</h2><p class="m-hint">' + mt('mNoBills') + '</p></section>';
+            return '<section class="card m-panel"><div class="m-title-row"><h2 class="m-title">' + mt('mBills') + '</h2>' +
+                '<span class="m-sub">' + mt('mLeftToPay') + ' <strong class="mono">' + fmtIDR(md.leftToPay) + '</strong></span></div>' +
+                '<ul class="m-bills">' + md.bills.map(function (b) {
+                    var tag = b.state === 'paid' ? '<span class="m-tag is-ok"><i data-lucide="check"></i>' + mt('mPaidOn', { date: fmtDay(b.paidOn) }) + '</span>'
+                        : b.state === 'overdue' ? '<span class="m-tag is-neg"><i data-lucide="circle-alert"></i>' + mt('mOverdue') + ' · ' + fmtDay(b.due) + '</span>'
+                        : b.due ? '<span class="m-tag' + (b.dueIn !== null && b.dueIn <= 3 ? ' is-live' : '') + '"><i data-lucide="clock"></i>' +
+                            (md.running && b.dueIn >= 0 ? mt('mDueIn', { when: whenText(b.dueIn, b.due) }) : mt('mDueOn', { date: fmtDay(b.due) })) + '</span>' : '';
+                    return '<li class="' + (b.state === 'paid' ? 'is-paid' : '') + '"><span class="m-bill-name">' + esc(b.name) + '</span>' + tag +
+                        '<span class="mono m-bill-amt">' + fmtIDR(b.amount) + '</span></li>';
+                }).join('') + '</ul></section>';
+        };
+
+        // A square per day, darker the more was spent; tap a day to see its spending
+        var calendarHTML = function(md) {
+            var first = new Date(md.y, md.m, 1).getDay();
+            var lead = (first + 6) % 7;
+            var vals = Object.keys(md.byDay).map(function (k) { return md.byDay[k]; }).filter(function (v) { return v > 0; });
+            var max = vals.length ? Math.max.apply(null, vals) : 0;
+            var level = function(v) { if (!(v > 0) || !max) return 0; var r = v / max; return r > 0.75 ? 4 : r > 0.4 ? 3 : r > 0.15 ? 2 : 1; };
+            var dn = state.lang === 'id' ? ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            var cells = '';
+            for (var i = 0; i < lead; i++) cells += '<span class="m-day is-blank" aria-hidden="true"></span>';
+            for (var d = 1; d <= md.dim; d++) {
+                var iso = md.key + '-' + pad(d), v = md.byDay[iso] || 0;
+                var cls = 'm-day lv' + level(v) + (iso === md.today ? ' is-today' : '') + (iso > md.today ? ' is-future' : '') + (money.day === iso ? ' is-picked' : '');
+                cells += '<button type="button" class="' + cls + '" data-m-day="' + iso + '" aria-pressed="' + (money.day === iso) + '" title="' + fmtDay(iso) + ': ' + fmtIDR(v) + '" aria-label="' + fmtDay(iso) + ', ' + fmtIDR(v) + '"><span>' + d + '</span></button>';
+            }
+            return '<section class="card m-panel"><h2 class="m-title">' + mt('mDays') + '</h2>' +
+                '<div class="m-cal-head" aria-hidden="true">' + dn.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>' +
+                '<div class="m-cal">' + cells + '</div>' +
+                '<div class="m-legend" aria-hidden="true"><span>' + mt('mLess') + '</span><i class="m-day lv0"></i><i class="m-day lv1"></i><i class="m-day lv2"></i><i class="m-day lv3"></i><i class="m-day lv4"></i><span>' + mt('mMore') + '</span></div>' +
+                '</section>';
+        };
+
+        var categoriesHTML = function(md) {
+            var list = Object.keys(md.byCat).map(function (k) { return { name: k, v: md.byCat[k], prev: md.byCatPrev[k] || 0 }; })
+                .filter(function (c) { return c.v !== 0; })
+                .sort(function (a, b) { return b.v - a.v; });
+            if (!list.length) return '<section class="card m-panel"><h2 class="m-title">' + mt('mByCat') + '</h2><p class="m-hint">' + mt('mNoData') + '</p></section>';
+            var max = Math.max(list[0].v, 1);
+            return '<section class="card m-panel"><div class="m-title-row"><h2 class="m-title">' + mt('mByCat') + '</h2>' +
+                (md.hasPrev ? '<span class="m-sub">' + mt('mVsLastMonth', { month: md.prevName }) + '</span>' : '') + '</div>' +
+                '<ol class="client-bars' + (money.cat ? ' has-selection' : '') + '">' + list.map(function (c) {
+                    var on = money.cat === c.name;
+                    var share = md.spent > 0 ? Math.round(c.v / md.spent * 100) : 0;
+                    var delta = md.hasPrev ? (c.prev ? '<span class="m-delta' + (c.v > c.prev ? ' is-up' : ' is-down') + '">' + fmtShortIDR(c.v - c.prev).replace(/^/, c.v >= c.prev ? '+' : '\u2212') + '</span>'
+                        : '<span class="m-delta is-up">' + mt('mNew') + '</span>') : '';
+                    return '<li' + (on ? ' class="is-selected"' : '') + '><button type="button" class="client-bar" data-m-cat="' + esc(c.name) + '" aria-pressed="' + on + '">' +
+                        '<span class="client-bar-head"><span class="client-bar-name">' + esc(c.name) + ' <span class="m-share">' + share + '%</span></span>' +
+                        '<span class="client-bar-hours">' + delta + fmtIDR(c.v) + '</span></span>' +
+                        '<span class="client-bar-track"><span class="client-bar-fill" style="width:' + (c.v > 0 ? Math.max(2, c.v / max * 100) : 0).toFixed(1) + '%"></span></span></button></li>';
+                }).join('') + '</ol></section>';
+        };
+
+        var listHTML = function(md) {
+            var rows = md.rows.filter(function (r) { return (!money.day || r.date === money.day) && (!money.cat || r.category === money.cat); })
+                .sort(function (a, b) { return (b.date + b.time).localeCompare(a.date + a.time); });
+            var filters = '';
+            if (money.day || money.cat) {
+                filters = '<div class="m-filters">' +
+                    (money.day ? '<button type="button" class="assoc-chip" data-m-clear="day">' + fmtDay(money.day) + '<i data-lucide="x"></i></button>' : '') +
+                    (money.cat ? '<button type="button" class="assoc-chip" data-m-clear="cat">' + esc(money.cat) + '<i data-lucide="x"></i></button>' : '') +
+                    '<span class="mono m-sub">' + fmtIDR(rows.reduce(function (a, r) { return a + r.amount; }, 0)) + '</span></div>';
+            }
+            var shown = money.showAll ? rows : rows.slice(0, 25);
+            var lastDay = '';
+            var items = shown.map(function (r) {
+                var head = '';
+                if (r.date !== lastDay) { lastDay = r.date; head = '<li class="m-dayhead"><span>' + fmtDay(r.date) + '</span><span class="mono">' + fmtIDR(md.byDay[r.date] || 0) + '</span></li>'; }
+                var sub = [r.category, r.paidWith || (r.src === 'manual' ? mt('mCash') : ''), r.time].filter(Boolean).map(esc).join(' · ');
+                return head + '<li class="m-tx' + (r.src === 'manual' ? ' is-manual' : '') + '">' +
+                    (r.src === 'manual' ? '<button type="button" class="m-tx-main" data-m-edit="' + esc(r.id) + '">' : '<div class="m-tx-main">') +
+                    '<span class="m-tx-name">' + esc(r.merchant || r.category) + (r.src === 'manual' ? ' <span class="m-tag">' + mt('mManual') + '</span>' : '') + '</span>' +
+                    '<span class="m-tx-sub">' + sub + (r.note ? ' · ' + esc(r.note) : '') + '</span>' +
+                    (r.src === 'manual' ? '</button>' : '</div>') +
+                    '<span class="mono m-tx-amt' + (r.amount < 0 ? ' is-in' : '') + '">' + fmtIDR(r.amount) + '</span></li>';
+            }).join('');
+            return '<section class="m-list"><div class="list-head"><h2 class="list-title">' + mt('mList') + '</h2><span class="count-badge">' + rows.length + '</span></div>' +
+                filters +
+                (rows.length ? '<ul class="card m-txs">' + items + '</ul>' +
+                    (rows.length > shown.length ? '<button type="button" class="btn-link small m-more" data-m-all>' + mt('mShowAll', { count: rows.length }) + '</button>' : '')
+                    : '<div class="card empty-state"><i data-lucide="wallet"></i><p class="empty-title">' + mt('mNone') + '</p></div>') +
+                '</section>';
+        };
+
+        var linkSheetHTML = function() {
+            return '<div class="card m-link">' +
+                '<div class="modal-icon"><i data-lucide="file-spreadsheet"></i></div>' +
+                '<h2 class="modal-title">' + mt('mLinkTitle') + '</h2>' +
+                '<p class="modal-sub">' + mt('mLinkSub') + '</p>' +
+                '<form class="m-link-form" data-m-link-form><div class="field"><label class="label" for="m-link">' + mt('mSheetLink') + '</label>' +
+                '<input id="m-link" type="url" inputmode="url" autocomplete="off" placeholder="' + mt('mLinkPh') + '" required></div>' +
+                '<p class="m-hint" id="m-link-err" hidden>' + mt('mBadLink') + '</p>' +
+                '<div class="btn-row"><button type="submit" class="btn btn-primary">' + mt('mLinkSave') + '</button>' +
+                '<button type="button" class="btn btn-ghost" data-m-add><i data-lucide="plus"></i>' + mt('mAdd') + '</button></div></form>' +
+                '</div>';
+        };
+
+        var renderMoney = function() {
+            var rootEl = $('#money-root');
+            if (!rootEl || !state.user) return;
+            restoreRows();
+            if (money.rawManual.some(function (d) { return d.enc && !decCache[d.enc.ct]; }) && state.encKey && !money.openingManual) {
+                money.openingManual = true;
+                openManual().then(function () { money.openingManual = false; });
+            }
+            var md = moneyModel();
+            var hasSheet = !!md.sheetId;
+            if (!hasSheet && !money.manual.length) { rootEl.innerHTML = linkSheetHTML(); refreshIcons(); return; }
+            rootEl.innerHTML =
+                (hasSheet ? sourceBar(md) : '') +
+                '<div class="m-grid">' +
+                '  <div class="m-col">' + heroHTML(md) + budgetsHTML(md) + '</div>' +
+                '  <div class="m-col">' + cardsHTML(md) + billsHTML(md) + '</div>' +
+                '  <div class="m-col">' + calendarHTML(md) + '</div>' +
+                '  <div class="m-col">' + categoriesHTML(md) + '</div>' +
+                '</div>' +
+                listHTML(md);
+            refreshIcons();
+        };
+
+        /* ---------- Forms: add or change a spending, Money settings ---------- */
+        var openSpendForm = function(entry) {
+            var known = {};
+            MONEY_CATS.forEach(function (c) { known[c] = 1; });
+            money.rows.concat(money.manual).forEach(function (r) { if (r.category) known[r.category] = 1; });
+            var paid = {}; paid[mt('mCash')] = 1;
+            money.rows.concat(money.manual).forEach(function (r) { if (r.paidWith) paid[r.paidWith] = 1; });
+            var e = entry || { date: getToday(), category: 'Food & drink', paidWith: mt('mCash') };
+            var overlay = makeSheet(openModal(
+                '<h2 class="modal-title">' + (entry ? mt('mEdit') : mt('mAdd')) + '</h2>' +
+                '<form class="m-form" id="m-spend-form" autocomplete="off">' +
+                '  <div class="field"><label class="label" for="m-amt">' + mt('mAmount') + '</label>' +
+                '    <input id="m-amt" type="text" inputmode="numeric" class="mono" required value="' + (entry ? esc(Math.round(e.amount)) : '') + '"></div>' +
+                '  <div class="field-row"><div class="field"><label class="label" for="m-what">' + mt('mWhat') + '</label>' +
+                '    <input id="m-what" type="text" placeholder="' + mt('mWhatPh') + '" value="' + esc(e.merchant || '') + '"></div>' +
+                '    <div class="field"><label class="label" for="m-date">' + mt('mDate') + '</label><input id="m-date" type="date" required value="' + esc(e.date) + '"></div></div>' +
+                '  <div class="field-row"><div class="field"><label class="label" for="m-cat">' + mt('mCategory') + '</label><select id="m-cat">' +
+                     Object.keys(known).map(function (c) { return '<option' + (c === e.category ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></div>' +
+                '    <div class="field"><label class="label" for="m-paid">' + mt('mPaid') + '</label><input id="m-paid" type="text" list="m-paid-list" value="' + esc(e.paidWith || '') + '">' +
+                '    <datalist id="m-paid-list">' + Object.keys(paid).map(function (p) { return '<option value="' + esc(p) + '">'; }).join('') + '</datalist></div></div>' +
+                '  <div class="field"><label class="label" for="m-note">' + mt('mNote') + '</label><input id="m-note" type="text" value="' + esc(e.note || '') + '"></div>' +
+                '  <div class="modal-actions">' +
+                     (entry ? '<button type="button" class="btn btn-ghost m-del" data-m-del><i data-lucide="trash-2"></i>' + mt('mDelete') + '</button>' : '') +
+                '    <button type="button" class="btn btn-ghost" data-modal-close>' + mt('mCancel') + '</button>' +
+                '    <button type="submit" class="btn btn-primary">' + mt('mSave') + '</button></div>' +
+                '</form>', true));
+            overlay.querySelector('[data-modal-close]').addEventListener('click', function () { closeModal(overlay); });
+            var amt = overlay.querySelector('#m-amt');
+            amt.addEventListener('input', function () {
+                var n = mNum(amt.value);
+                amt.value = n ? new Intl.NumberFormat(mLocale(), { maximumFractionDigits: 0 }).format(n) : amt.value.replace(/[^0-9]/g, '');
+            });
+            var del = overlay.querySelector('[data-m-del]');
+            if (del) del.addEventListener('click', function () {
+                closeModal(overlay);
+                showConfirm(mt('mDeleteAsk'), mt('mDelete'), function () {
+                    var fs = window.FirebaseServices;
+                    writeLocal(fs.deleteDoc(moneyRef(entry.id)));
+                    showToast(mt('mDeleted'));
+                });
+            });
+            overlay.querySelector('#m-spend-form').addEventListener('submit', function (ev) {
+                ev.preventDefault();
+                var n = mNum(amt.value);
+                if (!n) { amt.focus(); return; }
+                saveManual(entry ? entry.id : null, {
+                    date: overlay.querySelector('#m-date').value || getToday(),
+                    time: entry ? entry.time || '' : (overlay.querySelector('#m-date').value === getToday() ? getCurrentTime() : ''),
+                    amount: n,
+                    merchant: overlay.querySelector('#m-what').value.trim(),
+                    category: overlay.querySelector('#m-cat').value,
+                    paidWith: overlay.querySelector('#m-paid').value.trim() || mt('mCash'),
+                    note: overlay.querySelector('#m-note').value.trim()
+                });
+                closeModal(overlay);
+            });
+        };
+
+        var openMoneySettings = function() {
+            var s = moneySettings();
+            var cats = MONEY_CATS.slice();
+            money.rows.concat(money.manual).forEach(function (r) { if (r.category && cats.indexOf(r.category) < 0) cats.push(r.category); });
+            Object.keys(s.budgets).forEach(function (k) { if (cats.indexOf(k) < 0) cats.push(k); });
+            var paid = {};
+            money.rows.forEach(function (r) { if (r.paidWith) paid[r.paidWith] = 1; });
+            var nf = function(v) { return v ? new Intl.NumberFormat(mLocale(), { maximumFractionDigits: 0 }).format(v) : ''; };
+            var cardRow = function(c) {
+                return '<div class="m-set-row" data-card><div class="field"><label class="label">' + mt('mCardName') + '</label><input type="text" list="m-paid-set" data-k="name" value="' + esc(c.name || '') + '"></div>' +
+                    '<div class="field"><label class="label">' + mt('mLimit') + '</label><input type="text" inputmode="numeric" class="mono" data-k="limit" value="' + nf(c.limit) + '"></div>' +
+                    '<div class="field is-day"><label class="label">' + mt('mStatementDay') + '</label><input type="number" min="1" max="31" class="mono" data-k="statementDay" value="' + (c.statementDay || '') + '"></div>' +
+                    '<div class="field is-day"><label class="label">' + mt('mDueDay') + '</label><input type="number" min="1" max="31" class="mono" data-k="dueDay" value="' + (c.dueDay || '') + '"></div>' +
+                    '<button type="button" class="icon-btn" data-m-rm aria-label="' + mt('mRemove') + '"><i data-lucide="x"></i></button></div>';
+            };
+            var billRow = function(b) {
+                return '<div class="m-set-row" data-bill><div class="field"><label class="label">' + mt('mBillName') + '</label><input type="text" data-k="name" value="' + esc(b.name || '') + '"></div>' +
+                    '<div class="field"><label class="label">' + mt('mBillAmount') + '</label><input type="text" inputmode="numeric" class="mono" data-k="amount" value="' + nf(b.amount) + '"></div>' +
+                    '<div class="field is-day"><label class="label">' + mt('mBillDay') + '</label><input type="number" min="1" max="31" class="mono" data-k="dueDay" value="' + (b.dueDay || '') + '"></div>' +
+                    '<div class="field"><label class="label">' + mt('mBillMatch') + '</label><input type="text" data-k="match" value="' + esc(b.match || '') + '"></div>' +
+                    '<button type="button" class="icon-btn" data-m-rm aria-label="' + mt('mRemove') + '"><i data-lucide="x"></i></button></div>';
+            };
+            var overlay = makeSheet(openModal(
+                '<h2 class="modal-title">' + mt('mSetup') + '</h2>' +
+                '<form class="m-form" id="m-set-form" autocomplete="off">' +
+                '  <div class="field"><label class="label" for="m-set-sheet">' + mt('mSheetLink') + '</label><input id="m-set-sheet" type="url" placeholder="' + mt('mLinkPh') + '" value="' + esc(s.sheet) + '"></div>' +
+                '  <div class="field"><label class="label" for="m-set-monthly">' + mt('mMonthly') + '</label><input id="m-set-monthly" type="text" inputmode="numeric" class="mono" value="' + nf(s.monthly) + '"><p class="m-hint">' + mt('mMonthlyHint') + '</p></div>' +
+                '  <h3 class="m-set-title">' + mt('mCatBudgets') + '</h3><div class="m-set-cats">' +
+                     cats.map(function (c) { return '<div class="field"><label class="label">' + esc(c) + '</label><input type="text" inputmode="numeric" class="mono" data-budget="' + esc(c) + '" value="' + nf(s.budgets[c]) + '"></div>'; }).join('') + '</div>' +
+                '  <h3 class="m-set-title">' + mt('mCards') + '</h3><div id="m-set-cards">' + s.cards.map(cardRow).join('') + '</div>' +
+                '  <button type="button" class="add-team" data-m-add-card><i data-lucide="plus"></i>' + mt('mAddCard') + '</button>' +
+                '  <datalist id="m-paid-set">' + Object.keys(paid).map(function (p) { return '<option value="' + esc(p) + '">'; }).join('') + '</datalist>' +
+                '  <h3 class="m-set-title">' + mt('mBills') + '</h3><div id="m-set-bills">' + s.bills.map(billRow).join('') + '</div>' +
+                '  <button type="button" class="add-team" data-m-add-bill><i data-lucide="plus"></i>' + mt('mAddBill') + '</button>' +
+                '  <div class="modal-actions"><button type="button" class="btn btn-ghost" data-modal-close>' + mt('mCancel') + '</button><button type="submit" class="btn btn-primary">' + mt('mSave') + '</button></div>' +
+                '</form>', true));
+            overlay.querySelector('.modal-panel').classList.add('modal-wide');
+            overlay.querySelector('[data-modal-close]').addEventListener('click', function () { closeModal(overlay); });
+            overlay.addEventListener('click', function (ev) {
+                var rm = ev.target.closest('[data-m-rm]');
+                if (rm) { rm.parentNode.remove(); return; }
+                if (ev.target.closest('[data-m-add-card]')) { overlay.querySelector('#m-set-cards').insertAdjacentHTML('beforeend', cardRow({})); refreshIcons(); }
+                if (ev.target.closest('[data-m-add-bill]')) { overlay.querySelector('#m-set-bills').insertAdjacentHTML('beforeend', billRow({})); refreshIcons(); }
+            });
+            overlay.querySelector('#m-set-form').addEventListener('submit', function (ev) {
+                ev.preventDefault();
+                var sheet = overlay.querySelector('#m-set-sheet').value.trim();
+                if (sheet && !sheetIdFrom(sheet)) { showInfoModal(mt('mBadLink')); return; }
+                var read = function(row) { var o = {}; row.querySelectorAll('[data-k]').forEach(function (i) { o[i.dataset.k] = i.value; }); return o; };
+                var budgets = {};
+                overlay.querySelectorAll('[data-budget]').forEach(function (i) { if (mNum(i.value) > 0) budgets[i.dataset.budget] = mNum(i.value); });
+                var next = {
+                    sheet: sheet,
+                    monthly: overlay.querySelector('#m-set-monthly').value,
+                    budgets: budgets,
+                    cards: Array.prototype.map.call(overlay.querySelectorAll('[data-card]'), read),
+                    bills: Array.prototype.map.call(overlay.querySelectorAll('[data-bill]'), read)
+                };
+                var changedSheet = sheetIdFrom(sheet) !== sheetIdFrom(s.sheet);
+                saveMoneySettings(next).then(function () {
+                    showToast(mt('mSettingsSaved'));
+                    if (changedSheet) { money.rows = []; money.loadedAt = 0; money.cachedSheet = ''; money.error = ''; }
+                    renderMoney();
+                    if (changedSheet && sheetIdFrom(sheet)) { if (tokenGet()) loadSheet(); }
+                });
+                closeModal(overlay);
+            });
+            overlay.querySelectorAll('input[inputmode="numeric"]').forEach(function (inp) {
+                inp.addEventListener('input', function () { var n = mNum(inp.value); inp.value = n ? nf(n) : inp.value.replace(/[^0-9]/g, ''); });
+            });
+        };
+
+        var bindMoneyEvents = function() {
+            var rootEl = $('#money-root');
+            if (!rootEl) return;
+            rootEl.addEventListener('click', function (e) {
+                var el;
+                if (e.target.closest('[data-m-add]')) { openSpendForm(); return; }
+                if (e.target.closest('[data-m-settings]')) { openMoneySettings(); return; }
+                if ((el = e.target.closest('[data-m-connect]'))) { askSheetAccess(el.dataset.mConnect === 'pick'); return; }
+                if (e.target.closest('[data-m-refresh]')) { if (tokenGet()) loadSheet(); else askSheetAccess(false); return; }
+                if ((el = e.target.closest('[data-m-day]'))) { money.day = money.day === el.dataset.mDay ? '' : el.dataset.mDay; money.showAll = false; renderMoney(); return; }
+                if ((el = e.target.closest('[data-m-cat]'))) { money.cat = money.cat === el.dataset.mCat ? '' : el.dataset.mCat; money.showAll = false; renderMoney(); return; }
+                if ((el = e.target.closest('[data-m-clear]'))) { money[el.dataset.mClear] = ''; renderMoney(); return; }
+                if (e.target.closest('[data-m-all]')) { money.showAll = true; renderMoney(); return; }
+                if ((el = e.target.closest('[data-m-edit]'))) {
+                    var hit = money.manual.filter(function (r) { return r.id === el.dataset.mEdit; })[0];
+                    if (hit) openSpendForm(hit);
+                }
+            });
+            rootEl.addEventListener('submit', function (e) {
+                var form = e.target.closest('[data-m-link-form]');
+                if (!form) return;
+                e.preventDefault();
+                var v = form.querySelector('#m-link').value.trim();
+                if (!sheetIdFrom(v)) { form.querySelector('#m-link-err').hidden = false; return; }
+                var next = Object.assign({}, moneySettings(), { sheet: v });
+                // Ask Google straight away: a browser only opens the sign-in window from the tap itself
+                if (!tokenGet()) askSheetAccess(!lsGet(hintKey()));
+                saveMoneySettings(next).then(function () { renderMoney(); if (tokenGet()) loadSheet(); });
+            });
+        };
+        // Opening the tab reads the sheet again when the last read is a few minutes old
+        var onMoneyShown = function() {
+            renderMoney();
+            if (sheetIdFrom(moneySettings().sheet) && tokenGet() && Date.now() - money.loadedAt > 120000) loadSheet();
+        };
+        // While the tab is on screen, new rows arrive every five minutes
+        setInterval(function () {
+            if (state.activeTab !== 'money' || document.hidden || !$('#money-root')) return;
+            if (sheetIdFrom(moneySettings().sheet) && tokenGet()) loadSheet(); else renderMoney();
+        }, 300000);
+        document.addEventListener('visibilitychange', function () { if (!document.hidden && state.activeTab === 'money' && $('#money-root')) onMoneyShown(); });
+
+
+        /* =====================================================
            Router + init
            ===================================================== */
         // Which screen the signed-in person should see: waiting for the profile, the consent screen, or the app
@@ -6266,6 +7464,7 @@
             renderApp();
         };
 
+        if (window.__wokerMoneyPopup) return;
         applyThemeChrome();
         render();
         bootFirebase();
